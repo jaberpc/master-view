@@ -1,31 +1,28 @@
-name: Bootstrap Laravel 13
+name: Build Master View deployment
 
 on:
   push:
     branches:
       - feature/laravel-foundation
-    paths:
-      - .github/workflows/bootstrap-laravel.yml
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
-  group: laravel-foundation-${{ github.ref }}
+  group: master-view-build-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
-  bootstrap:
+  build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout working branch
+      - name: Checkout existing project
         uses: actions/checkout@v4
         with:
           ref: ${{ github.ref_name }}
-          fetch-depth: 0
 
-      - name: Set up PHP 8.3 and required extensions
+      - name: Set up PHP 8.3
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.3'
@@ -37,31 +34,11 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: ''
 
-      - name: Create Laravel 13 application
-        run: |
-          composer create-project laravel/laravel:^13.0 /tmp/master-view-laravel --no-interaction --prefer-dist
-
-      - name: Copy Laravel application source into repository
-        run: |
-          rsync -a --delete             --exclude='.git/' --exclude='.github/'             --exclude='.env'             --exclude='vendor/'             --exclude='node_modules/'             /tmp/master-view-laravel/ ./
-
-      - name: Commit generated Laravel source
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          if ! git diff --cached --quiet; then
-            git commit -m "chore: bootstrap Laravel 13 application"
-            git push origin HEAD:${{ github.ref_name }}
-          fi
-
-      - name: Install production dependencies
-        run: composer install --working-dir=/tmp/master-view-laravel --no-dev --prefer-dist --no-interaction --optimize-autoloader
+      - name: Install PHP dependencies
+        run: composer install --no-dev --prefer-dist --no-interaction --optimize-autoloader
 
       - name: Build frontend assets
-        working-directory: /tmp/master-view-laravel
         run: |
           npm install --no-audit --no-fund
           npm run build
@@ -69,13 +46,19 @@ jobs:
       - name: Prepare deployment package
         run: |
           mkdir -p /tmp/master-view-package
-          rsync -a /tmp/master-view-laravel/ /tmp/master-view-package/             --exclude='.env'             --exclude='.git/'             --exclude='node_modules/'             --exclude='tests/'             --exclude='storage/logs/*.log'
+          rsync -a ./ /tmp/master-view-package/ \
+            --exclude='.git/' \
+            --exclude='.github/' \
+            --exclude='.env' \
+            --exclude='node_modules/' \
+            --exclude='tests/' \
+            --exclude='storage/logs/*.log'
           cd /tmp
-          zip -qr master-view-laravel13-deploy.zip master-view-package
+          zip -qr master-view-deploy.zip master-view-package
 
       - name: Upload deployment package
         uses: actions/upload-artifact@v4
         with:
-          name: master-view-laravel13-deploy
-          path: /tmp/master-view-laravel13-deploy.zip
+          name: master-view-deploy
+          path: /tmp/master-view-deploy.zip
           retention-days: 7
