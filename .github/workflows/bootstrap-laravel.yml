@@ -49,18 +49,51 @@ jobs:
           npm install --no-audit --no-fund
           npm run build
 
-      - name: Prepare deployment package
+      - name: Prepare DirectAdmin deployment layout
         run: |
-          mkdir -p /tmp/master-view-package
-          rsync -a ./ /tmp/master-view-package/ \
+          set -euo pipefail
+          PACKAGE="/tmp/master-view-deploy"
+          mkdir -p "$PACKAGE/master-view-app" "$PACKAGE/public_html"
+
+          # Keep the Laravel application private; public files go to the domain document root.
+          rsync -a ./ "$PACKAGE/master-view-app/" \
             --exclude='.git/' \
             --exclude='.github/' \
             --exclude='.env' \
             --exclude='node_modules/' \
             --exclude='tests/' \
+            --exclude='public/' \
             --exclude='storage/logs/*.log'
+
+          rsync -a public/ "$PACKAGE/public_html/"
+
+          # Point the public entry point to the private Laravel application directory.
+          cat > "$PACKAGE/public_html/index.php" <<'PHP'
+          <?php
+
+          use Illuminate\\Foundation\\Application;
+          use Illuminate\\Http\\Request;
+
+          define('LARAVEL_START', microtime(true));
+
+          $appBase = dirname(__DIR__) . '/master-view-app';
+
+          if (file_exists($maintenance = $appBase . '/storage/framework/maintenance.php')) {
+              require $maintenance;
+          }
+
+          require $appBase . '/vendor/autoload.php';
+
+          /** @var Application $app */
+          $app = require_once $appBase . '/bootstrap/app.php';
+          $app->usePublicPath(__DIR__);
+          $app->handleRequest(Request::capture());
+          PHP
+
+          cp .env.production.example "$PACKAGE/master-view-app/.env.production.example"
+
           cd /tmp
-          zip -qr master-view-deploy.zip master-view-package
+          zip -qr master-view-deploy.zip master-view-deploy
 
       - name: Upload deployment package
         uses: actions/upload-artifact@v4
