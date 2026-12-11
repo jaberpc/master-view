@@ -35,7 +35,13 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Install PHP dependencies
+      - name: Install PHP dependencies for verification
+        run: composer install --prefer-dist --no-interaction
+
+      - name: Run automated tests
+        run: php artisan test
+
+      - name: Install production-only PHP dependencies
         run: composer install --no-dev --prefer-dist --no-interaction --optimize-autoloader
 
       - name: Build frontend assets
