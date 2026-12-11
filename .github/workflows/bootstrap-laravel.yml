@@ -45,7 +45,7 @@ jobs:
 
       - name: Copy Laravel application source into repository
         run: |
-          rsync -a --delete             --exclude='.git/'             --exclude='.env'             --exclude='vendor/'             --exclude='node_modules/'             /tmp/master-view-laravel/ ./
+          rsync -a --delete             --exclude='.git/' --exclude='.github/'             --exclude='.env'             --exclude='vendor/'             --exclude='node_modules/'             /tmp/master-view-laravel/ ./
 
       - name: Commit generated Laravel source
         run: |
