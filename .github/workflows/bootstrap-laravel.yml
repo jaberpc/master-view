@@ -63,7 +63,7 @@ jobs:
       - name: Build frontend assets
         working-directory: /tmp/master-view-laravel
         run: |
-          npm ci
+          npm install --no-audit --no-fund
           npm run build
 
       - name: Prepare deployment package
