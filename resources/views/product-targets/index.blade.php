@@ -12,7 +12,7 @@
 <a class="active" href="#dashboard">▦ داشبورد</a>
 <div class="nav-label">اطلاعات پایه</div>
 <a href="#products">▣ محصولات</a>
-<span class="disabled">▤ شرکت‌های پخش <small class="soon">در آینده</small></span>
+<a href="{{ route('distribution-companies.index') }}">▤ شرکت‌های پخش</a>
 <span class="disabled">◇ برندها <small class="soon">در آینده</small></span>
 <span class="disabled">♙ کاربران و دسترسی‌ها <small class="soon">در آینده</small></span>
 <div class="nav-label">مدیریت فروش</div>
