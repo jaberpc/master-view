@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مدیریت تارگت محصول</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#172033;font-family:Tahoma,Arial,sans-serif;font-size:14px}.top{background:#15243b;color:white;padding:18px 4%;display:flex;justify-content:space-between;align-items:center}.top strong{font-size:18px}.wrap{max-width:1180px;margin:28px auto;padding:0 18px}.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}.muted{color:#64748b;font-size:12px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.card{background:white;border:1px solid #e2e8f0;border-radius:14px;padding:20px;margin-bottom:18px}.card h2{font-size:16px;margin:0 0 16px}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}label{display:block;font-size:12px;color:#475569;margin-bottom:6px}input,select{width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:10px;background:white;font:inherit}button,.btn{border:0;border-radius:8px;padding:10px 16px;background:#1d4ed8;color:white;font:inherit;cursor:pointer;text-decoration:none;display:inline-block}.secondary{background:#475569}.danger{background:#b91c1c;padding:7px 10px;font-size:12px}.full{grid-column:1/-1}.success{background:#ecfdf5;color:#166534;border:1px solid #bbf7d0;padding:12px;border-radius:9px;margin-bottom:16px}.errors{background:#fef2f2;color:#991b1b;border:1px solid #fecaca;padding:12px;border-radius:9px;margin-bottom:16px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:720px}th,td{text-align:right;border-bottom:1px solid #e5eaf1;padding:12px 9px;vertical-align:middle}th{font-size:12px;color:#64748b;background:#f8fafc}.pill{border-radius:20px;padding:4px 9px;background:#ecfdf5;color:#166534;font-size:11px}.closed{background:#f1f5f9;color:#475569}.history{font-size:12px;color:#475569;line-height:2}.history form{display:inline}.small{font-size:11px;color:#64748b}.bar{height:7px;background:#e2e8f0;border-radius:9px;overflow:hidden;margin-top:7px}.bar span{display:block;height:100%;background:#2563eb}@media(max-width:760px){.grid,.fields{grid-template-columns:1fr}.head{align-items:flex-start;gap:12px;flex-direction:column}.top{padding:14px 18px}}
+</style></head>
+<body>
+<header class="top"><strong>رصد فروش تارگت محصولات</strong><form method="post" action="{{ route('logout') }}">@csrf<button class="secondary">خروج</button></form></header>
+<main class="wrap">
+<div class="head"><div><h1 style="font-size:23px;margin:0 0 6px">مدیریت تارگت محصول</h1><div class="muted">تعریف بازه، ثبت هدف، بارگذاری فروش روزانه و مشاهده عملکرد تجمعی</div></div></div>
+@if(session('success'))<div class="success">{{ session('success') }}</div>@endif
+@if($errors->any())<div class="errors">@foreach($errors->all() as $error)<div>{{ $error }}</div>@endforeach</div>@endif
+<div class="grid">
+<section class="card"><h2>تعریف محصول جدید</h2>
+<form method="post" action="{{ route('products.store') }}">@csrf
+<div class="fields"><div><label>برند</label><select name="brand_id" required><option value="">انتخاب برند</option>@foreach($brands as $brand)<option value="{{ $brand->id }}">{{ $brand->name }}</option>@endforeach</select></div>
+<div><label>کد محصول</label><input name="code" required maxlength="80"></div>
+<div class="full"><label>نام محصول</label><input name="name" required maxlength="255"></div>
+<div class="full"><button type="submit">ثبت محصول</button></div></div></form></section>
+<section class="card"><h2>تعریف تارگت جدید</h2>
+<form method="post" action="{{ route('product-targets.store') }}">@csrf
+<div class="fields"><div><label>شرکت پخش</label><select name="distribution_company_id" required><option value="">انتخاب شرکت</option>@foreach($companies as $company)<option value="{{ $company->id }}">{{ $company->name }}</option>@endforeach</select></div>
+<div><label>محصول</label><select name="product_id" required><option value="">انتخاب محصول</option>@foreach($products as $product)<option value="{{ $product->id }}">{{ $product->name }} — {{ $product->brand->name }}</option>@endforeach</select></div>
+<div class="full"><label>عنوان تارگت</label><input name="title" placeholder="مثلاً تارگت آکشن هفته اول" required></div>
+<div><label>هدف (کارتن)</label><input type="number" step="0.001" min="0.001" name="target_quantity" required></div>
+<div><label>از تاریخ</label><input type="date" name="start_date" required></div>
+<div><label>تا تاریخ</label><input type="date" name="end_date" required></div>
+<div class="full"><button type="submit">ثبت تارگت</button></div></div></form></section>
+</div>
+<section class="card"><h2>تارگت‌های ثبت‌شده و بارگذاری فروش</h2>
+@if($targets->isEmpty())<p class="muted">هنوز تارگتی ثبت نشده است.</p>@else
+<div class="tablewrap"><table><thead><tr><th>عنوان / محصول</th><th>شرکت پخش</th><th>بازه</th><th>هدف</th><th>فروش تجمعی</th><th>درصد تحقق</th><th>بارگذاری روزانه</th></tr></thead><tbody>
+@foreach($targets as $target)
+@php($percent = $target->target_quantity > 0 ? min(100, ($target->cumulative_sales / $target->target_quantity) * 100) : 0)
+@php($open = $target->is_active && now()->toDateString() >= $target->start_date->toDateString() && now()->toDateString() <= $target->end_date->toDateString())
+<tr><td><strong>{{ $target->title }}</strong><div class="small">{{ $target->product->name }} ({{ $target->product->code }})</div></td>
+<td>{{ $target->distributionCompany->name }}</td><td>{{ $target->start_date->format('Y/m/d') }} تا {{ $target->end_date->format('Y/m/d') }}</td>
+<td>{{ number_format((float)$target->target_quantity, 3) }}</td><td><strong>{{ number_format((float)$target->cumulative_sales, 3) }}</strong></td>
+<td>{{ number_format($percent, 1) }}%<div class="bar"><span style="width:{{ $percent }}%"></span></div></td>
+<td>@if($open)<span class="pill">فعال</span><form style="margin-top:8px" method="post" enctype="multipart/form-data" action="{{ route('product-targets.import',$target) }}">@csrf<input type="file" name="file" accept=".xlsx,.csv" required style="font-size:11px;padding:6px"><button style="margin-top:6px" type="submit">بارگذاری فایل</button></form>@else<span class="pill closed">بسته / خارج از بازه</span>@endif</td></tr>
+<tr><td colspan="7"><div class="history"><strong>سوابق بارگذاری:</strong>
+@forelse($target->import_history as $import)
+<div>• {{ $import->original_filename }} — {{ $import->imported_at?->format('Y/m/d H:i') }} — {{ number_format($import->sales->sum('quantity'),3) }} کارتن — وضعیت: {{ $import->status }}
+@if($import->status === 'completed' && (auth()->user()->isSystemAdmin() || auth()->user()->isCompanyAdmin()))
+<form method="post" action="{{ route('product-target-imports.void',$import) }}" onsubmit="return confirm('این بارگذاری از محاسبه فروش خارج شود؟')">@csrf<input type="hidden" name="reason" value="ابطال توسط مدیر پس از تأیید در پنل"><button class="danger" type="submit">ابطال</button></form>
+@endif
+@if($import->void_reason)<div class="small">علت ابطال: {{ $import->void_reason }}</div>@endif
+</div>
+@empty <span class="small">هنوز فایلی بارگذاری نشده است.</span> @endforelse
+</div></td></tr>
+@endforeach
+</tbody></table></div>@endif
+<p class="small" style="margin-top:14px">فایل باید مربوط به همین محصول و شرکت پخش باشد و شامل کد ویزیتور (یا کد ابتدای نام ویزیتور) و مقدار فروش باشد. هر فایل جدید به فروش قبلی اضافه می‌شود. فایل یکسان دوباره‌شماری نمی‌شود.</p>
+</section>
+</main></body></html>

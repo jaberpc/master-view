@@ -1,0 +1,169 @@
+<?php
+
+namespace App\Services;
+
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+use ZipArchive;
+
+class ProductTargetSpreadsheetParser
+{
+    public function parse(string $path, string $extension): array
+    {
+        $matrix = strtolower($extension) === 'csv'
+            ? $this->readCsv($path)
+            : $this->readXlsx($path);
+
+        if (count($matrix) < 2) {
+            throw ValidationException::withMessages(['file' => 'فایل باید شامل سطر عنوان و حداقل یک ردیف فروش باشد.']);
+        }
+
+        $headers = array_map(fn ($value) => $this->normalize((string) $value), $matrix[0]);
+        $visitorIndex = $this->findHeader($headers, ['کد ویزیتور', 'کدویزیتور', 'visitor code', 'visitor_code']);
+        $visitorNameIndex = $this->findHeader($headers, ['ویزیتور', 'نام ویزیتور', 'نامویزیتور', 'visitor']);
+        $quantityIndex = $this->findHeader($headers, ['کارتن خالص (کارتن)', 'کارتن خالص', 'تعداد فروش', 'مقدار فروش', 'quantity', 'sales']);
+        $productIndex = $this->findHeader($headers, ['کد کالا', 'کد محصول', 'product code', 'product_code']);
+
+        if ($visitorIndex === null && $visitorNameIndex === null) {
+            throw ValidationException::withMessages(['file' => 'ستون کد ویزیتور یا ستون ویزیتور در فایل پیدا نشد.']);
+        }
+        if ($quantityIndex === null) {
+            throw ValidationException::withMessages(['file' => 'ستون مقدار فروش یا کارتن خالص در فایل پیدا نشد.']);
+        }
+
+        $rows = [];
+        foreach (array_slice($matrix, 1) as $line => $values) {
+            $visitorCode = $visitorIndex !== null ? trim((string) ($values[$visitorIndex] ?? '')) : '';
+            $visitorName = $visitorNameIndex !== null ? trim((string) ($values[$visitorNameIndex] ?? '')) : '';
+            if ($visitorCode === '' && $visitorName !== '' && preg_match('/^\s*(\d+)\s*[-–]/u', $visitorName, $match)) {
+                $visitorCode = $match[1];
+            }
+
+            $quantity = $this->number($values[$quantityIndex] ?? null);
+            $productCode = $productIndex !== null ? trim((string) ($values[$productIndex] ?? '')) : '';
+
+            if ($visitorCode === '' && ($quantity === null || $quantity === 0.0)) {
+                continue;
+            }
+
+            $rows[] = [
+                'visitor_code' => $visitorCode,
+                'quantity' => $quantity,
+                'product_code' => $productCode,
+            ];
+        }
+
+        return $rows;
+    }
+
+    private function readCsv(string $path): array
+    {
+        $handle = fopen($path, 'rb');
+        if (! $handle) {
+            throw ValidationException::withMessages(['file' => 'خواندن فایل ممکن نیست.']);
+        }
+        $rows = [];
+        while (($row = fgetcsv($handle)) !== false) {
+            if (isset($row[0])) {
+                $row[0] = preg_replace('/^\xEF\xBB\xBF/', '', $row[0]);
+            }
+            $rows[] = $row;
+        }
+        fclose($handle);
+        return $rows;
+    }
+
+    private function readXlsx(string $path): array
+    {
+        if (! class_exists(ZipArchive::class)) {
+            throw ValidationException::withMessages(['file' => 'افزونه PHP zip روی سرور فعال نیست.']);
+        }
+
+        $zip = new ZipArchive();
+        if ($zip->open($path) !== true) {
+            throw ValidationException::withMessages(['file' => 'فایل Excel معتبر نیست یا قابل بازشدن نیست.']);
+        }
+
+        $shared = [];
+        $sharedXml = $zip->getFromName('xl/sharedStrings.xml');
+        if ($sharedXml !== false) {
+            $xml = simplexml_load_string($sharedXml);
+            if ($xml !== false) {
+                foreach ($xml->si as $item) {
+                    $text = '';
+                    foreach ($item->xpath('.//*[local-name()="t"]') ?: [] as $node) {
+                        $text .= (string) $node;
+                    }
+                    $shared[] = $text;
+                }
+            }
+        }
+
+        $sheetXml = $zip->getFromName('xl/worksheets/sheet1.xml');
+        $zip->close();
+        if ($sheetXml === false) {
+            throw ValidationException::withMessages(['file' => 'برگه اول فایل Excel پیدا نشد.']);
+        }
+
+        $xml = simplexml_load_string($sheetXml);
+        if ($xml === false) {
+            throw ValidationException::withMessages(['file' => 'ساختار فایل Excel قابل خواندن نیست.']);
+        }
+
+        $matrix = [];
+        foreach ($xml->sheetData->row ?? [] as $row) {
+            $values = [];
+            foreach ($row->c ?? [] as $cell) {
+                $reference = (string) $cell['r'];
+                preg_match('/^[A-Z]+/', $reference, $match);
+                $column = $this->columnIndex($match[0] ?? 'A');
+                $type = (string) $cell['t'];
+                $value = (string) ($cell->v ?? '');
+                if ($type === 's') {
+                    $value = $shared[(int) $value] ?? '';
+                } elseif ($type === 'inlineStr') {
+                    $value = (string) ($cell->is->t ?? '');
+                }
+                $values[$column] = $value;
+            }
+            if ($values !== []) {
+                ksort($values);
+                $matrix[] = array_values($values);
+            }
+        }
+        return $matrix;
+    }
+
+    private function columnIndex(string $letters): int
+    {
+        $number = 0;
+        foreach (str_split($letters) as $letter) {
+            $number = $number * 26 + ord($letter) - 64;
+        }
+        return $number - 1;
+    }
+
+    private function normalize(string $value): string
+    {
+        $value = str_replace(['ي', 'ك', '‌', 'ـ'], ['ی', 'ک', '', ''], trim(mb_strtolower($value)));
+        return preg_replace('/\s+/u', ' ', $value);
+    }
+
+    private function findHeader(array $headers, array $aliases): ?int
+    {
+        foreach ($headers as $index => $header) {
+            foreach ($aliases as $alias) {
+                if ($header === $this->normalize($alias)) {
+                    return $index;
+                }
+            }
+        }
+        return null;
+    }
+
+    private function number(mixed $value): ?float
+    {
+        $value = strtr(trim((string) $value), ['۰'=>'0','۱'=>'1','۲'=>'2','۳'=>'3','۴'=>'4','۵'=>'5','۶'=>'6','۷'=>'7','۸'=>'8','۹'=>'9','٠'=>'0','١'=>'1','٢'=>'2','٣'=>'3','٤'=>'4','٥'=>'5','٦'=>'6','٧'=>'7','٨'=>'8','٩'=>'9','٬'=>'','،'=>'','٫'=>'.',','=>'']);
+        return is_numeric($value) ? (float) $value : null;
+    }
+}

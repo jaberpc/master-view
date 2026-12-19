@@ -1,7 +1,18 @@
 <?php
 
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ProductTargetController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
+Route::get('/login', [AuthController::class, 'create'])->name('login');
+Route::post('/login', [AuthController::class, 'store'])->name('login.store');
+Route::post('/logout', [AuthController::class, 'destroy'])->middleware('auth')->name('logout');
+
+Route::middleware('auth')->group(function () {
+    Route::get('/', fn () => redirect()->route('product-targets.index'));
+    Route::get('/product-targets', [ProductTargetController::class, 'index'])->name('product-targets.index');
+    Route::post('/products', [ProductTargetController::class, 'storeProduct'])->name('products.store');
+    Route::post('/product-targets', [ProductTargetController::class, 'store'])->name('product-targets.store');
+    Route::post('/product-targets/{target}/imports', [ProductTargetController::class, 'import'])->name('product-targets.import');
+    Route::post('/product-target-imports/{import}/void', [ProductTargetController::class, 'voidImport'])->name('product-target-imports.void');
 });
