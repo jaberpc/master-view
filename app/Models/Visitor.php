@@ -15,6 +15,7 @@ class Visitor extends Model
 
     protected $fillable = [
         'distribution_company_id',
+        'province_id',
         'visitor_code',
         'first_name',
         'last_name',
@@ -35,6 +36,11 @@ class Visitor extends Model
     public function distributionCompany(): BelongsTo
     {
         return $this->belongsTo(DistributionCompany::class);
+    }
+
+    public function province(): BelongsTo
+    {
+        return $this->belongsTo(Province::class);
     }
 
     public function user(): HasOne
