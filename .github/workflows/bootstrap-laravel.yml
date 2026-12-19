@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/laravel-foundation
+      - feature/product-target-tracking
   workflow_dispatch:
 
 permissions:

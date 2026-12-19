@@ -124,7 +124,8 @@ class ProductTargetSpreadsheetParser
                 } elseif ($type === 'inlineStr') {
                     $value = (string) ($cell->is->t ?? '');
                 }
-                while (count($values) <= $column) { $values[] = null; }\n                $values[$column] = $value;
+                while (count($values) <= $column) { $values[] = null; }
+                $values[$column] = $value;
             }
             if ($values !== []) {
                 $matrix[] = $values;

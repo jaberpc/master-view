@@ -43,7 +43,7 @@
 @forelse($target->import_history as $import)
 <div>• {{ $import->original_filename }} — {{ $import->imported_at?->format('Y/m/d H:i') }} — {{ number_format($import->sales->sum('quantity'),3) }} کارتن — وضعیت: {{ $import->status }}
 @if($import->status === 'completed' && (auth()->user()->isSystemAdmin() || auth()->user()->isCompanyAdmin()))
-<form method="post" action="{{ route('product-target-imports.void',$import) }}" onsubmit="return confirm('این بارگذاری از محاسبه فروش خارج شود؟')">@csrf<input type="hidden" name="reason" value="ابطال توسط مدیر پس از تأیید در پنل"><button class="danger" type="submit">ابطال</button></form>
+<form method="post" action="{{ route('product-target-imports.void',$import) }}" onsubmit="return confirm('این بارگذاری از محاسبه فروش خارج شود؟')">@csrf<input type="text" name="reason" required minlength="5" maxlength="500" placeholder="دلیل ابطال (اجباری)" style="width:220px;padding:6px;font-size:11px"><button class="danger" type="submit">ابطال</button></form>
 @endif
 @if($import->void_reason)<div class="small">علت ابطال: {{ $import->void_reason }}</div>@endif
 </div>

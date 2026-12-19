@@ -116,6 +116,7 @@ class ProductTargetSalesImporter
 
             $visitors = Visitor::query()
                 ->where('distribution_company_id', $target->distribution_company_id)
+                ->where('is_active', true)
                 ->whereIn('visitor_code', array_keys($visitorCodes))
                 ->get()
                 ->keyBy('visitor_code');
