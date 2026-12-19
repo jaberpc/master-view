@@ -11,6 +11,10 @@ Route::post('/logout', [AuthController::class, 'destroy'])->middleware('auth')->
 Route::middleware('auth')->group(function () {
     Route::get('/', fn () => redirect()->route('product-targets.index'));
     Route::get('/product-targets', [ProductTargetController::class, 'index'])->name('product-targets.index');
+    Route::get('/distribution-companies', [DistributionCompanyController::class, 'index'])->name('distribution-companies.index');
+    Route::post('/distribution-companies', [DistributionCompanyController::class, 'store'])->name('distribution-companies.store');
+    Route::put('/distribution-companies/{distributionCompany}', [DistributionCompanyController::class, 'update'])->name('distribution-companies.update');
+    Route::post('/distribution-companies/{distributionCompany}/toggle-status', [DistributionCompanyController::class, 'toggleStatus'])->name('distribution-companies.toggle-status');
     Route::post('/products', [ProductTargetController::class, 'storeProduct'])->name('products.store');
     Route::post('/product-targets', [ProductTargetController::class, 'store'])->name('product-targets.store');
     Route::post('/product-targets/{target}/imports', [ProductTargetController::class, 'import'])->name('product-targets.import');
