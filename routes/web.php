@@ -18,6 +18,11 @@ Route::middleware('auth')->group(function () {
     Route::put('/distribution-companies/{distributionCompany}', [DistributionCompanyController::class, 'update'])->name('distribution-companies.update');
     Route::post('/distribution-companies/{distributionCompany}/toggle-status', [DistributionCompanyController::class, 'toggleStatus'])->name('distribution-companies.toggle-status');
 
+    Route::get('/provinces', [ProvinceController::class, 'index'])->name('provinces.index');
+    Route::post('/provinces', [ProvinceController::class, 'store'])->name('provinces.store');
+    Route::put('/provinces/{province}', [ProvinceController::class, 'update'])->name('provinces.update');
+    Route::post('/provinces/{province}/toggle-status', [ProvinceController::class, 'toggleStatus'])->name('provinces.toggle-status');
+
     Route::get('/brands', [BrandController::class, 'index'])->name('brands.index');
     Route::post('/brands', [BrandController::class, 'store'])->name('brands.store');
     Route::put('/brands/{brand}', [BrandController::class, 'update'])->name('brands.update');
