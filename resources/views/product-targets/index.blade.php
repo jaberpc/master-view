@@ -39,8 +39,8 @@
 <div><label>محصول</label><select name="product_id" required><option value="">انتخاب محصول</option>@foreach($products as $product)<option value="{{ $product->id }}">{{ $product->name }} — {{ $product->brand->name }}</option>@endforeach</select></div>
 <div class="full"><label>عنوان تارگت</label><input name="title" placeholder="مثلاً تارگت آکشن هفته اول" required></div>
 <div><label>هدف (کارتن)</label><input type="number" step="0.001" min="0.001" name="target_quantity" required></div>
-<div><label>از تاریخ</label><input type="date" name="start_date" required></div>
-<div><label>تا تاریخ</label><input type="date" name="end_date" required></div>
+<div><label for="start_date_jalali">از تاریخ (شمسی)</label><input id="start_date_jalali" type="text" inputmode="numeric" autocomplete="off" placeholder="۱۴۰۵/۰۹/۲۸" data-jalali-input required><input type="hidden" name="start_date" data-gregorian-value></div>
+<div><label for="end_date_jalali">تا تاریخ (شمسی)</label><input id="end_date_jalali" type="text" inputmode="numeric" autocomplete="off" placeholder="۱۴۰۵/۱۰/۳۰" data-jalali-input required><input type="hidden" name="end_date" data-gregorian-value></div>
 <div class="full"><button type="submit">ثبت تارگت</button></div></div></form></section>
 </div>
 <section class="card anchor" id="targets-list"><h2>تارگت‌های ثبت‌شده و بارگذاری فروش</h2>
@@ -50,13 +50,13 @@
 @php($percent = $target->target_quantity > 0 ? min(100, ($target->cumulative_sales / $target->target_quantity) * 100) : 0)
 @php($open = $target->is_active && now()->toDateString() >= $target->start_date->toDateString() && now()->toDateString() <= $target->end_date->toDateString())
 <tr><td><strong>{{ $target->title }}</strong><div class="small">{{ $target->product->name }} ({{ $target->product->code }})</div></td>
-<td>{{ $target->distributionCompany->name }}</td><td>{{ $target->start_date->format('Y/m/d') }} تا {{ $target->end_date->format('Y/m/d') }}</td>
+<td>{{ $target->distributionCompany->name }}</td><td><time data-jalali-date datetime="{{ $target->start_date->format('Y-m-d') }}">{{ $target->start_date->format('Y/m/d') }}</time> تا <time data-jalali-date datetime="{{ $target->end_date->format('Y-m-d') }}">{{ $target->end_date->format('Y/m/d') }}</time></td>
 <td>{{ number_format((float)$target->target_quantity, 3) }}</td><td><strong>{{ number_format((float)$target->cumulative_sales, 3) }}</strong></td>
 <td>{{ number_format($percent, 1) }}%<div class="bar"><span style="width:{{ $percent }}%"></span></div></td>
 <td>@if($open)<span class="pill">فعال</span><form style="margin-top:8px" method="post" enctype="multipart/form-data" action="{{ route('product-targets.import',$target) }}">@csrf<input type="file" name="file" accept=".xlsx,.csv" required style="font-size:11px;padding:6px"><button style="margin-top:6px" type="submit">بارگذاری فایل</button></form>@else<span class="pill closed">بسته / خارج از بازه</span>@endif</td></tr>
 <tr><td colspan="7"><div class="history"><strong>سوابق بارگذاری:</strong>
 @forelse($target->import_history as $import)
-<div>• {{ $import->original_filename }} — {{ $import->imported_at?->format('Y/m/d H:i') }} — {{ number_format($import->sales->sum('quantity'),3) }} کارتن — وضعیت: {{ $import->status }}
+<div>• {{ $import->original_filename }} — <time data-jalali-datetime datetime="{{ $import->imported_at?->format('Y-m-d\TH:i:s') }}">{{ $import->imported_at?->format('Y/m/d H:i') }}</time> — {{ number_format($import->sales->sum('quantity'),3) }} کارتن — وضعیت: {{ $import->status }}
 @if($import->status === 'completed' && (auth()->user()->isSystemAdmin() || auth()->user()->isCompanyAdmin()))
 <form method="post" action="{{ route('product-target-imports.void',$import) }}" onsubmit="return confirm('این بارگذاری از محاسبه فروش خارج شود؟')">@csrf<input type="text" name="reason" required minlength="5" maxlength="500" placeholder="دلیل ابطال (اجباری)" style="width:220px;padding:6px;font-size:11px"><button class="danger" type="submit">ابطال</button></form>
 @endif
@@ -68,4 +68,61 @@
 </tbody></table></div>@endif
 <p class="small" style="margin-top:14px">فایل باید مربوط به همین محصول و شرکت پخش باشد و شامل کد ویزیتور (یا کد ابتدای نام ویزیتور) و مقدار فروش باشد. هر فایل جدید به فروش قبلی اضافه می‌شود. فایل یکسان دوباره‌شماری نمی‌شود.</p>
 </section>
-</main></div></div></body></html>
+</main></div></div>
+<script>
+(function () {
+    const persian = new Intl.DateTimeFormat('fa-IR-u-ca-persian-nu-latn', {
+        year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'Asia/Tehran'
+    });
+    const digits = value => String(value).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+        .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[.\-]/g, '/').trim();
+    const parts = date => Object.fromEntries(persian.formatToParts(date).map(p => [p.type, p.value]));
+    const iso = date => [date.getFullYear(), String(date.getMonth()+1).padStart(2,'0'), String(date.getDate()).padStart(2,'0')].join('-');
+    function jalaliParts(date) {
+        const p = parts(date);
+        return { y: Number(p.year), m: Number(p.month), d: Number(p.day) };
+    }
+    function toGregorian(value) {
+        const normalized = digits(value);
+        const match = normalized.match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})$/);
+        if (!match) throw new Error('تاریخ را به شکل سال/ماه/روز وارد کنید.');
+        const wanted = { y:+match[1], m:+match[2], d:+match[3] };
+        if (wanted.m < 1 || wanted.m > 12 || wanted.d < 1 || wanted.d > 31) throw new Error('تاریخ شمسی معتبر نیست.');
+        const start = Date.UTC(wanted.y + 621, 2, 1);
+        for (let i = 0; i < 370; i++) {
+            const candidate = new Date(start + i * 86400000);
+            const p = jalaliParts(candidate);
+            if (p.y === wanted.y && p.m === wanted.m && p.d === wanted.d) return iso(candidate);
+        }
+        throw new Error('این تاریخ شمسی معتبر نیست.');
+    }
+    function toJalali(value, withTime) {
+        if (!value) return '';
+        const date = new Date(value);
+        const p = jalaliParts(date);
+        const result = [p.y, String(p.m).padStart(2,'0'), String(p.d).padStart(2,'0')].join('/');
+        return withTime ? result + ' ' + new Intl.DateTimeFormat('fa-IR', {hour:'2-digit', minute:'2-digit', hourCycle:'h23', timeZone:'Asia/Tehran'}).format(date) : result;
+    }
+    document.querySelectorAll('[data-jalali-date], [data-jalali-datetime]').forEach(el => {
+        el.textContent = toJalali(el.getAttribute('datetime'), el.hasAttribute('data-jalali-datetime'));
+    });
+    document.querySelectorAll('form').forEach(form => {
+        const inputs = form.querySelectorAll('[data-jalali-input]');
+        if (!inputs.length) return;
+        form.addEventListener('submit', event => {
+            try {
+                inputs.forEach(input => {
+                    const hidden = input.parentElement.querySelector('[data-gregorian-value]');
+                    hidden.value = toGregorian(input.value);
+                });
+                const start = form.querySelector('[name="start_date"]')?.value;
+                const end = form.querySelector('[name="end_date"]')?.value;
+                if (start && end && end < start) throw new Error('تاریخ پایان باید مساوی یا بعد از تاریخ شروع باشد.');
+            } catch (error) {
+                event.preventDefault();
+                alert(error.message);
+            }
+        });
+    });
+})();
+</script></body></html>
