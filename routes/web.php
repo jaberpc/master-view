@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BrandController;
 use App\Http\Controllers\ProductTargetController;
 use App\Http\Controllers\DistributionCompanyController;
 use Illuminate\Support\Facades\Route;
@@ -16,6 +17,12 @@ Route::middleware('auth')->group(function () {
     Route::post('/distribution-companies', [DistributionCompanyController::class, 'store'])->name('distribution-companies.store');
     Route::put('/distribution-companies/{distributionCompany}', [DistributionCompanyController::class, 'update'])->name('distribution-companies.update');
     Route::post('/distribution-companies/{distributionCompany}/toggle-status', [DistributionCompanyController::class, 'toggleStatus'])->name('distribution-companies.toggle-status');
+
+    Route::get('/brands', [BrandController::class, 'index'])->name('brands.index');
+    Route::post('/brands', [BrandController::class, 'store'])->name('brands.store');
+    Route::put('/brands/{brand}', [BrandController::class, 'update'])->name('brands.update');
+    Route::post('/brands/{brand}/toggle-status', [BrandController::class, 'toggleStatus'])->name('brands.toggle-status');
+
     Route::post('/products', [ProductTargetController::class, 'storeProduct'])->name('products.store');
     Route::post('/product-targets', [ProductTargetController::class, 'store'])->name('product-targets.store');
     Route::post('/product-targets/{target}/imports', [ProductTargetController::class, 'import'])->name('product-targets.import');
