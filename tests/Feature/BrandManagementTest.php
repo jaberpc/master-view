@@ -30,7 +30,7 @@ class BrandManagementTest extends TestCase
                 'code' => 'ACTION',
                 'persian_name' => 'اکشن',
                 'english_name' => 'Action',
-                'logo' => UploadedFile::fake()->image('action.png', 160, 160),
+                'logo' => UploadedFile::fake()->createWithContent('action.png', base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/lS8AAAAASUVORK5CYII=')),
                 'description' => 'نمونه توضیحات',
                 'sort_order' => 1,
             ])
