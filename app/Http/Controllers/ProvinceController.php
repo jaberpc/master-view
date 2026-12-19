@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Province;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 class ProvinceController extends Controller
@@ -46,9 +45,6 @@ class ProvinceController extends Controller
     public function toggleStatus(Province $province)
     {
         $this->authorizeManagement();
-        if ($province->is_active && ! $province->visitors()->withTrashed()->exists()) {
-            // Provinces with no visitors can still be deactivated; existing records are never deleted.
-        }
         $province->update(['is_active' => ! $province->is_active]);
         return back()->with('success', $province->is_active ? 'استان فعال شد.' : 'استان غیرفعال شد؛ سوابق ویزیتورها حفظ شده‌اند.');
     }
