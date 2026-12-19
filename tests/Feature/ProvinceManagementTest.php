@@ -36,6 +36,7 @@ class ProvinceManagementTest extends TestCase
     public function test_system_admin_can_create_and_update_province(): void
     {
         $this->actingAs($this->systemAdmin())
+            ->from(route('provinces.index'))
             ->post(route('provinces.store'), [
                 'name' => 'استان آزمایشی',
                 'sort_order' => 50,
@@ -88,6 +89,7 @@ class ProvinceManagementTest extends TestCase
         ]);
 
         $this->actingAs($this->systemAdmin())
+            ->from(route('provinces.index'))
             ->post(route('provinces.toggle-status', $province))
             ->assertRedirect(route('provinces.index'));
 
