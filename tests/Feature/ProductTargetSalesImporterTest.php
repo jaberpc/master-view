@@ -1,17 +1,17 @@
 <?php
 
-namespace Tests\\Feature;
+namespace Tests\Feature;
 
-use App\\Models\\Brand;
-use App\\Models\\DistributionCompany;
-use App\\Models\\Product;
-use App\\Models\\ProductTarget;
-use App\\Models\\User;
-use App\\Models\\Visitor;
-use App\\Services\\ProductTargetSalesImporter;
-use Illuminate\\Foundation\\Testing\\RefreshDatabase;
-use Illuminate\\Validation\\ValidationException;
-use Tests\\TestCase;
+use App\Models\Brand;
+use App\Models\DistributionCompany;
+use App\Models\Product;
+use App\Models\ProductTarget;
+use App\Models\User;
+use App\Models\Visitor;
+use App\Services\ProductTargetSalesImporter;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Validation\ValidationException;
+use Tests\TestCase;
 
 class ProductTargetSalesImporterTest extends TestCase
 {

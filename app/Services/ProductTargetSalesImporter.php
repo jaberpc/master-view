@@ -1,14 +1,14 @@
 <?php
 
-namespace App\\Services;
+namespace App\Services;
 
-use App\\Models\\ProductTarget;
-use App\\Models\\ProductTargetImport;
-use App\\Models\\User;
-use App\\Models\\Visitor;
-use Illuminate\\Support\\Facades\\DB;
-use Illuminate\\Support\\Carbon;
-use Illuminate\\Validation\\ValidationException;
+use App\Models\ProductTarget;
+use App\Models\ProductTargetImport;
+use App\Models\User;
+use App\Models\Visitor;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Carbon;
+use Illuminate\Validation\ValidationException;
 
 class ProductTargetSalesImporter
 {
