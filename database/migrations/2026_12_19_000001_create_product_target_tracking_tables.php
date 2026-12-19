@@ -1,8 +1,8 @@
 <?php
 
-use Illuminate\Database\Migrations\Migration;
-use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
+use Illuminate\\Database\\Migrations\\Migration;
+use Illuminate\\Database\\Schema\\Blueprint;
+use Illuminate\\Support\\Facades\\Schema;
 
 return new class extends Migration
 {
@@ -48,10 +48,13 @@ return new class extends Migration
             $table->string('status', 20)->default('completed')->index();
             $table->unsignedInteger('row_count')->default(0);
             $table->timestamp('imported_at')->nullable();
-            $table->timestamp('replaced_at')->nullable();
             $table->json('error_summary')->nullable();
             $table->timestamps();
 
+            $table->unique(
+                ['product_target_id', 'file_sha256'],
+                'product_target_import_target_hash_unique'
+            );
             $table->index(['product_target_id', 'status', 'imported_at'], 'product_target_import_current_idx');
         });
 

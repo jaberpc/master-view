@@ -1,24 +1,23 @@
 <?php
 
-namespace App\Services;
+namespace App\\Services;
 
-use App\Models\ProductTarget;
-use App\Models\ProductTargetImport;
-use App\Models\User;
-use App\Models\Visitor;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Carbon;
-use Illuminate\Validation\ValidationException;
+use App\\Models\\ProductTarget;
+use App\\Models\\ProductTargetImport;
+use App\\Models\\User;
+use App\\Models\\Visitor;
+use Illuminate\\Support\\Facades\\DB;
+use Illuminate\\Validation\\ValidationException;
 
 class ProductTargetSalesImporter
 {
     /**
-     * Replace the active sales snapshot for one product target.
+     * Append one daily sales upload to the cumulative sales for this target.
      *
      * Rows must already be parsed from the uploaded spreadsheet and contain:
      * product_code, visitor_code and quantity.
      */
-    public function replace(
+    public function append(
         ProductTarget $target,
         ?User $uploader,
         string $originalFilename,
@@ -43,6 +42,13 @@ class ProductTargetSalesImporter
                 ->lockForUpdate()
                 ->findOrFail($target->getKey());
 
+            $today = now()->toDateString();
+            if (! $target->is_active || $today < $target->start_date->toDateString() || $today > $target->end_date->toDateString()) {
+                throw ValidationException::withMessages([
+                    'target' => 'مهلت این تارگت به پایان رسیده یا هنوز شروع نشده است؛ امکان ثبت فروش وجود ندارد.',
+                ]);
+            }
+
             if (! $target->product || ! $target->product->is_active) {
                 throw ValidationException::withMessages([
                     'product' => 'محصول تارگت معتبر یا فعال نیست.',
@@ -55,8 +61,8 @@ class ProductTargetSalesImporter
                 ]);
             }
 
-            $visitorCodes = [];
             $normalizedRows = [];
+            $visitorCodes = [];
             $errors = [];
 
             foreach ($rows as $index => $row) {
@@ -96,6 +102,18 @@ class ProductTargetSalesImporter
                 throw ValidationException::withMessages($errors);
             }
 
+            $normalizedHash = strtolower($fileSha256);
+            $alreadyImported = ProductTargetImport::query()
+                ->where('product_target_id', $target->id)
+                ->where('file_sha256', $normalizedHash)
+                ->exists();
+
+            if ($alreadyImported) {
+                throw ValidationException::withMessages([
+                    'file' => 'این فایل قبلاً برای همین تارگت بارگذاری شده است؛ برای جلوگیری از دوباره‌شماری، مجدداً ثبت نشد.',
+                ]);
+            }
+
             $visitors = Visitor::query()
                 ->where('distribution_company_id', $target->distribution_company_id)
                 ->whereIn('visitor_code', array_keys($visitorCodes))
@@ -110,34 +128,20 @@ class ProductTargetSalesImporter
                 ]);
             }
 
-            $previousImports = ProductTargetImport::query()
-                ->where('product_target_id', $target->id)
-                ->where('status', 'completed')
-                ->lockForUpdate()
-                ->get();
-
             $import = ProductTargetImport::create([
                 'product_target_id' => $target->id,
                 'uploaded_by' => $uploader?->id,
                 'original_filename' => mb_substr($originalFilename, 0, 255),
-                'file_sha256' => strtolower($fileSha256),
+                'file_sha256' => $normalizedHash,
                 'status' => 'completed',
                 'row_count' => count($normalizedRows),
-                'imported_at' => Carbon::now(),
+                'imported_at' => now(),
             ]);
 
             foreach ($normalizedRows as $row) {
                 $import->sales()->create([
                     'visitor_id' => $visitors[$row['visitor_code']]->id,
                     'quantity' => $row['quantity'],
-                ]);
-            }
-
-            foreach ($previousImports as $previousImport) {
-                $previousImport->sales()->delete();
-                $previousImport->update([
-                    'status' => 'replaced',
-                    'replaced_at' => Carbon::now(),
                 ]);
             }
 
