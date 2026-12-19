@@ -71,7 +71,7 @@ class ProductTargetSalesImporter
                 $visitorCode = trim((string) ($row['visitor_code'] ?? ''));
                 $quantity = $row['quantity'] ?? null;
 
-                if ($productCode === '' || $productCode !== (string) $target->product->code) {
+                if ($productCode !== '' && $productCode !== (string) $target->product->code) {
                     $errors["row_{$line}"] = "ردیف {$line}: کد کالا با محصول تارگت مطابقت ندارد.";
                     continue;
                 }

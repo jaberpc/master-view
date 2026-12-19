@@ -124,7 +124,7 @@ class ProductTargetSpreadsheetParser
                 } elseif ($type === 'inlineStr') {
                     $value = (string) ($cell->is->t ?? '');
                 }
-                $values[$column] = $value;
+                while (count($values) <= $column) { $values[] = null; }\n                $values[$column] = $value;
             }
             if ($values !== []) {
                 ksort($values);
