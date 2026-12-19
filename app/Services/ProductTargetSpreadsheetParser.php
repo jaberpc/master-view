@@ -127,8 +127,7 @@ class ProductTargetSpreadsheetParser
                 while (count($values) <= $column) { $values[] = null; }\n                $values[$column] = $value;
             }
             if ($values !== []) {
-                ksort($values);
-                $matrix[] = array_values($values);
+                $matrix[] = $values;
             }
         }
         return $matrix;
