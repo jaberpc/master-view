@@ -39,6 +39,11 @@ jobs:
       - name: Install PHP dependencies for verification
         run: composer install --prefer-dist --no-interaction
 
+      - name: Prepare test environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
       - name: Run automated tests
         run: php artisan test
 
