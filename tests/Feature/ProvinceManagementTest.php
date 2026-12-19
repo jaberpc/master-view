@@ -1,13 +1,13 @@
 <?php
 
-namespace Tests\\Feature;
+namespace Tests\Feature;
 
-use App\\Models\\DistributionCompany;
-use App\\Models\\Province;
-use App\\Models\\User;
-use App\\Models\\Visitor;
-use Illuminate\\Foundation\\Testing\\RefreshDatabase;
-use Tests\\TestCase;
+use App\Models\DistributionCompany;
+use App\Models\Province;
+use App\Models\User;
+use App\Models\Visitor;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
 
 class ProvinceManagementTest extends TestCase
 {
