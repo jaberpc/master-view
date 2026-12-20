@@ -52,13 +52,15 @@ class ProductTargetSalesImporterTest extends TestCase
         ]);
         $firstVisitor = Visitor::create([
             'distribution_company_id' => $company->id,
-            'visitor_code' => '370',
+            'visitor_code' => 'SYS-370',
+            'report_visitor_code' => '370',
             'first_name' => 'هادی',
             'last_name' => 'رستمی',
         ]);
         $secondVisitor = Visitor::create([
             'distribution_company_id' => $company->id,
-            'visitor_code' => '371',
+            'visitor_code' => 'SYS-371',
+            'report_visitor_code' => '371',
             'first_name' => 'علی',
             'last_name' => 'نمونه',
         ]);
