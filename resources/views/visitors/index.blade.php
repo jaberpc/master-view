@@ -46,6 +46,19 @@
 <div><label>شماره موبایل (نام کاربری)</label><input name="mobile_number" inputmode="tel" maxlength="13" required placeholder="09123456789" value="{{ old('mobile_number') }}" autocomplete="off"></div>
 <div style="align-self:end"><button type="submit">ثبت و ایجاد حساب ورود</button></div>
 </div></form></section>
+<section class="card">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+<h2 style="font-size:16px;margin:0">ورود گروهی ویزیتورها</h2>
+<a class="btn secondary" href="{{ route('visitors.import-sample') }}">دانلود فایل نمونه Excel (CSV)</a>
+</div>
+<p class="muted" style="line-height:2;margin:10px 0">فایل نمونه را با Excel باز کنید، اطلاعات را مطابق ستون‌ها تکمیل و با فرمت CSV UTF-8 ذخیره کنید؛ سپس فایل را اینجا بارگذاری کنید. کد شرکت پخش باید دقیقاً مطابق کد ثبت‌شده در سامانه باشد. نام استان اختیاری است.</p>
+<form method="post" action="{{ route('visitors.import') }}" enctype="multipart/form-data" style="display:flex;gap:10px;align-items:end;flex-wrap:wrap">
+@csrf
+<div style="min-width:260px;flex:1"><label>فایل تکمیل‌شده ویزیتورها (CSV)</label><input type="file" name="file" accept=".csv,.txt" required></div>
+<button type="submit" onclick="return confirm('اطلاعات فایل بررسی شود و در صورت معتبر بودن همه ردیف‌ها ثبت شوند؟')">بررسی و ثبت گروهی</button>
+</form>
+<p class="small" style="margin-bottom:0">حداکثر ۵۰۰۰ ردیف و حجم ۱۰ مگابایت. اگر حتی یک ردیف خطا داشته باشد، هیچ ردیفی ثبت نمی‌شود. برای جلوگیری از ایجاد حساب تکراری، کد ویزیتور در هر شرکت و شماره موبایل باید یکتا باشند.</p>
+</section>
 <section class="card"><h2 style="font-size:16px;margin-top:0">جست‌وجو و فیلتر</h2>
 <form method="get" action="{{ route('visitors.index') }}" class="filters">
 <div><label>نام، نام خانوادگی یا کد ویزیتور</label><input name="q" value="{{ request('q') }}" placeholder="جست‌وجو"></div>
