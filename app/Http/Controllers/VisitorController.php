@@ -79,22 +79,62 @@ class VisitorController extends Controller
 
     public function downloadImportSample()
     {
-        $csv = "\xEF\xBB\xBF"
-            ."کد شرکت پخش,نام استان,کد ویزیتور,نام,نام خانوادگی,کد ملی,شماره موبایل\r\n"
-            ."DIST001,تهران,370,علی,رضایی,1234567890,09123456789\r\n";
+        $headers = ['کد شرکت پخش', 'نام استان', 'کد ویزیتور سامانه', 'کد ویزیتور در گزارش', 'نام', 'نام خانوادگی', 'کد ملی', 'شماره موبایل'];
+        $sample = ['DIST001', 'تهران', '370', '662', 'علی', 'رضایی', '1234567890', '09123456789'];
 
-        return response()->streamDownload(
-            static fn () => print($csv),
-            'visitors-import-sample.csv',
-            ['Content-Type' => 'text/csv; charset=UTF-8']
-        );
+        if (! class_exists(\\ZipArchive::class)) {
+            $csv = "\\xEF\\xBB\\xBF".implode(',', $headers)."\\r\\n".implode(',', $sample)."\\r\\n";
+            return response()->streamDownload(static fn () => print($csv), 'visitors-import-sample.csv', [
+                'Content-Type' => 'text/csv; charset=UTF-8',
+            ]);
+        }
+
+        $path = tempnam(sys_get_temp_dir(), 'visitor-template-');
+        $zip = new \\ZipArchive();
+        $zip->open($path, \\ZipArchive::OVERWRITE);
+        $zip->addFromString('[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>');
+        $zip->addFromString('_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>');
+        $zip->addFromString('xl/workbook.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="ورود ویزیتورها" sheetId="1" r:id="rId1"/></sheets></workbook>');
+        $zip->addFromString('xl/_rels/workbook.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>');
+        $xmlRows = '';
+        foreach ([$headers, $sample] as $rowIndex => $row) {
+            $cells = '';
+            foreach ($row as $columnIndex => $value) {
+                $column = '';
+                $number = $columnIndex + 1;
+                while ($number > 0) {
+                    $remainder = ($number - 1) % 26;
+                    $column = chr(65 + $remainder).$column;
+                    $number = intdiv($number - 1, 26);
+                }
+                $style = $rowIndex === 0 ? ' s="1"' : '';
+                $escaped = htmlspecialchars($value, ENT_XML1 | ENT_QUOTES, 'UTF-8');
+                $cells .= '<c r="'.$column.($rowIndex + 1).'" t="inlineStr"'.$style.'><is><t>'.$escaped.'</t></is></c>';
+            }
+            $xmlRows .= '<row r="'.($rowIndex + 1).'">'.$cells.'</row>';
+        }
+        $zip->addFromString('xl/worksheets/sheet1.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetData>'.$xmlRows.'</sheetData></worksheet>');
+        $zip->close();
+
+        return response()->download($path, 'visitors-import-sample.xlsx', [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ])->deleteFileAfterSend(true);
     }
 
     public function import(Request $request)
     {
         $request->validate([
-            'file' => ['required', 'file', 'max:10240', 'mimes:csv,txt'],
+            'file' => ['required', 'file', 'max:10240', 'mimes:xlsx,csv,txt'],
         ]);
+
+        $matrix = app(VisitorImportSpreadsheetParser::class)->parse(
+            $request->file('file')->getRealPath(),
+            $request->file('file')->getClientOriginalExtension()
+        );
+
+        if (count($matrix) < 2) {
+            throw ValidationException::withMessages(['file' => 'فایل باید شامل عنوان ستون‌ها و حداقل یک ردیف اطلاعات باشد.']);
+        }
 
         $companies = $this->allowedCompanies()->get()->keyBy(
             fn (DistributionCompany $company) => mb_strtolower(trim($company->code))
@@ -103,38 +143,28 @@ class VisitorController extends Controller
             fn (Province $province) => mb_strtolower(trim($province->name))
         );
 
-        $handle = fopen($request->file('file')->getRealPath(), 'rb');
-        if (! $handle) {
-            throw ValidationException::withMessages(['file' => 'خواندن فایل امکان‌پذیر نیست.']);
-        }
-
-        $header = fgetcsv($handle);
-        if (isset($header[0])) {
-            $header[0] = preg_replace('/^\xEF\xBB\xBF/', '', (string) $header[0]);
-        }
-
-        $expected = ['کد شرکت پخش', 'نام استان', 'کد ویزیتور', 'نام', 'نام خانوادگی', 'کد ملی', 'شماره موبایل'];
+        $header = array_map(fn ($value) => trim((string) $value), $matrix[0]);
+        $expected = ['کد شرکت پخش', 'نام استان', 'کد ویزیتور سامانه', 'کد ویزیتور در گزارش', 'نام', 'نام خانوادگی', 'کد ملی', 'شماره موبایل'];
         if ($header !== $expected) {
-            fclose($handle);
             throw ValidationException::withMessages([
-                'file' => 'ساختار ستون‌های فایل با قالب نمونه مطابقت ندارد. لطفاً قالب جدید را دانلود کنید.',
+                'file' => 'ساختار ستون‌های فایل با قالب جدید مطابقت ندارد. لطفاً فایل نمونه جدید را دانلود کنید.',
             ]);
         }
 
         $rows = [];
         $errors = [];
         $seenCodes = [];
+        $seenReportCodes = [];
         $seenMobiles = [];
-        $line = 1;
 
-        while (($values = fgetcsv($handle)) !== false) {
-            $line++;
+        foreach (array_slice($matrix, 1) as $index => $values) {
+            $line = $index + 2;
             if (count(array_filter($values, fn ($value) => trim((string) $value) !== '')) === 0) {
                 continue;
             }
 
             $values = array_pad($values, count($expected), '');
-            [$companyCode, $provinceName, $visitorCode, $firstName, $lastName, $nationalId, $mobile] =
+            [$companyCode, $provinceName, $visitorCode, $reportVisitorCode, $firstName, $lastName, $nationalId, $mobile] =
                 array_map(fn ($value) => trim((string) $value), array_slice($values, 0, count($expected)));
 
             $companyCode = mb_strtolower($companyCode);
@@ -153,7 +183,10 @@ class VisitorController extends Controller
                 $rowErrors[] = 'نام استان معتبر یا فعال نیست.';
             }
             if ($visitorCode === '' || ! preg_match('/^[A-Za-z0-9._-]{1,50}$/', $visitorCode)) {
-                $rowErrors[] = 'کد ویزیتور خالی یا نامعتبر است.';
+                $rowErrors[] = 'کد ویزیتور سامانه خالی یا نامعتبر است.';
+            }
+            if ($reportVisitorCode === '' || ! preg_match('/^[A-Za-z0-9._-]{1,50}$/', $reportVisitorCode)) {
+                $rowErrors[] = 'کد ویزیتور در گزارش خالی یا نامعتبر است.';
             }
             if ($firstName === '' || mb_strlen($firstName) > 100) {
                 $rowErrors[] = 'نام الزامی است و حداکثر ۱۰۰ نویسه دارد.';
@@ -168,15 +201,24 @@ class VisitorController extends Controller
                 $rowErrors[] = 'شماره موبایل باید ۱۱ رقم و با 09 شروع شود.';
             }
 
-            if ($company && $visitorCode !== '') {
+            if ($company) {
                 $codeKey = $company->id.':'.mb_strtolower($visitorCode);
                 if (isset($seenCodes[$codeKey]) || Visitor::query()
                     ->where('distribution_company_id', $company->id)
                     ->where('visitor_code', $visitorCode)
                     ->exists()) {
-                    $rowErrors[] = 'کد ویزیتور در این شرکت پخش تکراری است.';
+                    $rowErrors[] = 'کد ویزیتور سامانه در این شرکت پخش تکراری است.';
                 }
                 $seenCodes[$codeKey] = true;
+
+                $reportKey = $company->id.':'.mb_strtolower($reportVisitorCode);
+                if (isset($seenReportCodes[$reportKey]) || Visitor::query()
+                    ->where('distribution_company_id', $company->id)
+                    ->where('report_visitor_code', $reportVisitorCode)
+                    ->exists()) {
+                    $rowErrors[] = 'کد ویزیتور در گزارش برای این شرکت پخش تکراری است.';
+                }
+                $seenReportCodes[$reportKey] = true;
             }
 
             if (preg_match('/^09[0-9]{9}$/', $mobile)) {
@@ -199,6 +241,7 @@ class VisitorController extends Controller
                 'distribution_company_id' => $company->id,
                 'province_id' => $province?->id,
                 'visitor_code' => $visitorCode,
+                'report_visitor_code' => $reportVisitorCode,
                 'first_name' => $firstName,
                 'last_name' => $lastName,
                 'national_id' => $nationalId,
@@ -213,12 +256,9 @@ class VisitorController extends Controller
             }
         }
 
-        fclose($handle);
-
         if ($rows === [] && $errors === []) {
             $errors['file'][] = 'فایل هیچ ردیف اطلاعاتی ندارد.';
         }
-
         if ($errors !== []) {
             throw ValidationException::withMessages($errors);
         }
