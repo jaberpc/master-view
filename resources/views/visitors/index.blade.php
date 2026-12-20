@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مدیریت ویزیتورها</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#172033;font-family:Tahoma,Arial,sans-serif;font-size:14px}.top{background:#15243b;color:white;padding:18px 4%;display:flex;justify-content:space-between;align-items:center}.layout{display:flex;min-height:calc(100vh - 60px)}.sidebar{width:252px;flex:0 0 252px;background:white;border-left:1px solid #e2e8f0;padding:20px 14px}.main{flex:1;min-width:0}.wrap{max-width:1300px;margin:26px auto;padding:0 18px}.nav a{display:block;padding:11px 12px;margin:3px 0;border-radius:8px;color:#334155;text-decoration:none}.nav a.active,.nav a:hover{background:#eaf0ff;color:#1d4ed8}.nav-label{font-size:11px;color:#94a3b8;margin:18px 12px 7px}.card{background:white;border:1px solid #e2e8f0;border-radius:14px;padding:20px;margin-bottom:18px}.fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}label{display:block;font-size:12px;color:#475569;margin-bottom:6px}input,select{width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;background:#fff}button,.btn{border:0;border-radius:8px;padding:9px 13px;background:#1d4ed8;color:#fff;font:inherit;cursor:pointer;text-decoration:none;display:inline-block}.secondary{background:#475569}.danger{background:#b91c1c}.success{background:#ecfdf5;color:#166534;padding:12px;border-radius:9px;margin-bottom:14px}.errors{background:#fef2f2;color:#991b1b;padding:12px;border-radius:9px;margin-bottom:14px}.muted{color:#64748b;font-size:12px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:950px}th,td{text-align:right;padding:10px;border-bottom:1px solid #e5eaf1;vertical-align:middle}th{background:#f8fafc;color:#64748b;font-size:12px}.pill{border-radius:20px;padding:4px 9px;background:#ecfdf5;color:#166534;font-size:11px}.off{background:#f1f5f9;color:#475569}.edit-grid{display:grid;grid-template-columns:repeat(4,minmax(110px,1fr));gap:6px;min-width:520px}.filters{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:8px;align-items:end}.actions{display:flex;gap:5px;align-items:center}.small{font-size:11px;color:#64748b}.pagination{margin-top:16px}@media(max-width:1000px){.fields{grid-template-columns:repeat(2,minmax(0,1fr))}.filters{grid-template-columns:1fr 1fr}}@media(max-width:850px){.layout{display:block}.sidebar{width:100%;padding:8px}.nav{display:flex;flex-wrap:wrap}.nav-label{width:100%;margin:8px}.wrap{margin:14px auto}}@media(max-width:560px){.fields,.filters{grid-template-columns:1fr}}
+</style></head>
+<body>
+<header class="top"><strong>رصد فروش تارگت محصولات</strong><span>{{ auth()->user()->name }}</span></header>
+<div class="layout">
+<aside class="sidebar"><strong>مدیریت سامانه</strong><nav class="nav">
+<a href="{{ route('product-targets.index') }}">داشبورد</a><div class="nav-label">اطلاعات پایه</div>
+<a href="{{ route('distribution-companies.index') }}">شرکت‌های پخش</a><a href="{{ route('brands.index') }}">برندها</a><a href="{{ route('provinces.index') }}">استان‌ها</a><a class="active" href="{{ route('visitors.index') }}">مدیریت ویزیتورها</a>
+</nav></aside>
+<div class="main"><main class="wrap">
+<h1 style="font-size:23px;margin-bottom:6px">مدیریت ویزیتورها</h1>
+<p class="muted">ثبت و ویرایش اطلاعات ویزیتورها، اتصال به شرکت پخش و استان، جست‌وجو و کنترل وضعیت</p>
+@if(session('success'))<div class="success">{{ session('success') }}</div>@endif
+@if($errors->any())<div class="errors">@foreach($errors->all() as $error)<div>{{ $error }}</div>@endforeach</div>@endif
+<section class="card"><h2 style="font-size:16px;margin-top:0">ثبت ویزیتور جدید</h2>
+<form method="post" action="{{ route('visitors.store') }}">@csrf
+<div class="fields">
+<div><label>شرکت پخش</label><select name="distribution_company_id" required><option value="">انتخاب شرکت</option>@foreach($companies as $company)<option value="{{ $company->id }}" @selected(old('distribution_company_id') == $company->id)>{{ $company->name }}{{ $company->is_active ? '' : ' (غیرفعال)' }}</option>@endforeach</select></div>
+<div><label>استان</label><select name="province_id"><option value="">انتخاب استان (اختیاری)</option>@foreach($provinces as $province)<option value="{{ $province->id }}" @selected(old('province_id') == $province->id)>{{ $province->name }}</option>@endforeach</select></div>
+<div><label>کد ویزیتور</label><input name="visitor_code" maxlength="50" required value="{{ old('visitor_code') }}" placeholder="مثلاً 370"></div>
+<div><label>نام</label><input name="first_name" maxlength="100" required value="{{ old('first_name') }}"></div>
+<div><label>نام خانوادگی</label><input name="last_name" maxlength="100" required value="{{ old('last_name') }}"></div>
+<div><label>کد ملی (اختیاری)</label><input name="national_id" inputmode="numeric" maxlength="10" value="{{ old('national_id') }}" autocomplete="off"></div>
+<div><label>موبایل (اختیاری)</label><input name="mobile_number" inputmode="numeric" maxlength="11" placeholder="09123456789" value="{{ old('mobile_number') }}" autocomplete="off"></div>
+<div style="align-self:end"><button type="submit">ثبت ویزیتور</button></div>
+</div></form></section>
+<section class="card"><h2 style="font-size:16px;margin-top:0">جست‌وجو و فیلتر</h2>
+<form method="get" action="{{ route('visitors.index') }}" class="filters">
+<div><label>نام، نام خانوادگی یا کد ویزیتور</label><input name="q" value="{{ request('q') }}" placeholder="جست‌وجو"></div>
+<div><label>شرکت پخش</label><select name="distribution_company_id"><option value="">همه شرکت‌ها</option>@foreach($companies as $company)<option value="{{ $company->id }}" @selected(request('distribution_company_id') == $company->id)>{{ $company->name }}</option>@endforeach</select></div>
+<div><label>استان</label><select name="province_id"><option value="">همه استان‌ها</option>@foreach($provinces as $province)<option value="{{ $province->id }}" @selected(request('province_id') == $province->id)>{{ $province->name }}</option>@endforeach</select></div>
+<div><label>وضعیت</label><select name="status"><option value="">همه</option><option value="active" @selected(request('status') === 'active')>فعال</option><option value="inactive" @selected(request('status') === 'inactive')>غیرفعال</option></select></div>
+<div class="actions"><button>اعمال فیلتر</button><a class="btn secondary" href="{{ route('visitors.index') }}">پاک‌کردن</a></div>
+</form></section>
+<section class="card"><h2 style="font-size:16px;margin-top:0">فهرست ویزیتورها ({{ $visitors->total() }})</h2>
+@if($visitors->isEmpty())<p class="muted">موردی برای نمایش وجود ندارد.</p>@else
+<div class="tablewrap"><table><thead><tr><th>کد</th><th>نام و نام خانوادگی</th><th>شرکت پخش</th><th>استان</th><th>وضعیت</th><th>ویرایش اطلاعات</th><th>عملیات</th></tr></thead><tbody>
+@foreach($visitors as $visitor)
+<tr>
+<td><strong>{{ $visitor->visitor_code }}</strong></td><td>{{ $visitor->first_name }} {{ $visitor->last_name }}</td><td>{{ $visitor->distributionCompany?->name }}</td><td>{{ $visitor->province?->name ?? '—' }}</td>
+<td><span class="pill {{ $visitor->is_active ? '' : 'off' }}">{{ $visitor->is_active ? 'فعال' : 'غیرفعال' }}</span></td>
+<td><form method="post" action="{{ route('visitors.update',$visitor) }}">@csrf @method('put')
+<div class="edit-grid">
+<select name="distribution_company_id" required>@foreach($companies as $company)<option value="{{ $company->id }}" @selected($visitor->distribution_company_id == $company->id)>{{ $company->name }}</option>@endforeach</select>
+<select name="province_id"><option value="">بدون استان</option>@foreach($provinces as $province)<option value="{{ $province->id }}" @selected($visitor->province_id == $province->id)>{{ $province->name }}</option>@endforeach
+@if($visitor->province && !$visitor->province->is_active)<option value="{{ $visitor->province_id }}" selected>{{ $visitor->province->name }} (غیرفعال فعلی)</option>@endif</select>
+<input name="visitor_code" value="{{ $visitor->visitor_code }}" maxlength="50" required aria-label="کد ویزیتور">
+<input name="first_name" value="{{ $visitor->first_name }}" maxlength="100" required aria-label="نام">
+<input name="last_name" value="{{ $visitor->last_name }}" maxlength="100" required aria-label="نام خانوادگی">
+<input name="national_id" value="{{ $visitor->national_id }}" maxlength="10" inputmode="numeric" placeholder="کد ملی" aria-label="کد ملی">
+<input name="mobile_number" value="{{ $visitor->mobile_number }}" maxlength="11" inputmode="numeric" placeholder="موبایل" aria-label="موبایل">
+<button>ذخیره</button></div></form></td>
+<td><form method="post" action="{{ route('visitors.toggle-status',$visitor) }}" onsubmit="return confirm('وضعیت ویزیتور تغییر کند؟')">@csrf<button class="{{ $visitor->is_active ? 'danger' : 'secondary' }}">{{ $visitor->is_active ? 'غیرفعال‌سازی' : 'فعال‌سازی' }}</button></form></td>
+</tr>
+@endforeach
+</tbody></table></div><div class="pagination">{{ $visitors->links() }}</div>@endif
+<p class="small">کد ویزیتور در هر شرکت پخش باید یکتا باشد. کد ملی و موبایل در پایگاه داده رمزنگاری می‌شوند؛ این اطلاعات در فهرست عمومی نمایش داده نمی‌شوند. ویزیتور حذف فیزیکی نمی‌شود تا سوابق فروش حفظ شوند.</p>
+</section>
+</main></div></div></body></html>
