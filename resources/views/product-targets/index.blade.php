@@ -61,7 +61,8 @@
 <div><label for="end_date_jalali">تا تاریخ (شمسی)</label><input id="end_date_jalali" type="text" inputmode="numeric" autocomplete="off" placeholder="۱۴۰۵/۱۰/۳۰" data-jalali-input required><input type="hidden" name="end_date" data-gregorian-value></div>
 <div class="full"><button type="submit">ثبت تارگت</button></div></div></form></section>
 </div>
-<section class="card anchor" id="targets-list"><h2>تارگت‌های ثبت‌شده و بارگذاری فروش</h2>
+<section class="card anchor" id="targets-list"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h2 style="margin:0">تارگت‌های ثبت‌شده و بارگذاری فروش</h2><a class="btn secondary" href="{{ route('product-targets.import-sample') }}">دانلود فایل نمونه فروش (CSV)</a></div>
+<p class="small" style="margin:10px 0 16px">فایل نمونه را در Excel باز کنید و برای هر ویزیتور یک ردیف وارد کنید. کد ویزیتور باید در شرکت پخش همین تارگت ثبت و فعال باشد؛ کد کالا نیز در صورت درج باید با محصول تارگت یکسان باشد.</p>
 @if($targets->isEmpty())<p class="muted">هنوز تارگتی ثبت نشده است.</p>@else
 <div class="tablewrap"><table><thead><tr><th>عنوان / محصول</th><th>شرکت پخش</th><th>بازه</th><th>هدف</th><th>فروش تجمعی</th><th>درصد تحقق</th><th>بارگذاری روزانه</th></tr></thead><tbody>
 @foreach($targets as $target)
