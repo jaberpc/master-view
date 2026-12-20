@@ -109,7 +109,7 @@ class VisitorManagementTest extends TestCase
         Province::firstOrCreate(['name' => 'تهران'], ['is_active' => true, 'sort_order' => 1]);
         $csv = "\xEF\xBB\xBF"
             ."کد شرکت پخش,نام استان,کد ویزیتور سامانه,کد ویزیتور در گزارش,نام,نام خانوادگی,کد ملی,شماره موبایل\r\n"
-            ."DIST001,تهران,370,662,علی,رضایی,1234567890,09123456789\r\n"
+            ."DIST001,تهران,370,453-نيما اصغري_R,علی,رضایی,1234567890,09123456789\r\n"
             ."DIST001,,371,663,مینا,محمدی,1234567891,09123456780\r\n";
 
         $file = \Illuminate\Http\UploadedFile::fake()->createWithContent('visitors.csv', $csv);
