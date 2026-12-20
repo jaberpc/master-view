@@ -15,6 +15,7 @@
 <a href="{{ route('distribution-companies.index') }}">▤ شرکت‌های پخش</a>
 <a href="{{ route('brands.index') }}">◇ مدیریت برندها</a>
 <a href="{{ route('provinces.index') }}">⌖ مدیریت استان‌ها</a>
+<a href="{{ route('visitors.index') }}">♙ مدیریت ویزیتورها</a>
 <span class="disabled">♙ کاربران و دسترسی‌ها <small class="soon">در آینده</small></span>
 <div class="nav-label">مدیریت فروش</div>
 <a href="#targets">◎ تعریف تارگت</a>
