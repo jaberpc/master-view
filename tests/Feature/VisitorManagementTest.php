@@ -46,7 +46,7 @@ class VisitorManagementTest extends TestCase
         $this->assertDatabaseHas('visitors', ['id' => $visitor->id, 'visitor_code' => '370', 'province_id' => $province->id]);
         $this->assertNotSame('1234567890', $visitor->getRawOriginal('national_id'));
         $this->assertDatabaseHas('users', ['visitor_id' => $visitor->id, 'role' => User::ROLE_VISITOR, 'email' => null]);
-        $this->assertSame('1234567890', $visitor->user->password ? '1234567890' : null);
+        $this->assertTrue(Hash::check('1234567890', $visitor->user->password));
     }
 
     public function test_visitor_code_must_be_unique_within_company_only(): void
