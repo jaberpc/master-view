@@ -54,6 +54,21 @@ class ProductTargetController extends Controller
         return view('product-targets.index', compact('companies', 'brands', 'products', 'targets'));
     }
 
+    public function downloadImportSample()
+    {
+        $csv = "\xEF\xBB\xBF"
+            ."کد ویزیتور,کد کالا,کارتن خالص (کارتن)\r\n"
+            .",,\r\n";
+
+        return response()->streamDownload(
+            static function () use ($csv) {
+                echo $csv;
+            },
+            'product-target-sales-sample.csv',
+            ['Content-Type' => 'text/csv; charset=UTF-8']
+        );
+    }
+
     public function storeProduct(Request $request)
     {
         abort_unless(auth()->user()->isSystemAdmin() || auth()->user()->isCompanyAdmin(), 403);
