@@ -24,7 +24,7 @@ class VisitorMobileLoginTest extends TestCase {
  }
  public function test_admin_email_login_remains_supported():void {
   $admin=User::create(['name'=>'مدیر','email'=>'admin-login@example.test','password'=>'admin-secret','role'=>User::ROLE_SYSTEM_ADMIN,'is_active'=>true]);
-  $this->post(route('login.store'),['identifier'=>'admin-login@example.test','password'=>'admin-secret'])->assertRedirect(route('product-targets.index'));
+  $this->post(route('admin.login.store'),['email'=>'admin-login@example.test','password'=>'admin-secret'])->assertRedirect(route('product-targets.index'));
   $this->assertAuthenticatedAs($admin);
  }
 }
