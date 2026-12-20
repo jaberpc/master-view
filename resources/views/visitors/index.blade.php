@@ -49,12 +49,12 @@
 <section class="card">
 <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
 <h2 style="font-size:16px;margin:0">ورود گروهی ویزیتورها</h2>
-<a class="btn secondary" href="{{ route('visitors.import-sample') }}">دانلود فایل نمونه Excel (CSV)</a>
+<a class="btn secondary" href="{{ route('visitors.import-sample') }}">دانلود فایل نمونه Excel</a>
 </div>
-<p class="muted" style="line-height:2;margin:10px 0">فایل نمونه را با Excel باز کنید، اطلاعات را مطابق ستون‌ها تکمیل و با فرمت CSV UTF-8 ذخیره کنید؛ سپس فایل را اینجا بارگذاری کنید. کد شرکت پخش باید دقیقاً مطابق کد ثبت‌شده در سامانه باشد. نام استان اختیاری است.</p>
+<p class="muted" style="line-height:2;margin:10px 0">فایل نمونه Excel را تکمیل و با فرمت XLSX یا CSV بارگذاری کنید. «کد ویزیتور سامانه» شناسه داخلی و «کد ویزیتور در گزارش» کدی است که خودتان از گزارش فروش وارد می‌کنید. کد شرکت پخش باید دقیقاً مطابق کد ثبت‌شده در سامانه باشد. نام استان اختیاری است.</p>
 <form method="post" action="{{ route('visitors.import') }}" enctype="multipart/form-data" style="display:flex;gap:10px;align-items:end;flex-wrap:wrap">
 @csrf
-<div style="min-width:260px;flex:1"><label>فایل تکمیل‌شده ویزیتورها (CSV)</label><input type="file" name="file" accept=".csv,.txt" required></div>
+<div style="min-width:260px;flex:1"><label>فایل تکمیل‌شده ویزیتورها (XLSX یا CSV)</label><input type="file" name="file" accept=".xlsx,.csv,.txt" required></div>
 <button type="submit" onclick="return confirm('اطلاعات فایل بررسی شود و در صورت معتبر بودن همه ردیف‌ها ثبت شوند؟')">بررسی و ثبت گروهی</button>
 </form>
 <p class="small" style="margin-bottom:0">حداکثر ۵۰۰۰ ردیف و حجم ۱۰ مگابایت. اگر حتی یک ردیف خطا داشته باشد، هیچ ردیفی ثبت نمی‌شود. برای جلوگیری از ایجاد حساب تکراری، کد ویزیتور در هر شرکت و شماره موبایل باید یکتا باشند.</p>
@@ -89,6 +89,6 @@
 </tr>
 @endforeach
 </tbody></table></div><div class="pagination">{{ $visitors->links() }}</div>@endif
-<p class="small">کد ویزیتور در هر شرکت پخش باید یکتا باشد. کد ملی و موبایل رمزنگاری می‌شوند؛ حساب ورود ویزیتور با این اطلاعات همگام است. ویزیتور حذف فیزیکی نمی‌شود تا سوابق فروش حفظ شوند.</p>
+<p class="small">کد ویزیتور سامانه و کد ویزیتور گزارش در هر شرکت پخش باید یکتا باشند. کد ملی و موبایل رمزنگاری می‌شوند؛ حساب ورود ویزیتور با این اطلاعات همگام است. ویزیتور حذف فیزیکی نمی‌شود تا سوابق فروش حفظ شوند.</p>
 </section>
 </main></div></div></body></html>
