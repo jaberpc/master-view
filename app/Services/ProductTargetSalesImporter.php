@@ -119,7 +119,7 @@ class ProductTargetSalesImporter
                 ->where('is_active', true)
                 ->whereIn('report_visitor_code', array_keys($visitorCodes))
                 ->get()
-                ->keyBy('visitor_code');
+                ->keyBy('report_visitor_code');
 
             $unknownCodes = array_diff(array_keys($visitorCodes), $visitors->keys()->all());
 
