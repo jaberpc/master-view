@@ -35,6 +35,7 @@ class VisitorManagementTest extends TestCase
                 'distribution_company_id' => $company->id,
                 'province_id' => $province->id,
                 'visitor_code' => '370',
+                'report_visitor_code' => '662',
                 'first_name' => 'علی',
                 'last_name' => 'رضایی',
                 'national_id' => '1234567890',
@@ -54,8 +55,8 @@ class VisitorManagementTest extends TestCase
     {
         $first = $this->company('VIS-B');
         $second = $this->company('VIS-C');
-        Visitor::create(['distribution_company_id' => $first->id, 'visitor_code' => '100', 'first_name' => 'الف', 'last_name' => 'ب']);
-        $payload = ['distribution_company_id' => $first->id, 'visitor_code' => '100', 'first_name' => 'ج', 'last_name' => 'د'];
+        Visitor::create(['distribution_company_id' => $first->id, 'visitor_code' => '100', 'report_visitor_code' => '100', 'first_name' => 'الف', 'last_name' => 'ب']);
+        $payload = ['distribution_company_id' => $first->id, 'visitor_code' => '100', 'report_visitor_code' => '100', 'first_name' => 'ج', 'last_name' => 'د'];
 
         $this->actingAs($this->admin())->from(route('visitors.index'))->post(route('visitors.store'), $payload)->assertSessionHasErrors('visitor_code');
         $payload['distribution_company_id'] = $second->id;
@@ -80,10 +81,10 @@ class VisitorManagementTest extends TestCase
     public function test_duplicate_code_in_same_company_is_rejected(): void
     {
         $company = $this->company('VIS-F');
-        Visitor::create(['distribution_company_id' => $company->id, 'visitor_code' => '11', 'first_name' => 'الف', 'last_name' => 'ب']);
+        Visitor::create(['distribution_company_id' => $company->id, 'visitor_code' => '11', 'report_visitor_code' => '11', 'first_name' => 'الف', 'last_name' => 'ب']);
 
         $this->actingAs($this->admin())->from(route('visitors.index'))
-            ->post(route('visitors.store'), ['distribution_company_id' => $company->id, 'visitor_code' => '11', 'first_name' => 'ج', 'last_name' => 'د'])
+            ->post(route('visitors.store'), ['distribution_company_id' => $company->id, 'visitor_code' => '11', 'report_visitor_code' => '11', 'first_name' => 'ج', 'last_name' => 'د'])
             ->assertSessionHasErrors('visitor_code');
     }
 
@@ -98,12 +99,8 @@ class VisitorManagementTest extends TestCase
         $response = $this->actingAs($this->admin())->get(route('visitors.import-sample'));
 
         $response->assertOk()
-            ->assertHeader('content-type', 'text/csv; charset=UTF-8');
-
-        $this->assertStringContainsString(
-            'کد شرکت پخش,نام استان,کد ویزیتور,نام,نام خانوادگی,کد ملی,شماره موبایل',
-            $response->streamedContent()
-        );
+            ->assertHeader('content-type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+            ->assertDownload('visitors-import-sample.xlsx');
     }
 
     public function test_system_admin_can_import_multiple_visitors_and_create_login_accounts(): void
@@ -111,9 +108,9 @@ class VisitorManagementTest extends TestCase
         $company = $this->company('DIST001');
         Province::firstOrCreate(['name' => 'تهران'], ['is_active' => true, 'sort_order' => 1]);
         $csv = "\xEF\xBB\xBF"
-            ."کد شرکت پخش,نام استان,کد ویزیتور,نام,نام خانوادگی,کد ملی,شماره موبایل\r\n"
-            ."DIST001,تهران,370,علی,رضایی,1234567890,09123456789\r\n"
-            ."DIST001,,371,مینا,محمدی,1234567891,09123456780\r\n";
+            ."کد شرکت پخش,نام استان,کد ویزیتور سامانه,کد ویزیتور در گزارش,نام,نام خانوادگی,کد ملی,شماره موبایل\r\n"
+            ."DIST001,تهران,370,662,علی,رضایی,1234567890,09123456789\r\n"
+            ."DIST001,,371,663,مینا,محمدی,1234567891,09123456780\r\n";
 
         $file = \Illuminate\Http\UploadedFile::fake()->createWithContent('visitors.csv', $csv);
 
@@ -137,9 +134,9 @@ class VisitorManagementTest extends TestCase
     {
         $this->company('DIST002');
         $csv = "\xEF\xBB\xBF"
-            ."کد شرکت پخش,نام استان,کد ویزیتور,نام,نام خانوادگی,کد ملی,شماره موبایل\r\n"
-            ."DIST002,,380,علی,رضایی,1234567890,09123456789\r\n"
-            ."UNKNOWN,,381,مینا,محمدی,1234567891,09123456780\r\n";
+            ."کد شرکت پخش,نام استان,کد ویزیتور سامانه,کد ویزیتور در گزارش,نام,نام خانوادگی,کد ملی,شماره موبایل\r\n"
+            ."DIST002,,380,680,علی,رضایی,1234567890,09123456789\r\n"
+            ."UNKNOWN,,381,681,مینا,محمدی,1234567891,09123456780\r\n";
 
         $file = \Illuminate\Http\UploadedFile::fake()->createWithContent('visitors.csv', $csv);
 
