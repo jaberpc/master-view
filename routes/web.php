@@ -21,7 +21,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/distribution-companies/{distributionCompany}/toggle-status', [DistributionCompanyController::class, 'toggleStatus'])->name('distribution-companies.toggle-status');
 
     Route::get('/visitors', [VisitorController::class, 'index'])->name('visitors.index');
-    Route::post('/visitors', [VisitorController::class, 'store'])->name('visitors.store');\n    Route::put('/visitors/{visitor}', [VisitorController::class, 'update'])->name('visitors.update');
+    Route::post('/visitors', [VisitorController::class, 'store'])->name('visitors.store');
+    Route::put('/visitors/{visitor}', [VisitorController::class, 'update'])->name('visitors.update');
     Route::post('/visitors/{visitor}/toggle-status', [VisitorController::class, 'toggleStatus'])->name('visitors.toggle-status');
 
     Route::get('/provinces', [ProvinceController::class, 'index'])->name('provinces.index');
