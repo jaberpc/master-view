@@ -154,4 +154,4 @@ class ProductTargetSalesImporter
         $value = str_replace(['ي', 'ك', '‌', 'ـ'], ['ی', 'ک', '', ''], mb_strtolower(trim($value)));
         return preg_replace('/\\s+/u', ' ', $value) ?? $value;
     }
-\n}\n
+}
