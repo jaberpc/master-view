@@ -117,7 +117,7 @@ class ProductTargetSalesImporter
             $visitors = Visitor::query()
                 ->where('distribution_company_id', $target->distribution_company_id)
                 ->where('is_active', true)
-                ->whereIn('visitor_code', array_keys($visitorCodes))
+                ->whereIn('report_visitor_code', array_keys($visitorCodes))
                 ->get()
                 ->keyBy('visitor_code');
 
@@ -125,7 +125,7 @@ class ProductTargetSalesImporter
 
             if ($unknownCodes !== []) {
                 throw ValidationException::withMessages([
-                    'visitors' => 'کد ویزیتور در شرکت پخش انتخاب‌شده یافت نشد: '.implode('، ', $unknownCodes),
+                    'visitors' => 'کد ویزیتورِ گزارش در شرکت پخش انتخاب‌شده یافت نشد: '.implode('، ', $unknownCodes),
                 ]);
             }
 
