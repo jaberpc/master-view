@@ -5,7 +5,7 @@
 <title>مدیریت برندها</title>
 <style>@font-face {
     font-family: 'IranSans';
-    src: url('../fonts/IRANSans-web.woff') format('woff');
+    src: url('/fonts/IRANSans-web.woff') format('woff');
     font-style: normal;
     font-weight: 400;
     font-display: swap;
@@ -13,7 +13,7 @@
 
 @font-face {
     font-family: 'IranSans';
-    src: url('../fonts/IranianSansBold.ttf') format('truetype');
+    src: url('/fonts/IranianSansBold.ttf') format('truetype');
     font-style: normal;
     font-weight: 700;
     font-display: swap;
