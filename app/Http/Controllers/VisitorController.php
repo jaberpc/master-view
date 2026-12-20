@@ -170,6 +170,7 @@ class VisitorController extends Controller
 
             $companyCode = mb_strtolower($companyCode);
             $provinceName = mb_strtolower($provinceName);
+            $reportVisitorCode = $this->normalizeReportVisitorCode($reportVisitorCode);
             $nationalId = VisitorLoginIdentity::digits($nationalId);
             $mobile = VisitorLoginIdentity::mobile($mobile);
 
@@ -186,7 +187,7 @@ class VisitorController extends Controller
             if ($visitorCode === '' || ! preg_match('/^[A-Za-z0-9._-]{1,50}$/', $visitorCode)) {
                 $rowErrors[] = 'کد ویزیتور سامانه خالی یا نامعتبر است.';
             }
-            if ($reportVisitorCode === '' || ! preg_match('/^[A-Za-z0-9._-]{1,50}$/', $reportVisitorCode)) {
+            if ($reportVisitorCode === '' || ! preg_match('/^[\\p{L}\\p{N}._ -]{1,50}$/u', $reportVisitorCode)) {
                 $rowErrors[] = 'کد ویزیتور در گزارش خالی یا نامعتبر است.';
             }
             if ($firstName === '' || mb_strlen($firstName) > 100) {
@@ -345,7 +346,7 @@ class VisitorController extends Controller
         ]);
         $request->merge([
             'mobile_login_hash' => VisitorLoginIdentity::hash((string) $request->input('mobile_number')),
-            'report_visitor_code' => trim((string) $request->input('report_visitor_code')),
+            'report_visitor_code' => $this->normalizeReportVisitorCode((string) $request->input('report_visitor_code')),
         ]);
 
         $companyIds = $companies->pluck('id')->all();
@@ -354,7 +355,7 @@ class VisitorController extends Controller
             'distribution_company_id' => ['required', 'integer', Rule::in($companyIds)],
             'province_id' => ['nullable', 'integer', 'exists:provinces,id'],
             'report_visitor_code' => [
-                'required', 'string', 'max:50', 'regex:/^[A-Za-z0-9._-]+$/',
+                'required', 'string', 'max:50', 'regex:/^[\\p{L}\\p{N}._ -]+$/u',
                 Rule::unique('visitors', 'report_visitor_code')
                     ->where(fn ($query) => $query->where('distribution_company_id', $request->input('distribution_company_id')))
                     ->ignore($visitor?->id),
@@ -383,6 +384,12 @@ class VisitorController extends Controller
             'mobile_number.regex' => 'شماره موبایل باید ۱۱ رقم و با 09 شروع شود.',
             'mobile_login_hash.unique' => 'این شماره موبایل قبلاً ثبت شده است.',
         ]);
+    }
+
+    private function normalizeReportVisitorCode(string $value): string
+    {
+        $value = str_replace(['ي', 'ك', '‌', 'ـ'], ['ی', 'ک', '', ''], mb_strtolower(trim($value)));
+        return preg_replace('/\\s+/u', ' ', $value) ?? $value;
     }
 
     private function ensureActiveProvince(?int $id, ?Visitor $visitor = null): void
