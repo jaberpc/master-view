@@ -42,9 +42,9 @@
 <div><label>کد ویزیتور</label><input name="visitor_code" maxlength="50" required value="{{ old('visitor_code') }}" placeholder="مثلاً 370"></div>
 <div><label>نام</label><input name="first_name" maxlength="100" required value="{{ old('first_name') }}"></div>
 <div><label>نام خانوادگی</label><input name="last_name" maxlength="100" required value="{{ old('last_name') }}"></div>
-<div><label>کد ملی (اختیاری)</label><input name="national_id" inputmode="numeric" maxlength="10" value="{{ old('national_id') }}" autocomplete="off"></div>
-<div><label>موبایل (اختیاری)</label><input name="mobile_number" inputmode="numeric" maxlength="11" placeholder="09123456789" value="{{ old('mobile_number') }}" autocomplete="off"></div>
-<div style="align-self:end"><button type="submit">ثبت ویزیتور</button></div>
+<div><label>کد ملی (رمز ورود)</label><input name="national_id" inputmode="numeric" maxlength="10" required value="{{ old('national_id') }}" autocomplete="off"></div>
+<div><label>شماره موبایل (نام کاربری)</label><input name="mobile_number" inputmode="tel" maxlength="13" required placeholder="09123456789" value="{{ old('mobile_number') }}" autocomplete="off"></div>
+<div style="align-self:end"><button type="submit">ثبت و ایجاد حساب ورود</button></div>
 </div></form></section>
 <section class="card"><h2 style="font-size:16px;margin-top:0">جست‌وجو و فیلتر</h2>
 <form method="get" action="{{ route('visitors.index') }}" class="filters">
@@ -69,13 +69,13 @@
 <input name="visitor_code" value="{{ $visitor->visitor_code }}" maxlength="50" required aria-label="کد ویزیتور">
 <input name="first_name" value="{{ $visitor->first_name }}" maxlength="100" required aria-label="نام">
 <input name="last_name" value="{{ $visitor->last_name }}" maxlength="100" required aria-label="نام خانوادگی">
-<input name="national_id" value="{{ $visitor->national_id }}" maxlength="10" inputmode="numeric" placeholder="کد ملی" aria-label="کد ملی">
-<input name="mobile_number" value="{{ $visitor->mobile_number }}" maxlength="11" inputmode="numeric" placeholder="موبایل" aria-label="موبایل">
-<button>ذخیره</button></div></form></td>
+<input name="national_id" value="{{ $visitor->national_id }}" maxlength="10" inputmode="numeric" required placeholder="کد ملی" aria-label="کد ملی">
+<input name="mobile_number" value="{{ $visitor->mobile_number }}" maxlength="13" inputmode="tel" required placeholder="شماره موبایل" aria-label="موبایل">
+<button>ذخیره اطلاعات و حساب</button></div></form></td>
 <td><form method="post" action="{{ route('visitors.toggle-status',$visitor) }}" onsubmit="return confirm('وضعیت ویزیتور تغییر کند؟')">@csrf<button class="{{ $visitor->is_active ? 'danger' : 'secondary' }}">{{ $visitor->is_active ? 'غیرفعال‌سازی' : 'فعال‌سازی' }}</button></form></td>
 </tr>
 @endforeach
 </tbody></table></div><div class="pagination">{{ $visitors->links() }}</div>@endif
-<p class="small">کد ویزیتور در هر شرکت پخش باید یکتا باشد. کد ملی و موبایل در پایگاه داده رمزنگاری می‌شوند؛ این اطلاعات در فهرست عمومی نمایش داده نمی‌شوند. ویزیتور حذف فیزیکی نمی‌شود تا سوابق فروش حفظ شوند.</p>
+<p class="small">کد ویزیتور در هر شرکت پخش باید یکتا باشد. کد ملی و موبایل رمزنگاری می‌شوند؛ حساب ورود ویزیتور با این اطلاعات همگام است. ویزیتور حذف فیزیکی نمی‌شود تا سوابق فروش حفظ شوند.</p>
 </section>
 </main></div></div></body></html>
