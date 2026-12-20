@@ -1,0 +1,90 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\DistributionCompany;
+use App\Models\Province;
+use App\Models\User;
+use App\Models\Visitor;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class VisitorManagementTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function admin(): User
+    {
+        return User::create(['name' => 'مدیر کل', 'email' => 'visitor-admin@example.test', 'password' => 'temporary-password', 'role' => User::ROLE_SYSTEM_ADMIN, 'is_active' => true]);
+    }
+
+    private function company(string $code): DistributionCompany
+    {
+        return DistributionCompany::create(['code' => $code, 'name' => 'شرکت ' . $code]);
+    }
+
+    public function test_system_admin_can_create_visitor_with_encrypted_personal_data(): void
+    {
+        $company = $this->company('VIS-A');
+        $province = Province::firstOrCreate(['name' => 'تهران'], ['is_active' => true, 'sort_order' => 1]);
+
+        $this->actingAs($this->admin())
+            ->from(route('visitors.index'))
+            ->post(route('visitors.store'), [
+                'distribution_company_id' => $company->id,
+                'province_id' => $province->id,
+                'visitor_code' => '370',
+                'first_name' => 'علی',
+                'last_name' => 'رضایی',
+                'national_id' => '1234567890',
+                'mobile_number' => '09123456789',
+            ])->assertRedirect(route('visitors.index'))->assertSessionHas('success');
+
+        $visitor = Visitor::firstOrFail();
+        $this->assertSame('1234567890', $visitor->national_id);
+        $this->assertSame('09123456789', $visitor->mobile_number);
+        $this->assertDatabaseHas('visitors', ['id' => $visitor->id, 'visitor_code' => '370', 'province_id' => $province->id]);
+        $this->assertNotSame('1234567890', $visitor->getRawOriginal('national_id'));
+    }
+
+    public function test_visitor_code_must_be_unique_within_company_only(): void
+    {
+        $first = $this->company('VIS-B');
+        $second = $this->company('VIS-C');
+        Visitor::create(['distribution_company_id' => $first->id, 'visitor_code' => '100', 'first_name' => 'الف', 'last_name' => 'ب']);
+        $payload = ['distribution_company_id' => $first->id, 'visitor_code' => '100', 'first_name' => 'ج', 'last_name' => 'د'];
+
+        $this->actingAs($this->admin())->from(route('visitors.index'))->post(route('visitors.store'), $payload)->assertSessionHasErrors('visitor_code');
+        $payload['distribution_company_id'] = $second->id;
+        $this->actingAs(auth()->user())->post(route('visitors.store'), $payload)->assertSessionHas('success');
+    }
+
+    public function test_company_admin_can_only_manage_linked_companies(): void
+    {
+        $allowed = $this->company('VIS-D');
+        $blocked = $this->company('VIS-E');
+        $companyAdmin = User::create(['name' => 'مدیر شرکت', 'email' => 'visitor-company@example.test', 'password' => 'temporary-password', 'role' => User::ROLE_COMPANY_ADMIN, 'is_active' => true]);
+        $companyAdmin->distributionCompanies()->attach($allowed->id);
+        $visitor = Visitor::create(['distribution_company_id' => $blocked->id, 'visitor_code' => '9', 'first_name' => 'الف', 'last_name' => 'ب']);
+
+        $this->actingAs($companyAdmin)->get(route('visitors.index'))->assertOk()->assertDontSee('VIS-E');
+        $this->actingAs($companyAdmin)->post(route('visitors.store'), ['distribution_company_id' => $blocked->id, 'visitor_code' => '10', 'first_name' => 'ج', 'last_name' => 'د'])->assertSessionHasErrors('distribution_company_id');
+        $this->actingAs($companyAdmin)->post(route('visitors.toggle-status', $visitor))->assertForbidden();
+    }
+
+    public function test_duplicate_code_in_same_company_is_rejected(): void
+    {
+        $company = $this->company('VIS-F');
+        Visitor::create(['distribution_company_id' => $company->id, 'visitor_code' => '11', 'first_name' => 'الف', 'last_name' => 'ب']);
+
+        $this->actingAs($this->admin())->from(route('visitors.index'))
+            ->post(route('visitors.store'), ['distribution_company_id' => $company->id, 'visitor_code' => '11', 'first_name' => 'ج', 'last_name' => 'د'])
+            ->assertSessionHasErrors('visitor_code');
+    }
+
+    public function test_non_admin_role_cannot_access_visitor_management(): void
+    {
+        $user = User::create(['name' => 'ویزیتور', 'email' => 'visitor-role@example.test', 'password' => 'temporary-password', 'role' => User::ROLE_VISITOR, 'is_active' => true]);
+        $this->actingAs($user)->get(route('visitors.index'))->assertForbidden();
+    }
+}
