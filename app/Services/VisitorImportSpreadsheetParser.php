@@ -1,8 +1,8 @@
 <?php
 
-namespace App\\Services;
+namespace App\Services;
 
-use Illuminate\\Validation\\ValidationException;
+use Illuminate\Validation\ValidationException;
 use ZipArchive;
 
 class VisitorImportSpreadsheetParser
@@ -24,7 +24,7 @@ class VisitorImportSpreadsheetParser
         $rows = [];
         while (($row = fgetcsv($handle)) !== false) {
             if (isset($row[0])) {
-                $row[0] = preg_replace('/^\\xEF\\xBB\\xBF/', '', (string) $row[0]);
+                $row[0] = preg_replace('/^\xEF\xBB\xBF/', '', (string) $row[0]);
             }
             $rows[] = $row;
         }
