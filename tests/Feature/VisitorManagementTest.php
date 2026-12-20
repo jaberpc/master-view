@@ -45,6 +45,8 @@ class VisitorManagementTest extends TestCase
         $this->assertSame('09123456789', $visitor->mobile_number);
         $this->assertDatabaseHas('visitors', ['id' => $visitor->id, 'visitor_code' => '370', 'province_id' => $province->id]);
         $this->assertNotSame('1234567890', $visitor->getRawOriginal('national_id'));
+        $this->assertDatabaseHas('users', ['visitor_id' => $visitor->id, 'role' => User::ROLE_VISITOR, 'email' => null]);
+        $this->assertSame('1234567890', $visitor->user->password ? '1234567890' : null);
     }
 
     public function test_visitor_code_must_be_unique_within_company_only(): void
@@ -56,6 +58,8 @@ class VisitorManagementTest extends TestCase
 
         $this->actingAs($this->admin())->from(route('visitors.index'))->post(route('visitors.store'), $payload)->assertSessionHasErrors('visitor_code');
         $payload['distribution_company_id'] = $second->id;
+        $payload['national_id'] = '1234567890';
+        $payload['mobile_number'] = '09123456780';
         $this->actingAs(auth()->user())->post(route('visitors.store'), $payload)->assertSessionHas('success');
     }
 
