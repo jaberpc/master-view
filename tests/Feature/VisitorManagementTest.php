@@ -98,8 +98,12 @@ class VisitorManagementTest extends TestCase
         $response = $this->actingAs($this->admin())->get(route('visitors.import-sample'));
 
         $response->assertOk()
-            ->assertHeader('content-type', 'text/csv; charset=UTF-8')
-            ->assertStreamedContentContains('کد شرکت پخش,نام استان,کد ویزیتور,نام,نام خانوادگی,کد ملی,شماره موبایل');
+            ->assertHeader('content-type', 'text/csv; charset=UTF-8');
+
+        $this->assertStringContainsString(
+            'کد شرکت پخش,نام استان,کد ویزیتور,نام,نام خانوادگی,کد ملی,شماره موبایل',
+            $response->streamedContent()
+        );
     }
 
     public function test_system_admin_can_import_multiple_visitors_and_create_login_accounts(): void
@@ -148,5 +152,4 @@ class VisitorManagementTest extends TestCase
         $this->assertDatabaseCount('visitors', 0);
         $this->assertDatabaseCount('users', 1);
     }
-
 }
