@@ -7,6 +7,7 @@ use App\Models\Province;
 use App\Models\User;
 use App\Models\Visitor;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 class VisitorManagementTest extends TestCase
