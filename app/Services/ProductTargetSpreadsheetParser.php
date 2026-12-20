@@ -33,7 +33,7 @@ class ProductTargetSpreadsheetParser
 
         $rows = [];
         foreach (array_slice($matrix, 1) as $line => $values) {
-            $visitorCode = $visitorIndex !== null ? trim((string) ($values[$visitorIndex] ?? '')) : '';
+            $visitorCode = $visitorIndex !== null ? $this->normalizeCode((string) ($values[$visitorIndex] ?? '')) : '';
             $visitorName = $visitorNameIndex !== null ? trim((string) ($values[$visitorNameIndex] ?? '')) : '';
             if ($visitorCode === '' && $visitorName !== '' && preg_match('/^\s*(\d+)\s*[-–]/u', $visitorName, $match)) {
                 $visitorCode = $match[1];
@@ -147,6 +147,12 @@ class ProductTargetSpreadsheetParser
     {
         $value = str_replace(['ي', 'ك', '‌', 'ـ'], ['ی', 'ک', '', ''], trim(mb_strtolower($value)));
         return preg_replace('/\s+/u', ' ', $value);
+    }
+
+    private function normalizeCode(string $value): string
+    {
+        $value = str_replace(['ي', 'ك', '‌', 'ـ'], ['ی', 'ک', '', ''], mb_strtolower(trim($value)));
+        return preg_replace('/\\s+/u', ' ', $value) ?? $value;
     }
 
     private function findHeader(array $headers, array $aliases): ?int
