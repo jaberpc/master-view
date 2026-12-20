@@ -9,7 +9,7 @@ class VisitorImportSpreadsheetParser
 {
     public function parse(string $path, string $extension): array
     {
-        return strtolower($extension) === 'csv'
+        return in_array(strtolower($extension), ['csv', 'txt'], true)
             ? $this->readCsv($path)
             : $this->readXlsx($path);
     }
