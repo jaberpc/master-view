@@ -345,6 +345,7 @@ class VisitorController extends Controller
         ]);
         $request->merge([
             'mobile_login_hash' => VisitorLoginIdentity::hash((string) $request->input('mobile_number')),
+            'report_visitor_code' => trim((string) $request->input('report_visitor_code')),
         ]);
 
         $companyIds = $companies->pluck('id')->all();
@@ -352,6 +353,12 @@ class VisitorController extends Controller
         return $request->validate([
             'distribution_company_id' => ['required', 'integer', Rule::in($companyIds)],
             'province_id' => ['nullable', 'integer', 'exists:provinces,id'],
+            'report_visitor_code' => [
+                'required', 'string', 'max:50', 'regex:/^[A-Za-z0-9._-]+$/',
+                Rule::unique('visitors', 'report_visitor_code')
+                    ->where(fn ($query) => $query->where('distribution_company_id', $request->input('distribution_company_id')))
+                    ->ignore($visitor?->id),
+            ],
             'visitor_code' => [
                 'required', 'string', 'max:50', 'regex:/^[A-Za-z0-9._-]+$/',
                 Rule::unique('visitors', 'visitor_code')
@@ -370,7 +377,8 @@ class VisitorController extends Controller
             ],
         ], [
             'distribution_company_id.in' => 'شرکت پخش در محدوده دسترسی نیست.',
-            'visitor_code.unique' => 'کد ویزیتور در این شرکت تکراری است.',
+            'visitor_code.unique' => 'کد ویزیتور سامانه در این شرکت تکراری است.',
+            'report_visitor_code.unique' => 'کد ویزیتور گزارش در این شرکت تکراری است.',
             'national_id.regex' => 'کد ملی باید ۱۰ رقم باشد.',
             'mobile_number.regex' => 'شماره موبایل باید ۱۱ رقم و با 09 شروع شود.',
             'mobile_login_hash.unique' => 'این شماره موبایل قبلاً ثبت شده است.',
