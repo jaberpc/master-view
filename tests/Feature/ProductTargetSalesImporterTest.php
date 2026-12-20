@@ -53,7 +53,7 @@ class ProductTargetSalesImporterTest extends TestCase
         $firstVisitor = Visitor::create([
             'distribution_company_id' => $company->id,
             'visitor_code' => 'SYS-370',
-            'report_visitor_code' => '370',
+            'report_visitor_code' => '453-نیما اصغری_r',
             'first_name' => 'هادی',
             'last_name' => 'رستمی',
         ]);
@@ -74,13 +74,13 @@ class ProductTargetSalesImporterTest extends TestCase
         $importer = app(ProductTargetSalesImporter::class);
 
         $first = $importer->append($target, $user, 'first.xlsx', hash('sha256', 'first'), [
-            ['product_code' => 'AVE_17000102', 'visitor_code' => '370', 'quantity' => 5],
+            ['product_code' => 'AVE_17000102', 'visitor_code' => '453-نيما اصغري_R', 'quantity' => 5],
             ['product_code' => 'AVE_17000102', 'visitor_code' => '371', 'quantity' => 2],
         ]);
 
         Carbon::setTestNow('2026-11-03 10:00:00');
         $second = $importer->append($target, $user, 'second.xlsx', hash('sha256', 'second'), [
-            ['product_code' => 'AVE_17000102', 'visitor_code' => '370', 'quantity' => 3],
+            ['product_code' => 'AVE_17000102', 'visitor_code' => '453-نیما اصغری_r', 'quantity' => 3],
             ['product_code' => 'AVE_17000102', 'visitor_code' => '371', 'quantity' => 4],
         ]);
 
