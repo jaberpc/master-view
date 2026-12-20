@@ -15,6 +15,5 @@ return new class extends Migration {
  }
  public function down():void {
   Schema::table('visitors',function(Blueprint $t){$t->dropIndex(['mobile_login_hash']);$t->dropColumn('mobile_login_hash');});
-  Schema::table('users',fn(Blueprint $t)=>$t->string('email')->nullable(false)->change());
  }
 };
