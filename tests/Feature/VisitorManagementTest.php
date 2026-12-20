@@ -126,6 +126,7 @@ class VisitorManagementTest extends TestCase
         $this->assertSame('1234567890', $visitor->national_id);
         $this->assertSame('09123456789', $visitor->mobile_number);
         $this->assertSame('تهران', $visitor->province->name);
+        $this->assertSame('453-نیما اصغری_r', $visitor->report_visitor_code);
         $this->assertTrue(Hash::check('1234567890', $visitor->user->password));
         $this->assertSame($company->id, $visitor->distribution_company_id);
     }
