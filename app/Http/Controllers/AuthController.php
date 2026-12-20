@@ -1,12 +1,12 @@
 <?php
-namespace App\\Http\\Controllers;
+namespace App\Http\Controllers;
 
-use App\\Models\\User;
-use App\\Models\\Visitor;
-use App\\Services\\VisitorLoginIdentity;
-use Illuminate\\Http\\Request;
-use Illuminate\\Support\\Facades\\Auth;
-use Illuminate\\Validation\\ValidationException;
+use App\Models\User;
+use App\Models\Visitor;
+use App\Services\VisitorLoginIdentity;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
