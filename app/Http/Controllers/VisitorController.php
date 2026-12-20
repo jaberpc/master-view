@@ -108,7 +108,7 @@ class VisitorController extends Controller
                     $column = chr(65 + $remainder).$column;
                     $number = intdiv($number - 1, 26);
                 }
-                $style = $rowIndex === 0 ? ' s="1"' : '';
+                $style = '';
                 $escaped = htmlspecialchars($value, ENT_XML1 | ENT_QUOTES, 'UTF-8');
                 $cells .= '<c r="'.$column.($rowIndex + 1).'" t="inlineStr"'.$style.'><is><t>'.$escaped.'</t></is></c>';
             }
