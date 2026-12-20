@@ -92,4 +92,61 @@ class VisitorManagementTest extends TestCase
         $user = User::create(['name' => 'ویزیتور', 'email' => 'visitor-role@example.test', 'password' => 'temporary-password', 'role' => User::ROLE_VISITOR, 'is_active' => true]);
         $this->actingAs($user)->get(route('visitors.index'))->assertForbidden();
     }
+
+    public function test_system_admin_can_download_bulk_visitor_template(): void
+    {
+        $response = $this->actingAs($this->admin())->get(route('visitors.import-sample'));
+
+        $response->assertOk()
+            ->assertHeader('content-type', 'text/csv; charset=UTF-8')
+            ->assertStreamedContentContains('کد شرکت پخش,نام استان,کد ویزیتور,نام,نام خانوادگی,کد ملی,شماره موبایل');
+    }
+
+    public function test_system_admin_can_import_multiple_visitors_and_create_login_accounts(): void
+    {
+        $company = $this->company('DIST001');
+        Province::firstOrCreate(['name' => 'تهران'], ['is_active' => true, 'sort_order' => 1]);
+        $csv = "\xEF\xBB\xBF"
+            ."کد شرکت پخش,نام استان,کد ویزیتور,نام,نام خانوادگی,کد ملی,شماره موبایل\r\n"
+            ."DIST001,تهران,370,علی,رضایی,1234567890,09123456789\r\n"
+            ."DIST001,,371,مینا,محمدی,1234567891,09123456780\r\n";
+
+        $file = \Illuminate\Http\UploadedFile::fake()->createWithContent('visitors.csv', $csv);
+
+        $this->actingAs($this->admin())
+            ->from(route('visitors.index'))
+            ->post(route('visitors.import'), ['file' => $file])
+            ->assertRedirect(route('visitors.index'))
+            ->assertSessionHas('success', '2 ویزیتور با موفقیت ثبت شد و حساب ورود آن‌ها ایجاد شد.');
+
+        $this->assertDatabaseCount('visitors', 2);
+        $this->assertDatabaseCount('users', 3);
+        $visitor = Visitor::where('visitor_code', '370')->firstOrFail();
+        $this->assertSame('1234567890', $visitor->national_id);
+        $this->assertSame('09123456789', $visitor->mobile_number);
+        $this->assertSame('تهران', $visitor->province->name);
+        $this->assertTrue(Hash::check('1234567890', $visitor->user->password));
+        $this->assertSame($company->id, $visitor->distribution_company_id);
+    }
+
+    public function test_bulk_visitor_import_is_all_or_nothing_when_a_row_is_invalid(): void
+    {
+        $this->company('DIST002');
+        $csv = "\xEF\xBB\xBF"
+            ."کد شرکت پخش,نام استان,کد ویزیتور,نام,نام خانوادگی,کد ملی,شماره موبایل\r\n"
+            ."DIST002,,380,علی,رضایی,1234567890,09123456789\r\n"
+            ."UNKNOWN,,381,مینا,محمدی,1234567891,09123456780\r\n";
+
+        $file = \Illuminate\Http\UploadedFile::fake()->createWithContent('visitors.csv', $csv);
+
+        $this->actingAs($this->admin())
+            ->from(route('visitors.index'))
+            ->post(route('visitors.import'), ['file' => $file])
+            ->assertRedirect(route('visitors.index'))
+            ->assertSessionHasErrors('row_3');
+
+        $this->assertDatabaseCount('visitors', 0);
+        $this->assertDatabaseCount('users', 1);
+    }
+
 }
