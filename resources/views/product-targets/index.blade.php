@@ -72,7 +72,7 @@
 <td>{{ $target->distributionCompany->name }}</td><td><time data-jalali-date datetime="{{ $target->start_date->format('Y-m-d') }}">{{ $target->start_date->format('Y/m/d') }}</time> تا <time data-jalali-date datetime="{{ $target->end_date->format('Y-m-d') }}">{{ $target->end_date->format('Y/m/d') }}</time></td>
 <td>{{ number_format((float)$target->target_quantity, 3) }}</td><td><strong>{{ number_format((float)$target->cumulative_sales, 3) }}</strong></td>
 <td>{{ number_format($percent, 1) }}%<div class="bar"><span style="width:{{ $percent }}%"></span></div></td>
-<td>@if($open)<span class="pill">فعال</span><form style="margin-top:8px" method="post" enctype="multipart/form-data" action="{{ route('product-targets.import',$target) }}">@csrf<input type="file" name="file" accept=".xlsx,.csv" required style="font-size:11px;padding:6px"><button style="margin-top:6px" type="submit">بارگذاری فایل</button></form>@else<span class="pill closed">بسته / خارج از بازه</span>@endif</td></tr>
+<td>@if($open)<span class="pill">فعال</span><form style="margin-top:8px" method="post" enctype="multipart/form-data" action="{{ route('product-targets.import',$target) }}">@csrf<input type="file" name="files[]" accept=".xlsx,.csv,.txt" multiple required style="font-size:11px;padding:6px"><div class="small" style="margin-top:4px">حداکثر ۵ فایل در هر نوبت؛ هر فایل جداگانه بررسی و ثبت می‌شود.</div><button style="margin-top:6px" type="submit">بارگذاری فایل‌ها</button></form>@else<span class="pill closed">بسته / خارج از بازه</span>@endif</td></tr>
 <tr><td colspan="7"><div class="history"><strong>سوابق بارگذاری:</strong>
 @forelse($target->import_history as $import)
 <div>• {{ $import->original_filename }} — <time data-jalali-datetime datetime="{{ $import->imported_at?->format('Y-m-d\TH:i:s') }}">{{ $import->imported_at?->format('Y/m/d H:i') }}</time> — {{ number_format($import->sales->sum('quantity'),3) }} کارتن — وضعیت: {{ $import->status }}
@@ -85,7 +85,7 @@
 </div></td></tr>
 @endforeach
 </tbody></table></div>@endif
-<p class="small" style="margin-top:14px">فایل باید مربوط به همین محصول و شرکت پخش باشد و شامل کد ویزیتور (یا کد ابتدای نام ویزیتور) و مقدار فروش باشد. هر فایل جدید به فروش قبلی اضافه می‌شود. فایل یکسان دوباره‌شماری نمی‌شود.</p>
+<p class="small" style="margin-top:14px">حداکثر ۵ فایل را می‌توانید در هر نوبت انتخاب کنید. هر فایل مستقل اعتبارسنجی می‌شود؛ فایل‌های معتبر ثبت می‌شوند و خطای فایل‌های نامعتبر جداگانه نمایش داده می‌شود. فایل باید مربوط به همین محصول و شرکت پخش باشد و شامل کد ویزیتور (یا کد ابتدای نام ویزیتور) و مقدار فروش باشد. هر فایل جدید به فروش قبلی اضافه می‌شود. فایل یکسان دوباره‌شماری نمی‌شود.</p>
 </section>
 </main></div></div>
 <script>
