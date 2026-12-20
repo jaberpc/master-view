@@ -4,6 +4,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BrandController;
 use App\Http\Controllers\ProductTargetController;
 use App\Http\Controllers\ProvinceController;
+use App\Http\Controllers\VisitorController;
 use App\Http\Controllers\DistributionCompanyController;
 use Illuminate\Support\Facades\Route;
 
@@ -19,7 +20,11 @@ Route::middleware('auth')->group(function () {
     Route::put('/distribution-companies/{distributionCompany}', [DistributionCompanyController::class, 'update'])->name('distribution-companies.update');
     Route::post('/distribution-companies/{distributionCompany}/toggle-status', [DistributionCompanyController::class, 'toggleStatus'])->name('distribution-companies.toggle-status');
 
-    Route::get('/visitors', [VisitorController::class, 'index'])->name('visitors.index');\n    Route::post('/visitors', [VisitorController::class, 'store'])->name('visitors.store');\n    Route::put('/visitors/{visitor}', [VisitorController::class, 'update'])->name('visitors.update');\n    Route::post('/visitors/{visitor}/toggle-status', [VisitorController::class, 'toggleStatus'])->name('visitors.toggle-status');\n\n    Route::get('/provinces', [ProvinceController::class, 'index'])->name('provinces.index');
+    Route::get('/visitors', [VisitorController::class, 'index'])->name('visitors.index');
+    Route::post('/visitors', [VisitorController::class, 'store'])->name('visitors.store');\n    Route::put('/visitors/{visitor}', [VisitorController::class, 'update'])->name('visitors.update');
+    Route::post('/visitors/{visitor}/toggle-status', [VisitorController::class, 'toggleStatus'])->name('visitors.toggle-status');
+
+    Route::get('/provinces', [ProvinceController::class, 'index'])->name('provinces.index');
     Route::post('/provinces', [ProvinceController::class, 'store'])->name('provinces.store');
     Route::put('/provinces/{province}', [ProvinceController::class, 'update'])->name('provinces.update');
     Route::post('/provinces/{province}/toggle-status', [ProvinceController::class, 'toggleStatus'])->name('provinces.toggle-status');
