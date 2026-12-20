@@ -96,7 +96,7 @@ class ProductTargetSalesImporterTest extends TestCase
         [$target, $firstVisitor, , $user] = $this->fixture();
         $importer = app(ProductTargetSalesImporter::class);
         $hash = hash('sha256', 'same-file');
-        $rows = [['product_code' => 'AVE_17000102', 'visitor_code' => '370', 'quantity' => 5]];
+        $rows = [['product_code' => 'AVE_17000102', 'visitor_code' => '453-نيما اصغری_r', 'quantity' => 5]];
 
         $importer->append($target, $user, 'daily.xlsx', $hash, $rows);
 
