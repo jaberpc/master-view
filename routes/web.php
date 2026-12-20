@@ -10,11 +10,11 @@ use Illuminate\\Support\\Facades\\Route;
 
 Route::get('/', [AuthController::class, 'visitorLogin'])->name('visitor.login');
 Route::get('/login', fn () => redirect()->route('visitor.login'));
-Route::post('/login', [AuthController::class, 'storeVisitor'])->middleware('throttle:5,1')->name('login.store');
+Route::post('/login', [AuthController::class, 'storeVisitor'])->middleware('throttle:5,1')->name('admin.login.store');
 Route::get('/visitor/home', [AuthController::class, 'visitorHome'])->middleware('auth')->name('visitor.home');
 
-Route::prefix('admin')->name('admin.')->group(function () {
-    Route::get('/login', [AuthController::class, 'adminLogin'])->name('login');
+Route::prefix('admin')->group(function () {
+    Route::get('/login', [AuthController::class, 'adminLogin'])->name('admin.login');
     Route::post('/login', [AuthController::class, 'storeAdmin'])->middleware('throttle:5,1')->name('login.store');
     Route::middleware(['auth', 'admin.access'])->group(function () {
         Route::post('/logout', [AuthController::class, 'destroy'])->name('logout');
