@@ -105,25 +105,59 @@ class ProductTargetController extends Controller
     ) {
         abort_unless(in_array($target->distribution_company_id, $this->allowedCompanyIds(), true), 403);
         $request->validate([
-            'file' => ['required', 'file', 'max:20480', 'mimes:xlsx,csv,txt'],
+            'files' => ['required', 'array', 'min:1', 'max:5'],
+            'files.*' => ['required', 'file', 'max:20480', 'mimes:xlsx,csv,txt'],
         ]);
 
-        $file = $request->file('file');
-        $extension = strtolower($file->getClientOriginalExtension());
-        if (! in_array($extension, ['xlsx', 'csv', 'txt'], true)) {
-            throw ValidationException::withMessages(['file' => 'فقط فایل XLSX یا CSV مجاز است.']);
+        $importedCount = 0;
+        $batchErrors = [];
+
+        foreach ($request->file('files', []) as $index => $file) {
+            $filename = $file->getClientOriginalName();
+            try {
+                $extension = strtolower($file->getClientOriginalExtension());
+                if (! in_array($extension, ['xlsx', 'csv', 'txt'], true)) {
+                    throw ValidationException::withMessages([
+                        'file' => 'فقط فایل XLSX یا CSV مجاز است.',
+                    ]);
+                }
+
+                $rows = $parser->parse(
+                    $file->getRealPath(),
+                    $extension === 'txt' ? 'csv' : $extension
+                );
+
+                $importer->append(
+                    $target,
+                    auth()->user(),
+                    $filename,
+                    hash_file('sha256', $file->getRealPath()),
+                    $rows
+                );
+
+                $importedCount++;
+            } catch (ValidationException $exception) {
+                foreach ($exception->errors() as $messages) {
+                    foreach ($messages as $message) {
+                        $batchErrors["files.{$index}"][] = "{$filename}: {$message}";
+                    }
+                }
+            }
         }
 
-        $rows = $parser->parse($file->getRealPath(), $extension === 'txt' ? 'csv' : $extension);
-        $importer->append(
-            $target,
-            auth()->user(),
-            $file->getClientOriginalName(),
-            hash_file('sha256', $file->getRealPath()),
-            $rows
-        );
+        $response = back();
+        if ($importedCount > 0) {
+            $response = $response->with(
+                'success',
+                "{$importedCount} فایل با موفقیت ثبت شد و فروش آن‌ها به مجموع قبلی اضافه شد."
+            );
+        }
 
-        return back()->with('success', 'فایل با موفقیت ثبت شد و فروش به مجموع قبلی اضافه شد.');
+        if ($batchErrors !== []) {
+            $response = $response->withErrors($batchErrors);
+        }
+
+        return $response;
     }
 
     public function voidImport(Request $request, ProductTargetImport $import)
