@@ -1,151 +1,23 @@
 <?php
-
 namespace App\Http\Controllers;
-
 use App\Models\DistributionCompany;
 use App\Models\Province;
+use App\Models\User;
 use App\Models\Visitor;
+use App\Services\VisitorLoginIdentity;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
-
-class VisitorController extends Controller
-{
-    private function allowedCompanies(): Builder
-    {
-        $user = auth()->user();
-        abort_unless($user->isSystemAdmin() || $user->isCompanyAdmin(), 403, 'دسترسی به مدیریت ویزیتورها مجاز نیست.');
-
-        return DistributionCompany::query()
-            ->when($user->isCompanyAdmin(), fn (Builder $query) => $query->whereIn(
-                'id',
-                $user->distributionCompanies()->select('distribution_companies.id')
-            ));
-    }
-
-    private function visitorQuery(): Builder
-    {
-        return Visitor::query()
-            ->with(['distributionCompany:id,name', 'province:id,name'])
-            ->when(auth()->user()->isCompanyAdmin(), fn (Builder $query) => $query->whereIn(
-                'distribution_company_id',
-                auth()->user()->distributionCompanies()->select('distribution_companies.id')
-            ));
-    }
-
-    public function index(Request $request)
-    {
-        $companies = $this->allowedCompanies()->orderBy('name')->get(['id', 'name', 'is_active']);
-        $query = $this->visitorQuery();
-
-        if ($request->filled('q')) {
-            $term = trim($request->string('q')->toString());
-            $query->where(function (Builder $builder) use ($term) {
-                $builder->where('visitor_code', 'like', "%{$term}%")
-                    ->orWhere('first_name', 'like', "%{$term}%")
-                    ->orWhere('last_name', 'like', "%{$term}%");
-            });
-        }
-
-        if ($request->filled('distribution_company_id')) {
-            $companyId = (int) $request->input('distribution_company_id');
-            abort_unless($companies->contains('id', $companyId), 403);
-            $query->where('distribution_company_id', $companyId);
-        }
-
-        if ($request->filled('province_id')) {
-            $query->where('province_id', (int) $request->input('province_id'));
-        }
-
-        if ($request->input('status') === 'active') {
-            $query->where('is_active', true);
-        } elseif ($request->input('status') === 'inactive') {
-            $query->where('is_active', false);
-        }
-
-        $visitors = $query->orderBy('last_name')->orderBy('first_name')->paginate(25)->withQueryString();
-        $provinces = Province::query()->where('is_active', true)->orderBy('sort_order')->orderBy('name')->get(['id', 'name']);
-
-        return view('visitors.index', compact('visitors', 'companies', 'provinces'));
-    }
-
-    public function store(Request $request)
-    {
-        $data = $this->validatedData($request, $this->allowedCompanies());
-        $this->ensureActiveProvince($data['province_id'] ?? null);
-
-        Visitor::create($data);
-
-        return redirect()->route('visitors.index')->with('success', 'ویزیتور با موفقیت ثبت شد.');
-    }
-
-    public function update(Request $request, Visitor $visitor)
-    {
-        $this->ensureVisitorAccess($visitor);
-        $data = $this->validatedData($request, $this->allowedCompanies(), $visitor);
-        $this->ensureActiveProvince($data['province_id'] ?? null, $visitor);
-
-        $visitor->update($data);
-
-        return redirect()->route('visitors.index')->with('success', 'اطلاعات ویزیتور به‌روزرسانی شد.');
-    }
-
-    public function toggleStatus(Visitor $visitor)
-    {
-        $this->ensureVisitorAccess($visitor);
-        $visitor->update(['is_active' => ! $visitor->is_active]);
-
-        return redirect()->route('visitors.index')->with(
-            'success',
-            $visitor->is_active ? 'ویزیتور فعال شد.' : 'ویزیتور غیرفعال شد؛ سوابق فروش حفظ شده‌اند.'
-        );
-    }
-
-    private function validatedData(Request $request, Builder $companies, ?Visitor $visitor = null): array
-    {
-        $companyIds = $companies->pluck('id')->all();
-
-        return $request->validate([
-            'distribution_company_id' => ['required', 'integer', Rule::in($companyIds)],
-            'province_id' => ['nullable', 'integer', 'exists:provinces,id'],
-            'visitor_code' => [
-                'required', 'string', 'max:50', 'regex:/^[A-Za-z0-9._-]+$/',
-                Rule::unique('visitors', 'visitor_code')
-                    ->where(fn ($query) => $query->where('distribution_company_id', $request->input('distribution_company_id')))
-                    ->ignore($visitor?->id),
-            ],
-            'first_name' => ['required', 'string', 'max:100'],
-            'last_name' => ['required', 'string', 'max:100'],
-            'national_id' => ['nullable', 'string', 'regex:/^[0-9۰-۹]{10}$/'],
-            'mobile_number' => ['nullable', 'string', 'regex:/^09[0-9]{9}$/'],
-        ], [
-            'distribution_company_id.in' => 'شرکت پخش انتخاب‌شده در محدوده دسترسی شما نیست.',
-            'visitor_code.regex' => 'کد ویزیتور فقط می‌تواند شامل حروف انگلیسی، عدد، نقطه، خط تیره و زیرخط باشد.',
-            'visitor_code.unique' => 'این کد ویزیتور در شرکت پخش انتخاب‌شده قبلاً ثبت شده است.',
-            'national_id.regex' => 'کد ملی باید ۱۰ رقم باشد.',
-            'mobile_number.regex' => 'شماره موبایل باید با 09 و به‌صورت ۱۱ رقمی وارد شود.',
-        ]);
-    }
-
-    private function ensureActiveProvince(?int $provinceId, ?Visitor $visitor = null): void
-    {
-        if (!$provinceId) {
-            return;
-        }
-
-        $province = Province::findOrFail($provinceId);
-        abort_unless($province->is_active || $visitor?->province_id === $province->id, 422, 'استان انتخاب‌شده غیرفعال است.');
-    }
-
-    private function ensureVisitorAccess(Visitor $visitor): void
-    {
-        if (auth()->user()->isCompanyAdmin()) {
-            abort_unless(
-                auth()->user()->distributionCompanies()->whereKey($visitor->distribution_company_id)->exists(),
-                403
-            );
-        } else {
-            abort_unless(auth()->user()->isSystemAdmin(), 403);
-        }
-    }
+class VisitorController extends Controller {
+ private function allowedCompanies():Builder{$u=auth()->user();abort_unless($u->isSystemAdmin()||$u->isCompanyAdmin(),403);return DistributionCompany::query()->when($u->isCompanyAdmin(),fn(Builder $q)=>$q->whereIn('id',$u->distributionCompanies()->select('distribution_companies.id')));}
+ private function visitorQuery():Builder{return Visitor::query()->with(['distributionCompany:id,name','province:id,name'])->when(auth()->user()->isCompanyAdmin(),fn(Builder $q)=>$q->whereIn('distribution_company_id',auth()->user()->distributionCompanies()->select('distribution_companies.id')));}
+ public function index(Request $r){$companies=$this->allowedCompanies()->orderBy('name')->get(['id','name','is_active']);$q=$this->visitorQuery();if($r->filled('q')){$t=trim($r->string('q')->toString());$q->where(fn(Builder $b)=>$b->where('visitor_code','like',"%$t%")->orWhere('first_name','like',"%$t%")->orWhere('last_name','like',"%$t%"));}if($r->filled('distribution_company_id')){$id=(int)$r->input('distribution_company_id');abort_unless($companies->contains('id',$id),403);$q->where('distribution_company_id',$id);}if($r->filled('province_id'))$q->where('province_id',(int)$r->input('province_id'));if($r->input('status')==='active')$q->where('is_active',true);elseif($r->input('status')==='inactive')$q->where('is_active',false);$visitors=$q->orderBy('last_name')->orderBy('first_name')->paginate(25)->withQueryString();$provinces=Province::where('is_active',true)->orderBy('sort_order')->orderBy('name')->get(['id','name']);return view('visitors.index',compact('visitors','companies','provinces'));}
+ public function store(Request $r){$d=$this->validatedData($r,$this->allowedCompanies());$this->ensureActiveProvince($d['province_id']??null);DB::transaction(function()use($d){$d['mobile_login_hash']=VisitorLoginIdentity::hash($d['mobile_number']);$v=Visitor::create($d);$this->syncAccount($v);});return back()->with('success','ویزیتور و حساب ورود او ایجاد شد.');}
+ public function update(Request $r,Visitor $visitor){$this->ensureVisitorAccess($visitor);$d=$this->validatedData($r,$this->allowedCompanies(),$visitor);$this->ensureActiveProvince($d['province_id']??null,$visitor);DB::transaction(function()use($visitor,$d){$d['mobile_login_hash']=VisitorLoginIdentity::hash($d['mobile_number']);$visitor->update($d);$this->syncAccount($visitor->fresh());});return back()->with('success','اطلاعات و حساب ورود ویزیتور به‌روزرسانی شد.');}
+ public function toggleStatus(Visitor $visitor){$this->ensureVisitorAccess($visitor);DB::transaction(function()use($visitor){$visitor->update(['is_active'=>!$visitor->is_active]);$visitor->user()->update(['is_active'=>$visitor->is_active]);});return back()->with('success',$visitor->is_active?'ویزیتور فعال شد.':'ویزیتور غیرفعال شد؛ سوابق حفظ شدند.');}
+ private function syncAccount(Visitor $v):void{$a=['name'=>trim($v->first_name.' '.$v->last_name),'email'=>null,'password'=>$v->national_id,'role'=>User::ROLE_VISITOR,'is_active'=>$v->is_active];$u=$v->user()->first();$u?$u->update($a):$v->user()->create($a);}
+ private function validatedData(Request $r,Builder $companies,?Visitor $v=null):array{$r->merge(['national_id'=>VisitorLoginIdentity::digits((string)$r->input('national_id')),'mobile_number'=>VisitorLoginIdentity::mobile((string)$r->input('mobile_number'))]);$ids=$companies->pluck('id')->all();return $r->validate(['distribution_company_id'=>['required','integer',Rule::in($ids)],'province_id'=>['nullable','integer','exists:provinces,id'],'visitor_code'=>['required','string','max:50','regex:/^[A-Za-z0-9._-]+$/',Rule::unique('visitors','visitor_code')->where(fn($q)=>$q->where('distribution_company_id',$r->input('distribution_company_id')))->ignore($v?->id)],'first_name'=>['required','string','max:100'],'last_name'=>['required','string','max:100'],'national_id'=>['required','string','regex:/^[0-9]{10}$/'],'mobile_number'=>['required','string','regex:/^09[0-9]{9}$/',Rule::unique('visitors','mobile_login_hash')->where(fn($q)=>$q->whereNull('deleted_at'))->ignore($v?->id)],],['distribution_company_id.in'=>'شرکت پخش در محدوده دسترسی نیست.','visitor_code.unique'=>'کد ویزیتور در این شرکت تکراری است.','national_id.regex'=>'کد ملی باید ۱۰ رقم باشد.','mobile_number.regex'=>'شماره موبایل باید ۱۱ رقم و با 09 شروع شود.','mobile_number.unique'=>'این شماره موبایل قبلاً ثبت شده است.']);}
+ private function ensureActiveProvince(?int $id,?Visitor $v=null):void{if(!$id)return;$p=Province::findOrFail($id);abort_unless($p->is_active||$v?->province_id===$p->id,422,'استان غیرفعال است.');}
+ private function ensureVisitorAccess(Visitor $v):void{if(auth()->user()->isCompanyAdmin())abort_unless(auth()->user()->distributionCompanies()->whereKey($v->distribution_company_id)->exists(),403);else abort_unless(auth()->user()->isSystemAdmin(),403);}
 }
