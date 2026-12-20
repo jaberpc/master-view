@@ -39,7 +39,8 @@
 <div class="fields">
 <div><label>شرکت پخش</label><select name="distribution_company_id" required><option value="">انتخاب شرکت</option>@foreach($companies as $company)<option value="{{ $company->id }}" @selected(old('distribution_company_id') == $company->id)>{{ $company->name }}{{ $company->is_active ? '' : ' (غیرفعال)' }}</option>@endforeach</select></div>
 <div><label>استان</label><select name="province_id"><option value="">انتخاب استان (اختیاری)</option>@foreach($provinces as $province)<option value="{{ $province->id }}" @selected(old('province_id') == $province->id)>{{ $province->name }}</option>@endforeach</select></div>
-<div><label>کد ویزیتور</label><input name="visitor_code" maxlength="50" required value="{{ old('visitor_code') }}" placeholder="مثلاً 370"></div>
+<div><label>کد ویزیتور سامانه</label><input name="visitor_code" maxlength="50" required value="{{ old('visitor_code') }}" placeholder="مثلاً 370"></div>
+<div><label>کد ویزیتور در گزارش</label><input name="report_visitor_code" maxlength="50" required value="{{ old('report_visitor_code') }}" placeholder="مثلاً 662"></div>
 <div><label>نام</label><input name="first_name" maxlength="100" required value="{{ old('first_name') }}"></div>
 <div><label>نام خانوادگی</label><input name="last_name" maxlength="100" required value="{{ old('last_name') }}"></div>
 <div><label>کد ملی (رمز ورود)</label><input name="national_id" inputmode="numeric" maxlength="10" required value="{{ old('national_id') }}" autocomplete="off"></div>
@@ -69,17 +70,17 @@
 </form></section>
 <section class="card"><h2 style="font-size:16px;margin-top:0">فهرست ویزیتورها ({{ $visitors->total() }})</h2>
 @if($visitors->isEmpty())<p class="muted">موردی برای نمایش وجود ندارد.</p>@else
-<div class="tablewrap"><table><thead><tr><th>کد</th><th>نام و نام خانوادگی</th><th>شرکت پخش</th><th>استان</th><th>وضعیت</th><th>ویرایش اطلاعات</th><th>عملیات</th></tr></thead><tbody>
+<div class="tablewrap"><table><thead><tr><th>کد ویزیتور سامانه</th><th>کد ویزیتور گزارش</th><th>نام و نام خانوادگی</th><th>شرکت پخش</th><th>استان</th><th>وضعیت</th><th>ویرایش اطلاعات</th><th>عملیات</th></tr></thead><tbody>
 @foreach($visitors as $visitor)
 <tr>
-<td><strong>{{ $visitor->visitor_code }}</strong></td><td>{{ $visitor->first_name }} {{ $visitor->last_name }}</td><td>{{ $visitor->distributionCompany?->name }}</td><td>{{ $visitor->province?->name ?? '—' }}</td>
+<td><strong>{{ $visitor->visitor_code }}</strong></td><td>{{ $visitor->report_visitor_code ?? '—' }}</td><td>{{ $visitor->first_name }} {{ $visitor->last_name }}</td><td>{{ $visitor->distributionCompany?->name }}</td><td>{{ $visitor->province?->name ?? '—' }}</td>
 <td><span class="pill {{ $visitor->is_active ? '' : 'off' }}">{{ $visitor->is_active ? 'فعال' : 'غیرفعال' }}</span></td>
 <td><form method="post" action="{{ route('visitors.update',$visitor) }}">@csrf @method('put')
 <div class="edit-grid">
 <select name="distribution_company_id" required>@foreach($companies as $company)<option value="{{ $company->id }}" @selected($visitor->distribution_company_id == $company->id)>{{ $company->name }}</option>@endforeach</select>
 <select name="province_id"><option value="">بدون استان</option>@foreach($provinces as $province)<option value="{{ $province->id }}" @selected($visitor->province_id == $province->id)>{{ $province->name }}</option>@endforeach
 @if($visitor->province && !$visitor->province->is_active)<option value="{{ $visitor->province_id }}" selected>{{ $visitor->province->name }} (غیرفعال فعلی)</option>@endif</select>
-<input name="visitor_code" value="{{ $visitor->visitor_code }}" maxlength="50" required aria-label="کد ویزیتور">
+<input name="visitor_code" value="{{ $visitor->visitor_code }}" maxlength="50" required aria-label="کد ویزیتور سامانه">\n<input name="report_visitor_code" value="{{ $visitor->report_visitor_code }}" maxlength="50" required aria-label="کد ویزیتور در گزارش">
 <input name="first_name" value="{{ $visitor->first_name }}" maxlength="100" required aria-label="نام">
 <input name="last_name" value="{{ $visitor->last_name }}" maxlength="100" required aria-label="نام خانوادگی">
 <input name="national_id" value="{{ $visitor->national_id }}" maxlength="10" inputmode="numeric" required placeholder="کد ملی" aria-label="کد ملی">
