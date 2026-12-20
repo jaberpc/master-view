@@ -68,7 +68,7 @@ class ProductTargetSalesImporter
             foreach ($rows as $index => $row) {
                 $line = $index + 2;
                 $productCode = trim((string) ($row['product_code'] ?? ''));
-                $visitorCode = trim((string) ($row['visitor_code'] ?? ''));
+                $visitorCode = $this->normalizeVisitorCode((string) ($row['visitor_code'] ?? ''));
                 $quantity = $row['quantity'] ?? null;
 
                 if ($productCode !== '' && $productCode !== (string) $target->product->code) {
@@ -149,4 +149,9 @@ class ProductTargetSalesImporter
             return $import->load('sales');
         }, 3);
     }
-}
+    private function normalizeVisitorCode(string $value): string
+    {
+        $value = str_replace(['ي', 'ك', '‌', 'ـ'], ['ی', 'ک', '', ''], mb_strtolower(trim($value)));
+        return preg_replace('/\\s+/u', ' ', $value) ?? $value;
+    }
+\n}\n
