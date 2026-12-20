@@ -80,7 +80,8 @@
 <select name="distribution_company_id" required>@foreach($companies as $company)<option value="{{ $company->id }}" @selected($visitor->distribution_company_id == $company->id)>{{ $company->name }}</option>@endforeach</select>
 <select name="province_id"><option value="">بدون استان</option>@foreach($provinces as $province)<option value="{{ $province->id }}" @selected($visitor->province_id == $province->id)>{{ $province->name }}</option>@endforeach
 @if($visitor->province && !$visitor->province->is_active)<option value="{{ $visitor->province_id }}" selected>{{ $visitor->province->name }} (غیرفعال فعلی)</option>@endif</select>
-<input name="visitor_code" value="{{ $visitor->visitor_code }}" maxlength="50" required aria-label="کد ویزیتور سامانه">\n<input name="report_visitor_code" value="{{ $visitor->report_visitor_code }}" maxlength="50" required aria-label="کد ویزیتور در گزارش">
+<input name="visitor_code" value="{{ $visitor->visitor_code }}" maxlength="50" required aria-label="کد ویزیتور سامانه">
+<input name="report_visitor_code" value="{{ $visitor->report_visitor_code }}" maxlength="50" required aria-label="کد ویزیتور در گزارش">
 <input name="first_name" value="{{ $visitor->first_name }}" maxlength="100" required aria-label="نام">
 <input name="last_name" value="{{ $visitor->last_name }}" maxlength="100" required aria-label="نام خانوادگی">
 <input name="national_id" value="{{ $visitor->national_id }}" maxlength="10" inputmode="numeric" required placeholder="کد ملی" aria-label="کد ملی">
