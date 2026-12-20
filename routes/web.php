@@ -1,44 +1,49 @@
 <?php
 
-use App\Http\Controllers\AuthController;
-use App\Http\Controllers\BrandController;
-use App\Http\Controllers\ProductTargetController;
-use App\Http\Controllers\ProvinceController;
-use App\Http\Controllers\VisitorController;
-use App\Http\Controllers\DistributionCompanyController;
-use Illuminate\Support\Facades\Route;
+use App\\Http\\Controllers\\AuthController;
+use App\\Http\\Controllers\\BrandController;
+use App\\Http\\Controllers\\ProductTargetController;
+use App\\Http\\Controllers\\ProvinceController;
+use App\\Http\\Controllers\\VisitorController;
+use App\\Http\\Controllers\\DistributionCompanyController;
+use Illuminate\\Support\\Facades\\Route;
 
-Route::get('/login', [AuthController::class, 'create'])->name('login');
-Route::post('/login', [AuthController::class, 'store'])->middleware('throttle:5,1')->name('login.store');
-Route::post('/logout', [AuthController::class, 'destroy'])->middleware('auth')->name('logout');
+Route::get('/', [AuthController::class, 'visitorLogin'])->name('visitor.login');
+Route::get('/login', fn () => redirect()->route('visitor.login'));
+Route::post('/login', [AuthController::class, 'storeVisitor'])->middleware('throttle:5,1')->name('login.store');
 Route::get('/visitor/home', [AuthController::class, 'visitorHome'])->middleware('auth')->name('visitor.home');
 
-Route::middleware('auth')->group(function () {
-    Route::get('/', fn () => redirect()->route('product-targets.index'));
-    Route::get('/product-targets', [ProductTargetController::class, 'index'])->name('product-targets.index');
-    Route::get('/product-targets/import-sample', [ProductTargetController::class, 'downloadImportSample'])->name('product-targets.import-sample');
-    Route::get('/distribution-companies', [DistributionCompanyController::class, 'index'])->name('distribution-companies.index');
-    Route::post('/distribution-companies', [DistributionCompanyController::class, 'store'])->name('distribution-companies.store');
-    Route::put('/distribution-companies/{distributionCompany}', [DistributionCompanyController::class, 'update'])->name('distribution-companies.update');
-    Route::post('/distribution-companies/{distributionCompany}/toggle-status', [DistributionCompanyController::class, 'toggleStatus'])->name('distribution-companies.toggle-status');
+Route::prefix('admin')->name('admin.')->group(function () {
+    Route::get('/login', [AuthController::class, 'adminLogin'])->name('login');
+    Route::post('/login', [AuthController::class, 'storeAdmin'])->middleware('throttle:5,1')->name('login.store');
+    Route::middleware(['auth', 'admin.access'])->group(function () {
+        Route::post('/logout', [AuthController::class, 'destroy'])->name('logout');
+        Route::get('/', fn () => redirect()->route('product-targets.index'))->name('home');
+        Route::get('/product-targets', [ProductTargetController::class, 'index'])->name('product-targets.index');
+        Route::get('/product-targets/import-sample', [ProductTargetController::class, 'downloadImportSample'])->name('product-targets.import-sample');
+        Route::get('/distribution-companies', [DistributionCompanyController::class, 'index'])->name('distribution-companies.index');
+        Route::post('/distribution-companies', [DistributionCompanyController::class, 'store'])->name('distribution-companies.store');
+        Route::put('/distribution-companies/{distributionCompany}', [DistributionCompanyController::class, 'update'])->name('distribution-companies.update');
+        Route::post('/distribution-companies/{distributionCompany}/toggle-status', [DistributionCompanyController::class, 'toggleStatus'])->name('distribution-companies.toggle-status');
 
-    Route::get('/visitors', [VisitorController::class, 'index'])->name('visitors.index');
-    Route::post('/visitors', [VisitorController::class, 'store'])->name('visitors.store');
-    Route::put('/visitors/{visitor}', [VisitorController::class, 'update'])->name('visitors.update');
-    Route::post('/visitors/{visitor}/toggle-status', [VisitorController::class, 'toggleStatus'])->name('visitors.toggle-status');
+        Route::get('/visitors', [VisitorController::class, 'index'])->name('visitors.index');
+        Route::post('/visitors', [VisitorController::class, 'store'])->name('visitors.store');
+        Route::put('/visitors/{visitor}', [VisitorController::class, 'update'])->name('visitors.update');
+        Route::post('/visitors/{visitor}/toggle-status', [VisitorController::class, 'toggleStatus'])->name('visitors.toggle-status');
 
-    Route::get('/provinces', [ProvinceController::class, 'index'])->name('provinces.index');
-    Route::post('/provinces', [ProvinceController::class, 'store'])->name('provinces.store');
-    Route::put('/provinces/{province}', [ProvinceController::class, 'update'])->name('provinces.update');
-    Route::post('/provinces/{province}/toggle-status', [ProvinceController::class, 'toggleStatus'])->name('provinces.toggle-status');
+        Route::get('/provinces', [ProvinceController::class, 'index'])->name('provinces.index');
+        Route::post('/provinces', [ProvinceController::class, 'store'])->name('provinces.store');
+        Route::put('/provinces/{province}', [ProvinceController::class, 'update'])->name('provinces.update');
+        Route::post('/provinces/{province}/toggle-status', [ProvinceController::class, 'toggleStatus'])->name('provinces.toggle-status');
 
-    Route::get('/brands', [BrandController::class, 'index'])->name('brands.index');
-    Route::post('/brands', [BrandController::class, 'store'])->name('brands.store');
-    Route::put('/brands/{brand}', [BrandController::class, 'update'])->name('brands.update');
-    Route::post('/brands/{brand}/toggle-status', [BrandController::class, 'toggleStatus'])->name('brands.toggle-status');
+        Route::get('/brands', [BrandController::class, 'index'])->name('brands.index');
+        Route::post('/brands', [BrandController::class, 'store'])->name('brands.store');
+        Route::put('/brands/{brand}', [BrandController::class, 'update'])->name('brands.update');
+        Route::post('/brands/{brand}/toggle-status', [BrandController::class, 'toggleStatus'])->name('brands.toggle-status');
 
-    Route::post('/products', [ProductTargetController::class, 'storeProduct'])->name('products.store');
-    Route::post('/product-targets', [ProductTargetController::class, 'store'])->name('product-targets.store');
-    Route::post('/product-targets/{target}/imports', [ProductTargetController::class, 'import'])->name('product-targets.import');
-    Route::post('/product-target-imports/{import}/void', [ProductTargetController::class, 'voidImport'])->name('product-target-imports.void');
+        Route::post('/products', [ProductTargetController::class, 'storeProduct'])->name('products.store');
+        Route::post('/product-targets', [ProductTargetController::class, 'store'])->name('product-targets.store');
+        Route::post('/product-targets/{target}/imports', [ProductTargetController::class, 'import'])->name('product-targets.import');
+        Route::post('/product-target-imports/{import}/void', [ProductTargetController::class, 'voidImport'])->name('product-target-imports.void');
+    });
 });
