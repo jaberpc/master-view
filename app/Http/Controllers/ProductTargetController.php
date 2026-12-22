@@ -12,6 +12,7 @@ use App\Services\ProductTargetSpreadsheetParser;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Illuminate\Validation\Rule;
 
 class ProductTargetController extends Controller
 {
