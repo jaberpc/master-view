@@ -27,12 +27,11 @@ class ProductController extends Controller
 
     private function authorizeProduct(Product $product): void
     {
-        abort_unless(
-            $product->distribution_company_id !== null
-            && $this->allowedCompanies()->whereKey($product->distribution_company_id)->exists()
-            || ($product->distribution_company_id === null && auth()->user()->isSystemAdmin()),
-            403
-        );
+        $isAllowed = $product->distribution_company_id !== null
+            ? $this->allowedCompanies()->whereKey($product->distribution_company_id)->exists()
+            : auth()->user()->isSystemAdmin();
+
+        abort_unless($isAllowed, 403);
     }
 
     public function index(Request $request)
@@ -136,7 +135,7 @@ class ProductController extends Controller
 
         $data = $request->validate([
             'distribution_company_id' => ['required', 'integer', Rule::in($companyIds)],
-            'brand_id' => ['required', 'integer', 'exists:brands,id'],
+            'brand_id' => ['required', 'integer', Rule::exists('brands', 'id')->where('is_active', true)],
             'code' => [
                 'required', 'string', 'max:80',
                 Rule::unique('products', 'code')
