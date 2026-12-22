@@ -50,8 +50,8 @@ button:hover,.btn:hover{filter:brightness(.96)}.secondary{background:#475569}
 <div style="align-self:end"><button type="submit">ایجاد تارگت و آماده‌سازی فایل</button></div>
 </div>
 </form><p class="small">پس از ایجاد، فایل اکسل ویزیتورهای فعال شرکت پخش تولید می‌شود. تا بارگذاری فایل تکمیل‌شده، هیچ تارگتی برای کاربران فعال نخواهد شد.</p></section>
-<section class="card"><h2 style="margin-top:0;font-size:17px">جستجو و فیلتر تارگت‌ها</h2>
-<form method="get" class="filters"><div><label>جستجو</label><input name="q" value="{{ request('q') }}" placeholder="نام تارگت یا شرکت پخش"></div>
+<section class="card"><div class="row"><h2 style="margin-top:0;font-size:17px">جستجو و فیلتر تارگت‌ها</h2>@if(auth()->user()->isSystemAdmin())<a class="btn secondary" href="{{ route('general-targets.index', request()->boolean('trash') ? [] : ['trash' => 1]) }}">{{ request()->boolean('trash') ? 'بازگشت به تارگت‌ها' : 'زباله‌دان' }}</a>@endif</div>
+<form method="get" class="filters">@if(request()->boolean('trash'))<input type="hidden" name="trash" value="1">@endif<div><label>جستجو</label><input name="q" value="{{ request('q') }}" placeholder="نام تارگت یا شرکت پخش"></div>
 <div><label>شرکت پخش</label><select name="distribution_company_id"><option value="">همه شرکت‌ها</option>@foreach($companies as $company)<option value="{{ $company->id }}" @selected(request('distribution_company_id') == $company->id)>{{ $company->name }}</option>@endforeach</select></div>
 <div><label>وضعیت</label><select name="status"><option value="">همه وضعیت‌ها</option><option value="awaiting_file" @selected(request('status')==='awaiting_file')>منتظر فایل نهایی</option><option value="active" @selected(request('status')==='active')>فعال</option><option value="inactive" @selected(request('status')==='inactive')>غیرفعال</option></select></div>
 <button type="submit">جستجو</button></form>
@@ -59,12 +59,17 @@ button:hover,.btn:hover{filter:brightness(.96)}.secondary{background:#475569}
 <div class="target">
 <div class="row"><div><strong>{{ $target->title }}</strong><div class="small">{{ $target->distributionCompany->name }} · نوع: کارتن · ایجاد: {{ $target->created_at->format('Y/m/d H:i') }}</div></div>
 <span class="pill {{ $target->status==='active'?'active':($target->status==='inactive'?'inactive':'') }}">{{ $target->status==='awaiting_file'?'منتظر فایل نهایی':($target->status==='active'?'فعال':($target->status==='inactive'?'غیرفعال':'پیش‌نویس')) }}</span></div>
-@if($target->status==='awaiting_file')
+@if($target->trashed())
+<form method="post" action="{{ route('general-targets.restore',$target->id) }}" style="margin-top:12px">@csrf<button type="submit">بازیابی تارگت</button></form>
+@elseif($target->status==='awaiting_file')
 <div class="row" style="margin-top:14px"><div class="small">تعداد ویزیتورهای فعال فعلی شرکت: {{ \App\Models\Visitor::where('distribution_company_id',$target->distribution_company_id)->where('is_active',true)->whereNull('deleted_at')->count() }}</div><a class="btn" href="{{ route('general-targets.template',$target) }}">دانلود فایل اکسل ویزیتورها</a></div>
 <form method="post" enctype="multipart/form-data" action="{{ route('general-targets.final-file',$target) }}" style="margin-top:14px">@csrf<label>بارگذاری فایل اکسل نهایی تکمیل‌شده</label><div class="row"><input style="max-width:420px" type="file" name="file" accept=".xlsx,.csv" required><button type="submit">بررسی و فعال‌سازی تارگت</button></div><div class="small">فقط ویزیتورهای فعال همین شرکت و شناسه‌های موجود در فایل پذیرفته می‌شوند. تعداد کارتن باید بیشتر از صفر باشد.</div></form>
 @else
 <div class="small" style="margin-top:12px">تخصیص‌یافته به {{ $target->allocations->count() }} ویزیتور · مجموع هدف: {{ rtrim(rtrim(number_format((float)$target->allocations->sum('target_cartons'), 3, '.', ','), '0'), '.') }} کارتن · فایل نهایی: {{ $target->imports->last()?->original_filename ?? '—' }}</div>
 <form method="post" action="{{ route('general-targets.toggle-status',$target) }}" style="margin-top:12px" onsubmit="return confirm('وضعیت تارگت تغییر کند؟ سوابق حفظ می‌شوند و در حالت غیرفعال ثبت فروش جدید متوقف می‌شود.')">@csrf<button class="{{ $target->status==='active'?'secondary':'' }}" type="submit">{{ $target->status==='active'?'غیرفعال‌سازی تارگت':'فعال‌سازی مجدد تارگت' }}</button></form>
+@endif
+@if(!$target->trashed())
+<form method="post" action="{{ route('general-targets.destroy',$target) }}" style="margin-top:12px" onsubmit="return confirm('تارگت به زباله‌دان منتقل شود؟ اطلاعات، تخصیص‌ها و فایل‌های آن حفظ می‌شوند و امکان بازیابی توسط مدیر سیستم وجود دارد.')">@csrf @method('DELETE')<button class="secondary" type="submit">انتقال به زباله‌دان</button></form>
 @endif
 </div>
 @empty<div class="muted" style="padding:18px 0">تارگتی مطابق فیلترها پیدا نشد.</div>@endforelse
