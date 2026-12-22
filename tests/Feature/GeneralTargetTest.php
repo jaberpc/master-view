@@ -15,9 +15,8 @@ class GeneralTargetTest extends TestCase
 
     private function admin(): User
     {
-        return User::create([
+        return User::firstOrCreate(['email' => 'general-target-admin@example.test'], [
             'name' => 'مدیر کل',
-            'email' => 'general-target-admin@example.test',
             'password' => 'temporary-password',
             'role' => User::ROLE_SYSTEM_ADMIN,
             'is_active' => true,
