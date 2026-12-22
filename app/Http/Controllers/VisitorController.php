@@ -50,10 +50,14 @@ class VisitorController extends Controller
 
         if ($request->filled('q')) {
             $term = trim($request->string('q')->toString());
-            $query->where(fn (Builder $builder) => $builder
-                ->where('visitor_code', 'like', "%{$term}%")
-                ->orWhere('first_name', 'like', "%{$term}%")
-                ->orWhere('last_name', 'like', "%{$term}%"));
+            $query->where(function (Builder $builder) use ($term) {
+                $builder->where('visitor_code', 'like', "%{$term}%")
+                    ->orWhere('report_visitor_code', 'like', "%{$term}%")
+                    ->orWhere('first_name', 'like', "%{$term}%")
+                    ->orWhere('last_name', 'like', "%{$term}%")
+                    ->orWhereHas('distributionCompany', fn (Builder $company) => $company->where('name', 'like', "%{$term}%"))
+                    ->orWhereHas('province', fn (Builder $province) => $province->where('name', 'like', "%{$term}%"));
+            });
         }
 
         if ($request->filled('distribution_company_id')) {
@@ -72,7 +76,25 @@ class VisitorController extends Controller
             $query->where('is_active', false);
         }
 
-        $visitors = $query->orderBy('last_name')->orderBy('first_name')->paginate(25)->withQueryString();
+        $perPage = (int) $request->input('per_page', 25);
+        if (! in_array($perPage, [25, 50, 100, 200], true)) {
+            $perPage = 25;
+        }
+
+        $sortOptions = [
+            'name' => ['last_name', 'asc'],
+            'visitor_code' => ['visitor_code', 'asc'],
+            'report_visitor_code' => ['report_visitor_code', 'asc'],
+            'created_at' => ['created_at', 'desc'],
+        ];
+        $sort = (string) $request->input('sort', 'name');
+        [$sortColumn, $defaultDirection] = $sortOptions[$sort] ?? $sortOptions['name'];
+        $direction = $request->input('direction') === 'desc' ? 'desc' : $defaultDirection;
+
+        $visitors = $query->orderBy($sortColumn, $direction)
+            ->orderBy('id')
+            ->paginate($perPage)
+            ->withQueryString();
         $provinces = Province::where('is_active', true)->orderBy('sort_order')->orderBy('name')->get(['id', 'name']);
 
         return view('visitors.index', compact('visitors', 'companies', 'provinces'));
