@@ -37,7 +37,7 @@ class ProductTargetController extends Controller
         $companyIds = $this->allowedCompanyIds();
         $companies = DistributionCompany::query()->whereIn('id', $companyIds)->orderBy('name')->get();
         $brands = Brand::query()->where('is_active', true)->orderBy('name')->get();
-        $products = Product::query()->with('brand')->where('is_active', true)->orderBy('name')->get();
+        $products = Product::query()->with('brand')->where('is_active', true)->whereIn('distribution_company_id', $companyIds)->orderBy('name')->get();
         $targets = ProductTarget::query()
             ->with(['product.brand', 'distributionCompany', 'imports.sales'])
             ->whereIn('distribution_company_id', $companyIds)
@@ -69,29 +69,23 @@ class ProductTargetController extends Controller
         );
     }
 
-    public function storeProduct(Request $request)
-    {
-        abort_unless(auth()->user()->isSystemAdmin() || auth()->user()->isCompanyAdmin(), 403);
-        $data = $request->validate([
-            'brand_id' => ['required', 'exists:brands,id'],
-            'code' => ['required', 'string', 'max:80', 'unique:products,code'],
-            'name' => ['required', 'string', 'max:255'],
-        ]);
-        Product::create($data);
-        return back()->with('success', 'محصول با موفقیت ثبت شد.');
-    }
-
     public function store(Request $request)
     {
+        $companyIds = $this->allowedCompanyIds();
         $data = $request->validate([
-            'distribution_company_id' => ['required', 'integer'],
-            'product_id' => ['required', 'exists:products,id'],
+            'distribution_company_id' => ['required', 'integer', Rule::in($companyIds)],
+            'product_id' => [
+                'required',
+                Rule::exists('products', 'id')->where(
+                    fn ($query) => $query->where('distribution_company_id', $request->input('distribution_company_id'))
+                        ->where('is_active', true)
+                ),
+            ],
             'title' => ['required', 'string', 'max:180'],
             'target_quantity' => ['required', 'numeric', 'gt:0'],
             'start_date' => ['required', 'date'],
             'end_date' => ['required', 'date', 'after_or_equal:start_date'],
         ]);
-        abort_unless(in_array((int) $data['distribution_company_id'], $this->allowedCompanyIds(), true), 403);
         $data['created_by'] = auth()->id();
         ProductTarget::create($data);
         return back()->with('success', 'تارگت محصول ثبت شد.');
