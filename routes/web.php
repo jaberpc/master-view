@@ -20,7 +20,7 @@ Route::prefix('admin')->group(function () {
     Route::post('/login', [AuthController::class, 'storeAdmin'])->middleware('throttle:5,1')->name('admin.login.store');
     Route::middleware(['auth', 'admin.access'])->group(function () {
         Route::get('/', fn () => redirect()->route('product-targets.index'))->name('home');
-        Route::get('/product-targets', [ProductTargetController::class, 'index'])->name('product-targets.index');
+        Route::get('/product-targets', [ProductTargetController::class, 'index'])->name('product-targets.index');\n        Route::get('/general-targets', [GeneralTargetController::class, 'index'])->name('general-targets.index');\n        Route::post('/general-targets', [GeneralTargetController::class, 'store'])->name('general-targets.store');\n        Route::get('/general-targets/{target}/template', [GeneralTargetController::class, 'downloadTemplate'])->name('general-targets.template');\n        Route::post('/general-targets/{target}/final-file', [GeneralTargetController::class, 'uploadFinalFile'])->name('general-targets.final-file');\n        Route::post('/general-targets/{target}/toggle-status', [GeneralTargetController::class, 'toggleStatus'])->name('general-targets.toggle-status');
         Route::get('/products', [ProductController::class, 'index'])->name('products.index');
         Route::post('/products', [ProductController::class, 'store'])->name('products.store');
         Route::put('/products/{product}', [ProductController::class, 'update'])->name('products.update');
