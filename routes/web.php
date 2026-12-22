@@ -27,6 +27,8 @@ Route::prefix('admin')->group(function () {
         Route::get('/general-targets/{target}/template', [GeneralTargetController::class, 'downloadTemplate'])->name('general-targets.template');
         Route::post('/general-targets/{target}/final-file', [GeneralTargetController::class, 'uploadFinalFile'])->name('general-targets.final-file');
         Route::post('/general-targets/{target}/toggle-status', [GeneralTargetController::class, 'toggleStatus'])->name('general-targets.toggle-status');
+        Route::delete('/general-targets/{target}', [GeneralTargetController::class, 'destroy'])->name('general-targets.destroy');
+        Route::post('/general-targets/{target}/restore', [GeneralTargetController::class, 'restore'])->name('general-targets.restore');
         Route::get('/products', [ProductController::class, 'index'])->name('products.index');
         Route::post('/products', [ProductController::class, 'store'])->name('products.store');
         Route::put('/products/{product}', [ProductController::class, 'update'])->name('products.update');
