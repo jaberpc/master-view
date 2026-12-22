@@ -4,11 +4,39 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>تارگت</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#172033;font-family:Tahoma,Arial,sans-serif;font-size:14px}.top{background:#15243b;color:#fff;padding:18px 4%;display:flex;justify-content:space-between}.layout{display:flex;min-height:calc(100vh - 60px)}.sidebar{position:sticky;top:0;align-self:flex-start;width:252px;flex:0 0 252px;height:calc(100vh - 60px);overflow:auto;background:#fff;border-left:1px solid #e2e8f0;padding:20px 14px}.main{flex:1;min-width:0}.wrap{max-width:1180px;margin:28px auto;padding:0 18px}.nav a{display:block;padding:11px 12px;margin:3px 0;border-radius:8px;color:#334155;text-decoration:none;line-height:1.7}.nav a.active,.nav a:hover{background:#eaf0ff;color:#1d4ed8}.nav-label{font-size:11px;color:#94a3b8;margin:18px 12px 7px}.card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:20px;margin-bottom:18px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}label{display:block;font-size:12px;color:#475569;margin-bottom:6px}input,select{width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:10px;background:#fff;font:inherit}button,.btn{border:0;border-radius:8px;padding:10px 15px;background:#1d4ed8;color:#fff;font:inherit;cursor:pointer;text-decoration:none;display:inline-block}.secondary{background:#475569}.success{background:#ecfdf5;color:#166534;padding:12px;border-radius:9px;margin-bottom:16px}.errors{background:#fef2f2;color:#991b1b;padding:12px;border-radius:9px;margin-bottom:16px}.muted,.small{color:#64748b;font-size:12px}.target{border:1px solid #e2e8f0;border-radius:10px;padding:16px;margin-top:12px}.row{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.pill{border-radius:20px;padding:5px 10px;background:#fef3c7;color:#92400e;font-size:11px}.active{background:#dcfce7;color:#166534}.inactive{background:#e2e8f0;color:#475569}.table{width:100%;border-collapse:collapse}.table td,.table th{text-align:right;padding:9px;border-bottom:1px solid #e5eaf1}.table th{font-size:12px;color:#64748b;background:#f8fafc}.filters{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:10px;align-items:end}@media(max-width:850px){.layout{display:block}.sidebar{position:relative;width:100%;height:auto;max-height:36vh;overflow:auto}.grid,.fields,.filters{grid-template-columns:1fr}.wrap{margin:18px auto}}
+@font-face{font-family:'IranSans';src:url('/fonts/IRANSans-web.woff') format('woff');font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:'IranSans';src:url('/fonts/IranianSansBold.ttf') format('truetype');font-style:normal;font-weight:700;font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6fa;color:#172033;font-family:'IranSans',Tahoma,Arial,sans-serif;font-size:14px}
+.top{background:#15243b;color:#fff;padding:18px 4%;display:flex;justify-content:space-between;align-items:center}
+.top-account{display:flex;align-items:center;gap:12px}.top-user{font-size:12px;color:#cbd5e1}.top-account form{display:inline;margin:0}.top-logout{padding:8px 14px;min-width:64px}
+.layout{display:flex;min-height:calc(100vh - 60px)}
+.sidebar{position:sticky;top:0;align-self:flex-start;width:252px;flex:0 0 252px;height:calc(100vh - 60px);overflow-y:auto;background:#fff;border-left:1px solid #e2e8f0;padding:20px 14px}
+.sidebar .brand{font-weight:700;padding:8px 12px 20px}
+.sidebar .nav a,.sidebar .nav .disabled{display:flex;align-items:center;gap:6px;padding:11px 12px;margin:3px 0;border-radius:8px;text-decoration:none;line-height:1.7}
+.sidebar .nav a{color:#334155}.sidebar .nav a:hover,.sidebar .nav a.active{background:#eaf0ff;color:#1d4ed8}
+.sidebar .nav-label{display:block;font-size:11px;color:#94a3b8;margin:18px 12px 7px;font-weight:700}
+.sidebar .nav .disabled{color:#94a3b8;cursor:not-allowed}.sidebar .nav .soon{font-size:10px;color:#94a3b8}
+.main{flex:1;min-width:0}.wrap{max-width:1180px;margin:28px auto;padding:0 18px}
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:20px;margin-bottom:18px}
+.fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+label{display:block;font-size:12px;color:#475569;margin-bottom:6px}
+input,select{width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:10px;background:#fff;font:inherit;color:#172033}
+button,.btn{border:0;border-radius:8px;padding:10px 15px;background:#1d4ed8;color:#fff;font:inherit;cursor:pointer;text-decoration:none;display:inline-block}
+button:hover,.btn:hover{filter:brightness(.96)}.secondary{background:#475569}
+.success{background:#ecfdf5;color:#166534;padding:12px;border-radius:9px;margin-bottom:16px}
+.errors{background:#fef2f2;color:#991b1b;padding:12px;border-radius:9px;margin-bottom:16px}
+.muted,.small{color:#64748b;font-size:12px}.target{border:1px solid #e2e8f0;border-radius:10px;padding:16px;margin-top:12px}
+.row{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.pill{border-radius:20px;padding:5px 10px;background:#fef3c7;color:#92400e;font-size:11px}
+.pill.active{background:#dcfce7;color:#166534}.pill.inactive{background:#e2e8f0;color:#475569}
+.filters{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:10px;align-items:end}
+@media(max-width:850px){.layout{display:block}.sidebar{position:relative;width:100%;height:auto;max-height:42vh;overflow-y:auto;flex:auto;border-left:0;border-bottom:1px solid #e2e8f0}.fields,.filters{grid-template-columns:1fr}.wrap{margin:18px auto}}
+@media(max-width:520px){.top{gap:10px;padding:14px 4%;flex-wrap:wrap}.top-account{gap:8px}.top-user{max-width:145px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
 </style></head>
 <body>
 @include('partials.top-header')
-<div class="layout"><aside class="sidebar"><div style="font-weight:bold;padding:8px 12px 20px">مدیریت سامانه</div><nav class="nav">@include('partials.sidebar-links', ['active' => 'general-targets'])</nav></aside>
+<div class="layout"><aside class="sidebar"><div class="brand">مدیریت سامانه</div><nav class="nav">@include('partials.sidebar-links', ['active' => 'general-targets'])</nav></aside>
 <div class="main"><main class="wrap">
 <div class="row" style="margin-bottom:18px"><div><h1 style="font-size:23px;margin:0 0 6px">تارگت</h1><div class="muted">تعریف تارگت عمومی کارتن برای ویزیتورهای شرکت پخش</div></div></div>
 @if(session('success'))<div class="success">{{ session('success') }}</div>@endif
