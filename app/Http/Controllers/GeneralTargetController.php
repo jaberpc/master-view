@@ -71,6 +71,7 @@ class GeneralTargetController extends Controller
         if (! class_exists(ZipArchive::class)) abort(503, 'افزونه ZIP روی سرور فعال نیست.');
         $visitors = Visitor::query()->where('distribution_company_id', $target->distribution_company_id)
             ->where('is_active', true)->whereNull('deleted_at')
+            ->whereHas('user', fn ($q) => $q->where('is_active', true)->where('role', 'visitor'))
             ->orderBy('visitor_code')->get(['id', 'visitor_code', 'report_visitor_code', 'first_name', 'last_name']);
 
         $path = tempnam(sys_get_temp_dir(), 'general-target-');
@@ -128,7 +129,7 @@ class GeneralTargetController extends Controller
         if (!$validated) throw ValidationException::withMessages(['file' => 'فایل هیچ تخصیص معتبری ندارد.']);
 
         $visitors = Visitor::query()->where('distribution_company_id', $target->distribution_company_id)
-            ->where('is_active', true)->whereNull('deleted_at')->whereIn('id', array_keys($validated))->get()->keyBy('id');
+            ->where('is_active', true)->whereNull('deleted_at')\n            ->whereHas('user', fn ($q) => $q->where('is_active', true)->where('role', 'visitor'))\n            ->whereIn('id', array_keys($validated))->get()->keyBy('id');
         $unknown = array_diff(array_keys($validated), $visitors->keys()->all());
         if ($unknown) throw ValidationException::withMessages(['file' => 'شناسه ویزیتور نامعتبر، غیرفعال یا متعلق به شرکت دیگری است: '.implode('، ', $unknown)]);
 
