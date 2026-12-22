@@ -147,13 +147,11 @@ class ProductController extends Controller
             'code.unique' => 'این کد کالا قبلاً برای همین شرکت پخش ثبت شده است.',
         ]);
 
-        if ($product->distribution_company_id === null) {
-            $historicalCompanyIds = $product->targets()->distinct()->pluck('distribution_company_id')->all();
-            if (count($historicalCompanyIds) > 1 || (count($historicalCompanyIds) === 1 && (int) $historicalCompanyIds[0] !== (int) $data['distribution_company_id'])) {
-                return back()->withErrors([
-                    'distribution_company_id' => 'این محصول در سوابق تارگت به چند شرکت یا به شرکت دیگری متصل است. برای حفظ سوابق، ابتدا باید تفکیک سوابق قدیمی بررسی شود.',
-                ])->withInput();
-            }
+        $historicalCompanyIds = $product->targets()->distinct()->pluck('distribution_company_id')->all();
+        if (count($historicalCompanyIds) > 1 || (count($historicalCompanyIds) === 1 && (int) $historicalCompanyIds[0] !== (int) $data['distribution_company_id'])) {
+            return back()->withErrors([
+                'distribution_company_id' => 'شرکت پخش این محصول با سوابق تارگت آن سازگار نیست. برای حفظ سوابق، ابتدا باید تفکیک سوابق قدیمی بررسی شود.',
+            ])->withInput();
         }
 
         $product->update($data);
