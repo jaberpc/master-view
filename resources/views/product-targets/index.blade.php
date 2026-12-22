@@ -30,16 +30,11 @@
 @if(session('success'))<div class="success">{{ session('success') }}</div>@endif
 @if($errors->any())<div class="errors">@foreach($errors->all() as $error)<div>{{ $error }}</div>@endforeach</div>@endif
 <div class="grid">
-<section class="card anchor" id="products"><h2>تعریف محصول جدید</h2>
-<form method="post" action="{{ route('products.store') }}">@csrf
-<div class="fields"><div><label>برند</label><select name="brand_id" required><option value="">انتخاب برند</option>@foreach($brands as $brand)<option value="{{ $brand->id }}">{{ $brand->persian_name }} — {{ $brand->english_name }}</option>@endforeach</select></div>
-<div><label>کد محصول</label><input name="code" required maxlength="80"></div>
-<div class="full"><label>نام محصول</label><input name="name" required maxlength="255"></div>
-<div class="full"><button type="submit">ثبت محصول</button></div></div></form></section>
+<section class="card"><h2>مدیریت محصولات</h2><p class="muted">ثبت و ویرایش محصولات در صفحه مستقل انجام می‌شود.</p><a class="btn" href="{{ route('products.index') }}">ورود به مدیریت محصولات</a></section>
 <section class="card anchor" id="targets"><h2>تعریف تارگت جدید</h2>
 <form method="post" action="{{ route('product-targets.store') }}">@csrf
 <div class="fields"><div><label>شرکت پخش</label><select name="distribution_company_id" required><option value="">انتخاب شرکت</option>@foreach($companies as $company)<option value="{{ $company->id }}">{{ $company->name }}</option>@endforeach</select></div>
-<div><label>محصول</label><select name="product_id" required><option value="">انتخاب محصول</option>@foreach($products as $product)<option value="{{ $product->id }}">{{ $product->name }} — {{ $product->brand->persian_name }} ({{ $product->brand->english_name }})</option>@endforeach</select></div>
+<div><label>محصول</label><select name="product_id" required><option value="">انتخاب محصول</option>@foreach($products as $product)<option value="{{ $product->id }}" data-company-id="{{ $product->distribution_company_id }}">{{ $product->name }} — {{ $product->brand->persian_name }} ({{ $product->brand->english_name }})</option>@endforeach</select></div>
 <div class="full"><label>عنوان تارگت</label><input name="title" placeholder="مثلاً تارگت آکشن هفته اول" required></div>
 <div><label>هدف (کارتن)</label><input type="number" step="0.001" min="0.001" name="target_quantity" required></div>
 <div><label for="start_date_jalali">از تاریخ (شمسی)</label><input id="start_date_jalali" type="text" inputmode="numeric" autocomplete="off" placeholder="۱۴۰۵/۰۹/۲۸" data-jalali-input required><input type="hidden" name="start_date" data-gregorian-value></div>
@@ -75,6 +70,22 @@
 </main></div></div>
 <script>
 (function () {
+    const companySelect = document.querySelector('[name="distribution_company_id"]');
+    const productSelect = document.querySelector('[name="product_id"]');
+    if (companySelect && productSelect) {
+        const filterProducts = () => {
+            const companyId = companySelect.value;
+            Array.from(productSelect.options).forEach((option, index) => {
+                if (index === 0) return;
+                option.hidden = !companyId || option.dataset.companyId !== companyId;
+                option.disabled = option.hidden;
+            });
+            if (productSelect.selectedOptions[0]?.disabled) productSelect.value = '';
+        };
+        companySelect.addEventListener('change', filterProducts);
+        filterProducts();
+    }
+
     const persian = new Intl.DateTimeFormat('fa-IR-u-ca-persian-nu-latn', {
         year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'Asia/Tehran'
     });
