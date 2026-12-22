@@ -72,7 +72,8 @@ class GeneralTargetController extends Controller
         $visitors = Visitor::query()->where('distribution_company_id', $target->distribution_company_id)
             ->where('is_active', true)->whereNull('deleted_at')
             ->whereHas('user', fn ($q) => $q->where('is_active', true)->where('role', 'visitor'))
-            ->orderBy('visitor_code')->get(['id', 'visitor_code', 'report_visitor_code', 'first_name', 'last_name']);
+            ->with('province:id,name')
+            ->orderBy('visitor_code')->get(['id', 'province_id', 'visitor_code', 'report_visitor_code', 'first_name', 'last_name']);
 
         $path = tempnam(sys_get_temp_dir(), 'general-target-');
         $zip = new ZipArchive();
@@ -81,9 +82,9 @@ class GeneralTargetController extends Controller
         $zip->addFromString('_rels/.rels', '<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>');
         $zip->addFromString('xl/workbook.xml', '<?xml version="1.0" encoding="UTF-8"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="تارگت کاربران" sheetId="1" r:id="rId1"/></sheets></workbook>');
         $zip->addFromString('xl/_rels/workbook.xml.rels', '<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>');
-        $headers = ['شناسه ویزیتور', 'کد ویزیتور سامانه', 'کد ویزیتور گزارش', 'نام و نام خانوادگی', 'تعداد کارتن'];
+        $headers = ['شناسه ویزیتور', 'کد ویزیتور سامانه', 'کد ویزیتور گزارش', 'نام و نام خانوادگی', 'استان', 'تعداد کارتن'];
         $rows = [$headers];
-        foreach ($visitors as $visitor) $rows[] = [(string)$visitor->id, (string)$visitor->visitor_code, (string)$visitor->report_visitor_code, trim($visitor->first_name.' '.$visitor->last_name), ''];
+        foreach ($visitors as $visitor) $rows[] = [(string)$visitor->id, (string)$visitor->visitor_code, (string)$visitor->report_visitor_code, trim($visitor->first_name.' '.$visitor->last_name), (string)($visitor->province?->name ?? ''), ''];
         $xmlRows = '';
         foreach ($rows as $ri => $row) {
             $cells = '';
