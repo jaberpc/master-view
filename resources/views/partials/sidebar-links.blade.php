@@ -1,6 +1,6 @@
 <a class="{{ $active === 'dashboard' ? 'active' : '' }}" href="{{ route('product-targets.index') }}">▦ داشبورد</a>
 <div class="nav-label">اطلاعات پایه</div>
-<a href="{{ route('product-targets.index') }}#products">▣ محصولات</a>
+<a class="{{ $active === 'products' ? 'active' : '' }}" href="{{ route('products.index') }}">▣ محصولات</a>
 <a class="{{ $active === 'distribution-companies' ? 'active' : '' }}" href="{{ route('distribution-companies.index') }}">▤ شرکت‌های پخش</a>
 <a class="{{ $active === 'brands' ? 'active' : '' }}" href="{{ route('brands.index') }}">◇ مدیریت برندها</a>
 <a class="{{ $active === 'provinces' ? 'active' : '' }}" href="{{ route('provinces.index') }}">⌖ مدیریت استان‌ها</a>
