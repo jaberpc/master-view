@@ -37,7 +37,16 @@ button,.btn{border:0;border-radius:8px;padding:10px 16px;background:#1d4ed8;colo
 <section class="card legacy"><h2 style="font-size:16px;margin:0 0 8px">محصولات قدیمی بدون شرکت پخش</h2>
 <p class="small">این محصولات از نسخه قبلی باقی مانده‌اند. برای حفظ سوابق، در این مرحله به‌صورت خودکار به شرکتی منتسب نشده‌اند. برای هر محصولی که شرکت آن مشخص است، از مسیر «تعیین شرکت پخش» اقدام کنید. اگر سوابق تارگت آن به چند شرکت مربوط است، ابتدا باید آن سوابق جداگانه بررسی شوند.</p>
 <div class="tablewrap"><table style="min-width:650px"><thead><tr><th>کد کالا</th><th>نام محصول</th><th>برند</th><th>وضعیت</th></tr></thead><tbody>
-@foreach($legacyProducts as $legacy)<tr><td>{{ $legacy->code }}</td><td>{{ $legacy->name }}</td><td>{{ $legacy->brand?->persian_name ?? '—' }}</td><td><span class="pill closed">نیازمند تعیین شرکت</span></td></tr>@endforeach
+@foreach($legacyProducts as $legacy)
+<tr><td>{{ $legacy->code }}</td><td>{{ $legacy->name }}</td><td>{{ $legacy->brand?->persian_name ?? '—' }}</td><td>
+<details><summary class="btn secondary" style="padding:7px 10px">تعیین شرکت پخش</summary>
+<form method="post" action="{{ route('products.update',$legacy) }}" style="min-width:260px;padding:10px;background:#fff;border:1px solid #e2e8f0;border-radius:8px;margin-top:6px">@csrf @method('PUT')
+<label>شرکت پخش</label><select name="distribution_company_id" required><option value="">انتخاب شرکت</option>@foreach($companies as $company)<option value="{{ $company->id }}">{{ $company->name }}</option>@endforeach</select>
+<label style="margin-top:8px">برند</label><select name="brand_id" required>@foreach($brands as $brand)<option value="{{ $brand->id }}" @selected($legacy->brand_id == $brand->id)>{{ $brand->persian_name }} — {{ $brand->english_name }}</option>@endforeach</select>
+<label style="margin-top:8px">کد کالا</label><input name="code" value="{{ $legacy->code }}" required maxlength="80">
+<label style="margin-top:8px">نام محصول</label><input name="name" value="{{ $legacy->name }}" required maxlength="255">
+<button style="margin-top:10px" type="submit">ذخیره و انتساب</button></form></details>
+</td></tr>@endforeach
 </tbody></table></div></section>
 @endif
 
