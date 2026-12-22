@@ -7,7 +7,7 @@
 <a class="{{ $active === 'visitors' ? 'active' : '' }}" href="{{ route('visitors.index') }}">♙ مدیریت ویزیتورها</a>
 <span class="disabled">♙ کاربران و دسترسی‌ها <small class="soon">در آینده</small></span>
 <div class="nav-label">مدیریت فروش</div>
-<a href="{{ route('product-targets.index') }}#targets">◎ تعریف تارگت</a>
+<a class="{{ $active === 'general-targets' ? 'active' : '' }}" href="{{ route('general-targets.index') }}">◎ تارگت</a>
 <a href="{{ route('product-targets.index') }}#targets-list">▧ بارگذاری و سوابق فروش</a>
 <div class="nav-label">تنظیمات</div>
 <span class="disabled">✉ تنظیمات پیامک <small class="soon">در آینده</small></span>
