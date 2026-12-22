@@ -88,6 +88,33 @@ class VisitorManagementTest extends TestCase
             ->assertSessionHasErrors('visitor_code');
     }
 
+    public function test_visitor_list_supports_report_code_search_and_page_size_selection(): void
+    {
+        $company = $this->company('VIS-SEARCH');
+        Visitor::create([
+            'distribution_company_id' => $company->id,
+            'visitor_code' => '370',
+            'report_visitor_code' => '662-TEST',
+            'first_name' => 'علی',
+            'last_name' => 'رضایی',
+        ]);
+
+        $this->actingAs($this->admin())
+            ->get(route('visitors.index', ['q' => '662-TEST', 'per_page' => 50]))
+            ->assertOk()
+            ->assertSee('662-TEST')
+            ->assertSee('علی رضایی')
+            ->assertViewHas('visitors', fn ($visitors) => $visitors->total() === 1 && $visitors->perPage() === 50);
+    }
+
+    public function test_visitor_list_rejects_unsupported_page_sizes(): void
+    {
+        $this->actingAs($this->admin())
+            ->get(route('visitors.index', ['per_page' => 1000]))
+            ->assertOk()
+            ->assertViewHas('visitors', fn ($visitors) => $visitors->perPage() === 25);
+    }
+
     public function test_non_admin_role_cannot_access_visitor_management(): void
     {
         $user = User::create(['name' => 'ویزیتور', 'email' => 'visitor-role@example.test', 'password' => 'temporary-password', 'role' => User::ROLE_VISITOR, 'is_active' => true]);
