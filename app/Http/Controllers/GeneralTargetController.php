@@ -37,6 +37,10 @@ class GeneralTargetController extends Controller
         $companies = $this->companies()->orderBy('name')->get();
         $query = GeneralTarget::query()->with(['distributionCompany', 'allocations.visitor', 'imports'])
             ->whereIn('distribution_company_id', $this->companyIds());
+        if ($request->boolean('trash')) {
+            abort_unless(auth()->user()->isSystemAdmin(), 403);
+            $query->onlyTrashed();
+        }
         if ($request->filled('q')) {
             $term = trim($request->string('q')->toString());
             $query->where(fn ($q) => $q->where('title', 'like', "%{$term}%")
@@ -163,6 +167,24 @@ class GeneralTargetController extends Controller
             $locked->update(['status' => 'active', 'finalized_by' => auth()->id(), 'finalized_at' => now()]);
         }, 3);
         return back()->with('success', 'فایل نهایی تأیید شد و تارگت برای ویزیتورهای درج‌شده فعال شد.');
+    }
+
+    public function destroy(GeneralTarget $target)
+    {
+        $this->authorizeTarget($target);
+        abort_unless(in_array($target->status, ['draft', 'awaiting_file', 'active', 'inactive'], true), 409);
+        // Soft deletion preserves the target, allocations and uploaded-file audit trail.
+        $target->delete();
+        return back()->with('success', 'تارگت به زباله‌دان منتقل شد؛ اطلاعات و سوابق آن حفظ شده‌اند.');
+    }
+
+    public function restore(int $target)
+    {
+        abort_unless(auth()->user()->isSystemAdmin(), 403);
+        $record = GeneralTarget::withTrashed()->findOrFail($target);
+        $this->authorizeTarget($record);
+        $record->restore();
+        return back()->with('success', 'تارگت بازیابی شد.');
     }
 
     public function toggleStatus(GeneralTarget $target)
