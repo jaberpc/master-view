@@ -92,4 +92,27 @@ class GeneralTargetTest extends TestCase
             ->assertStatus(409);
         $this->assertDatabaseHas('general_targets', ['id' => $target->id, 'status' => 'awaiting_file']);
     }
+
+    public function test_target_is_soft_deleted_and_system_admin_can_restore_it(): void
+    {
+        $company = DistributionCompany::create(['code' => 'GT-05', 'name' => 'شرکت زباله‌دان']);
+        $target = GeneralTarget::create([
+            'title' => 'تارگت قابل بازیابی',
+            'distribution_company_id' => $company->id,
+            'target_type' => 'carton',
+            'status' => 'active',
+        ]);
+
+        $this->actingAs($this->admin())
+            ->delete(route('general-targets.destroy', $target))
+            ->assertRedirect();
+
+        $this->assertSoftDeleted('general_targets', ['id' => $target->id]);
+
+        $this->actingAs($this->admin())
+            ->post(route('general-targets.restore', $target->id))
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('general_targets', ['id' => $target->id, 'deleted_at' => null]);
+    }
 }
