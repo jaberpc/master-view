@@ -29,7 +29,8 @@ class ProductController extends Controller
     {
         abort_unless(
             $product->distribution_company_id !== null
-            && $this->allowedCompanies()->whereKey($product->distribution_company_id)->exists(),
+            && $this->allowedCompanies()->whereKey($product->distribution_company_id)->exists()
+            || ($product->distribution_company_id === null && auth()->user()->isSystemAdmin()),
             403
         );
     }
@@ -38,6 +39,7 @@ class ProductController extends Controller
     {
         $companies = $this->allowedCompanies()->orderBy('name')->get(['id', 'code', 'name', 'is_active']);
         $query = Product::query()
+            ->whereNotNull('distribution_company_id')
             ->with(['brand:id,persian_name,english_name', 'distributionCompany:id,name'])
             ->when(
                 auth()->user()->isCompanyAdmin(),
@@ -107,7 +109,7 @@ class ProductController extends Controller
         $companyIds = $companies->pluck('id')->all();
         $data = $request->validate([
             'distribution_company_id' => ['required', 'integer', Rule::in($companyIds)],
-            'brand_id' => ['required', 'integer', 'exists:brands,id'],
+            'brand_id' => ['required', 'integer', Rule::exists('brands', 'id')->where('is_active', true)],
             'code' => [
                 'required', 'string', 'max:80',
                 Rule::unique('products', 'code')->where(
@@ -146,7 +148,14 @@ class ProductController extends Controller
             'code.unique' => 'این کد کالا قبلاً برای همین شرکت پخش ثبت شده است.',
         ]);
 
-        abort_unless(Brand::query()->whereKey($data['brand_id'])->where('is_active', true)->exists(), 422, 'برند انتخاب‌شده فعال نیست.');
+        if ($product->distribution_company_id === null) {
+            $historicalCompanyIds = $product->targets()->distinct()->pluck('distribution_company_id')->all();
+            if (count($historicalCompanyIds) > 1 || (count($historicalCompanyIds) === 1 && (int) $historicalCompanyIds[0] !== (int) $data['distribution_company_id'])) {
+                return back()->withErrors([
+                    'distribution_company_id' => 'این محصول در سوابق تارگت به چند شرکت یا به شرکت دیگری متصل است. برای حفظ سوابق، ابتدا باید تفکیک سوابق قدیمی بررسی شود.',
+                ])->withInput();
+            }
+        }
 
         $product->update($data);
 
