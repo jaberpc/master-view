@@ -20,6 +20,10 @@ Route::prefix('admin')->group(function () {
     Route::middleware(['auth', 'admin.access'])->group(function () {
         Route::get('/', fn () => redirect()->route('product-targets.index'))->name('home');
         Route::get('/product-targets', [ProductTargetController::class, 'index'])->name('product-targets.index');
+        Route::get('/products', [ProductController::class, 'index'])->name('products.index');
+        Route::post('/products', [ProductController::class, 'store'])->name('products.store');
+        Route::put('/products/{product}', [ProductController::class, 'update'])->name('products.update');
+        Route::post('/products/{product}/toggle-status', [ProductController::class, 'toggleStatus'])->name('products.toggle-status');
         Route::get('/product-targets/import-sample', [ProductTargetController::class, 'downloadImportSample'])->name('product-targets.import-sample');
         Route::get('/distribution-companies', [DistributionCompanyController::class, 'index'])->name('distribution-companies.index');
         Route::post('/distribution-companies', [DistributionCompanyController::class, 'store'])->name('distribution-companies.store');
@@ -43,7 +47,6 @@ Route::prefix('admin')->group(function () {
         Route::put('/brands/{brand}', [BrandController::class, 'update'])->name('brands.update');
         Route::post('/brands/{brand}/toggle-status', [BrandController::class, 'toggleStatus'])->name('brands.toggle-status');
 
-        Route::post('/products', [ProductTargetController::class, 'storeProduct'])->name('products.store');
         Route::post('/product-targets', [ProductTargetController::class, 'store'])->name('product-targets.store');
         Route::post('/product-targets/{target}/imports', [ProductTargetController::class, 'import'])->name('product-targets.import');
         Route::post('/product-target-imports/{import}/void', [ProductTargetController::class, 'voidImport'])->name('product-target-imports.void');
