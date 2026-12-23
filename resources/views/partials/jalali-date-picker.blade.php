@@ -35,7 +35,7 @@
  function init(input){
   if(input.dataset.jalaliReady)return;input.dataset.jalaliReady='1';
   const originalName=input.getAttribute('name'),initial=input.value;
-  let hidden=input.parentElement.querySelector('[data-gregorian-value]');
+  let hidden=input.dataset.gregorianTarget?input.form?.querySelector('[name="'+input.dataset.gregorianTarget+'"]'):input.parentElement.querySelector('[data-gregorian-value]');
   if(!hidden){hidden=document.createElement('input');hidden.type='hidden';hidden.name=originalName||input.dataset.fieldName||'';input.parentNode.insertBefore(hidden,input.nextSibling);}
   if(originalName){input.dataset.fieldName=originalName;input.removeAttribute('name');}
   if(!hidden.value)hidden.value=initial;
