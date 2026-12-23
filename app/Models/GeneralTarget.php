@@ -12,13 +12,13 @@ class GeneralTarget extends Model
     use SoftDeletes;
 
     protected $fillable = [
-        'title', 'distribution_company_id', 'target_type', 'status',
+        'title', 'distribution_company_id', 'target_type', 'start_date', 'end_date', 'reward_amount', 'status',
         'created_by', 'finalized_by', 'finalized_at',
     ];
 
     protected function casts(): array
     {
-        return ['finalized_at' => 'datetime'];
+        return ['start_date' => 'date', 'end_date' => 'date', 'reward_amount' => 'decimal:2', 'finalized_at' => 'datetime'];
     }
 
     public function distributionCompany(): BelongsTo
