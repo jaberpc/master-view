@@ -119,7 +119,10 @@ button:hover,.btn:hover{filter:brightness(.96)}.secondary{background:#475569}
     if(!m){e.preventDefault();input.setCustomValidity('تاریخ را به شکل شمسی ۱۴۰۵/۰۱/۰۱ وارد کنید.');input.reportValidity();return;}
     input.setCustomValidity('');
     const jy=+m[1],jm=+m[2],jd=+m[3];
-    if(jm<1||jm>12||jd<1||jd>(jm<=6?31:(jm<=11?30:30))){e.preventDefault();input.setCustomValidity('تاریخ شمسی معتبر نیست.');input.reportValidity();return;}
+    const yearStart=jalaliToGregorian(jy,1,1),nextYearStart=jalaliToGregorian(jy+1,1,1);
+    const yearDays=(Date.UTC(nextYearStart[0],nextYearStart[1]-1,nextYearStart[2])-Date.UTC(yearStart[0],yearStart[1]-1,yearStart[2]))/86400000;
+    const maxDay=jm<=6?31:(jm<=11?30:(yearDays===366?30:29));
+    if(jm<1||jm>12||jd<1||jd>maxDay){e.preventDefault();input.setCustomValidity('تاریخ شمسی معتبر نیست.');input.reportValidity();return;}
     const [gy,gm,gd]=jalaliToGregorian(jy,jm,jd);
     const hidden=form.querySelector('#'+input.dataset.target);
     hidden.value=gy+'-'+String(gm).padStart(2,'0')+'-'+String(gd).padStart(2,'0');
