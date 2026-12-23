@@ -1,2 +1,35 @@
-<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>پنل ویزیتور</title><style>@font-face{font-family:IR;src:url('/fonts/IRANSans-web.woff')}body{font-family:IR,Tahoma;background:#f3f6fb;color:#172033;margin:0}.box{max-width:680px;margin:10vh auto;background:white;padding:28px;border:1px solid #e2e8f0;border-radius:16px}button{background:#1d4ed8;color:white;border:0;border-radius:8px;padding:10px 18px;font:inherit;cursor:pointer}.muted{color:#64748b;font-size:13px}</style></head><body><main class="box"><h2>پنل ویزیتور</h2><p>خوش آمدید، {{ auth()->user()->name }}</p><p class="muted">ورود شما با شماره موبایل تأیید شد. امکانات ثبت و مشاهده گزارش فروش ویزیتور در مرحله بعد به این پنل اضافه می‌شود.</p><form method="post" action="{{ route('logout') }}">@csrf<button>خروج از سامانه</button></form></main>@include('partials.jalali-date-picker')
-</body></html>
+@extends('visitor.layout')
+@section('title','خانه')
+@section('content')
+<header class="mv-header">
+  <a class="mv-avatar" href="{{ route('visitor.profile') }}" aria-label="پروفایل">♟</a>
+  <div style="flex:1"><h1 class="mv-title">سلام {{ $visitor->first_name }} {{ $visitor->last_name }} 👋</h1><div class="mv-subtitle">به پنل ویزیتور خوش آمدید</div></div>
+  <a class="mv-icon-btn" href="{{ route('visitor.notifications') }}" aria-label="اعلان‌ها">♧<i class="mv-dot"></i></a>
+</header>
+<section class="mv-card mv-summary">
+  <div><div class="mv-green" style="font-size:25px">♔</div><div class="mv-metric mv-green">{{ number_format($reward['amount']) }}</div><div class="mv-muted">پاداش تعریف‌شده (تومان)</div></div>
+  <div><div class="mv-blue" style="font-size:25px">▦</div><div class="mv-metric">{{ number_format($targetCount) }}</div><div class="mv-muted">تارگت فعال محصول</div></div>
+</section>
+<div class="mv-section-title"><span>تارگت‌های فعال</span><span class="mv-blue">◎</span></div>
+@if($targets->isEmpty())
+  <section class="mv-card mv-empty"><div class="symbol">◎</div><strong>در حال حاضر تارگت فعالی ندارید</strong><p class="mv-muted">پس از تخصیص تارگت و ثبت گزارش فروش، اطلاعات این بخش نمایش داده می‌شود.</p></section>
+@else
+  @foreach($targets as $target)
+    <a class="mv-card mv-target" href="{{ route('visitor.targets.show',$target) }}">
+      <div class="mv-ring {{ $loop->index % 3 === 1 ? 'blue' : ($loop->index % 3 === 2 ? 'orange' : '') }}" style="--p:{{ $target->progress_percent }}"><span>{{ $target->progress_percent }}٪</span></div>
+      <div class="mv-target-info">
+        <div class="mv-target-name">{{ $target->title }}</div>
+        <div class="mv-target-date">از <time datetime="{{ $target->start_date->format('Y-m-d') }}" data-jalali-date>{{ $target->start_date->format('Y-m-d') }}</time> تا <time datetime="{{ $target->end_date->format('Y-m-d') }}" data-jalali-date>{{ $target->end_date->format('Y-m-d') }}</time></div>
+        <span class="mv-pill">{{ $target->remaining_days }} روز باقی‌مانده</span>
+      </div>
+      <span style="font-size:24px;color:#1c2a52">‹</span>
+    </a>
+  @endforeach
+@endif
+<section class="mv-card mv-progress-card">
+  <div class="mv-section-title" style="margin:0 0 12px">عملکرد کلی تارگت‌ها</div>
+  <div class="mv-progress-head"><strong>{{ $progress }}٪ پیشرفت</strong><span class="mv-muted">{{ number_format($targetCount) }} تارگت</span></div>
+  <div style="height:10px;background:#e7eaf3;border-radius:20px;margin-top:12px;overflow:hidden"><div style="height:100%;width:{{ $progress }}%;background:linear-gradient(90deg,#2c68ef,#22b65c);border-radius:20px"></div></div>
+  <p class="mv-muted" style="margin:10px 0 0">محاسبه بر اساس فروش ثبت‌شده برای تارگت‌های محصول است.</p>
+</section>
+@endsection
