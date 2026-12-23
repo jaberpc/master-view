@@ -3,7 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;\nuse Illuminate\Database\Eloquent\Relations\HasMany;
 
 class GeneralTargetImport extends Model
 {
@@ -22,7 +22,7 @@ class GeneralTargetImport extends Model
         return $this->belongsTo(GeneralTarget::class, 'general_target_id');
     }
 
-    public function sales(): \Illuminate\\Database\\Eloquent\\Relations\\HasMany
+    public function sales(): HasMany
     {
         return $this->hasMany(GeneralTargetSale::class, 'general_target_import_id');
     }
