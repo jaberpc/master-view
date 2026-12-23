@@ -61,6 +61,9 @@ class GeneralTargetController extends Controller
             'title' => ['required', 'string', 'max:180'],
             'distribution_company_id' => ['required', 'integer', Rule::in($this->companyIds())],
             'target_type' => ['required', Rule::in(['carton'])],
+            'start_date' => ['required', 'date'],
+            'end_date' => ['required', 'date', 'after_or_equal:start_date'],
+            'reward_amount' => ['required', 'numeric', 'min:0', 'max:999999999999.99'],
         ]);
         $data['status'] = 'awaiting_file';
         $data['created_by'] = auth()->id();
