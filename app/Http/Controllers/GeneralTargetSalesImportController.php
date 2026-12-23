@@ -98,6 +98,11 @@ class GeneralTargetSalesImportController extends Controller
             foreach ($targets as $target) {
                 $items = array_values(array_filter($prepared, fn ($p) => $p['target']->id === $target->id));
                 if (!$items) continue;
+
+                // Each uploaded file is a new snapshot for this target, not an increment.
+                // Keep prior imports for audit, but exclude them from visitor progress.
+                $target->imports()->where('status', 'completed')->update(['status' => 'superseded']);
+
                 $import = GeneralTargetImport::create([
                     'general_target_id' => $target->id, 'uploaded_by' => auth()->id(),
                     'original_filename' => Str::limit($file->getClientOriginalName(), 255, ''),
