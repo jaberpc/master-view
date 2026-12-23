@@ -58,4 +58,5 @@
 </tr>@endforeach
 </tbody></table></div>@endif
 <p class="small" style="margin-top:14px">حذف فیزیکی برند در این صفحه وجود ندارد. غیرفعال‌سازی، انتخاب برند برای محصولات جدید را متوقف می‌کند و سوابق محصولات قبلی را حفظ می‌کند.</p>
-</section></main></div></div></body></html>
+</section></main></div></div>@include('partials.jalali-date-picker')
+</body></html>
