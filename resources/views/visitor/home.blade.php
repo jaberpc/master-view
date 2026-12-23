@@ -9,6 +9,7 @@
 <section class="card tg">
 <div class="info">
 <b>{{ $target->title }}</b>
+<div class="m" style="font-size:12px;margin-top:3px">برند: {{ $target->brand?->name ?? 'ثبت نشده' }}</div>
 <div class="date m">@include('visitor.icon',['name'=>'cal','size'=>20])<span>@include('visitor.date',['date'=>$target->start_date,'format'=>'d']) تا @include('visitor.date',['date'=>$target->end_date,'format'=>'d MMMM y'])</span></div>
 <div class="m">تحقق: {{ number_format($target->achieved_quantity, 0) }} از {{ number_format($target->target_quantity, 0) }} کارتن</div>
 <span class="pill {{ $c }}">{{ (int) $target->remaining_days }} روز باقی‌مانده</span>
