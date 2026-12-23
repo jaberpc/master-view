@@ -7,6 +7,7 @@ use App\Models\DistributionCompany;
 use App\Models\Product;
 use App\Models\ProductTarget;
 use App\Models\ProductTargetImport;
+use App\Models\GeneralTarget;
 use App\Services\ProductTargetSalesImporter;
 use App\Services\ProductTargetSpreadsheetParser;
 use Illuminate\Http\Request;
