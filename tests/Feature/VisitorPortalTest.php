@@ -169,8 +169,25 @@ class VisitorPortalTest extends TestCase
             ->assertSee('90,000');
 
         // One of two active targets is achieved: only its reward is earned.
-        $this->assertSame(1, GeneralTarget::query()->where('status', 'active')->count());
-        $this->assertNotNull($first->fresh());
-        $this->assertNotNull($second->fresh());
+        $this->assertSame(2, GeneralTarget::query()->where('status', 'active')->count());
+
+        $secondImport = ProductTargetImport::create([
+            'product_target_id' => $productTarget->id,
+            'original_filename' => 'sales-second.csv',
+            'file_sha256' => hash('sha256', 'reward-sales-second'),
+            'status' => 'completed',
+            'row_count' => 1,
+            'imported_at' => now(),
+        ]);
+        ProductTargetSale::create([
+            'product_target_import_id' => $secondImport->id,
+            'visitor_id' => $visitor->id,
+            'quantity' => 100,
+        ]);
+
+        // The visitor now has 200 cartons in the period, completing both targets.
+        $this->actingAs($user)->get(route('visitor.home'))
+            ->assertOk()
+            ->assertSee('240,000');
     }
 
