@@ -1,17 +1,17 @@
 <?php
 
-namespace Tests\\Feature;
+namespace Tests\Feature;
 
-use App\\Models\\Brand;
-use App\\Models\\DistributionCompany;
-use App\\Models\\Product;
-use App\\Models\\ProductTarget;
-use App\\Models\\ProductTargetImport;
-use App\\Models\\User;
-use App\\Models\\Visitor;
-use App\\Services\\VisitorLoginIdentity;
-use Illuminate\\Foundation\\Testing\\RefreshDatabase;
-use Tests\\TestCase;
+use App\Models\Brand;
+use App\Models\DistributionCompany;
+use App\Models\Product;
+use App\Models\ProductTarget;
+use App\Models\ProductTargetImport;
+use App\Models\User;
+use App\Models\Visitor;
+use App\Services\VisitorLoginIdentity;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
 
 class VisitorPortalTest extends TestCase
 {
