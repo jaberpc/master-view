@@ -74,7 +74,7 @@
 <td>{{ $generalTarget->last_sales_imported_at?->diffForHumans() ?? 'هنوز بارگذاری نشده' }}</td>
 <td class="history">
 @forelse($generalTarget->imports->sortByDesc('id') as $salesImport)
-<div>• {{ $salesImport->original_filename }} — {{ $salesImport->row_count }} ردیف — {{ $salesImport->imported_at?->diffForHumans() }} — {{ $salesImport->status }}
+<div>• {{ $salesImport->original_filename }} — {{ $salesImport->row_count }} ردیف — {{ $salesImport->imported_at?->diffForHumans() }} — {{ ['completed' => 'فعال در محاسبه', 'voided' => 'باطل‌شده', 'superseded' => 'جایگزین‌شده'][$salesImport->status] ?? $salesImport->status }}
 @if($salesImport->status === 'completed')
 <form method="post" action="{{ route('general-target-sales.imports.void', $salesImport) }}" onsubmit="return confirm('این بارگذاری از محاسبه فروش خارج شود؟')">@csrf<input name="reason" required minlength="5" maxlength="500" placeholder="دلیل ابطال" style="width:160px;padding:5px;font-size:11px"><button class="danger" type="submit">ابطال</button></form>
 @endif
