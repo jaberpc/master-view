@@ -39,7 +39,7 @@
 <div class="full"><label>عنوان تارگت</label><input name="title" placeholder="مثلاً تارگت آکشن هفته اول" required></div>
 <div><label>هدف (کارتن)</label><input type="number" step="0.001" min="0.001" name="target_quantity" required></div>
 <div><label for="start_date_jalali">از تاریخ (شمسی)</label><input id="start_date_jalali" type="text" inputmode="numeric" autocomplete="off" placeholder="۱۴۰۵/۰۹/۲۸" data-jalali-picker required><input type="hidden" name="start_date" data-gregorian-value></div>
-<div><label for="end_date_jalali">تا تاریخ (شمسی)</label><input id="end_date_jalali" type="text" inputmode="numeric" autocomplete="off" placeholder="۱۴۰۵/۱۰/۳۰" data-jalali-input required><input type="hidden" name="end_date" data-gregorian-value></div>
+<div><label for="end_date_jalali">تا تاریخ (شمسی)</label><input id="end_date_jalali" type="text" inputmode="numeric" autocomplete="off" placeholder="۱۴۰۵/۱۰/۳۰" data-jalali-picker required><input type="hidden" name="end_date" data-gregorian-value></div>
 <div class="full"><button type="submit">ثبت تارگت</button></div></div></form></section>
 </div>
 <section class="card anchor" id="targets-list"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h2 style="margin:0">تارگت‌های ثبت‌شده و بارگذاری فروش</h2><a class="btn secondary" href="{{ route('product-targets.import-sample') }}">دانلود فایل نمونه فروش (CSV)</a></div>
