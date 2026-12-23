@@ -52,8 +52,8 @@ button:hover,.btn:hover{filter:brightness(.96)}.secondary{background:#475569}
 <div class="fields">
 <div><label>نام تارگت</label><input name="title" maxlength="180" required placeholder="مثلاً تارگت فروش زمستان"></div>
 <div><label>شرکت پخش</label><select name="distribution_company_id" required><option value="">انتخاب شرکت پخش</option>@foreach($companies as $company)<option value="{{ $company->id }}">{{ $company->name }}</option>@endforeach</select></div>
-<div><label>نوع تارگت</label><select name="target_type" required><option value="carton">کارتن</option></select></div>
-<div><label>برند</label><select name="brand_id" required><option value="">انتخاب برند</option>@foreach($brands as $brand)<option value="{{ $brand->id }}" @selected(old("brand_id") == $brand->id)>{{ $brand->name }}</option>@endforeach</select></div>
+<div><label>نوع تارگت</label><select name="target_type" id="target-type" required><option value="carton" @selected(old("target_type", "carton") === "carton")>کارتن</option></select></div>
+<div id="brand-field"><label for="brand-id">برند</label><select name="brand_id" id="brand-id"><option value="">انتخاب برند</option>@foreach($brands as $brand)<option value="{{ $brand->id }}" @selected(old("brand_id") == $brand->id)>{{ $brand->name }}</option>@endforeach</select></div>
 <div><label>تاریخ شروع (شمسی)</label><input type="text" data-jalali-picker data-gregorian-target="start_date" inputmode="numeric" placeholder="انتخاب تاریخ شمسی" required value="{{ old('start_date') ? old('start_date') : '' }}"></div>
 <div><label>تاریخ پایان (شمسی)</label><input type="text" data-jalali-picker data-gregorian-target="end_date" inputmode="numeric" placeholder="انتخاب تاریخ شمسی" required value="{{ old('end_date') ? old('end_date') : '' }}"></div>
 <input type="hidden" name="start_date" data-gregorian-value>
@@ -69,7 +69,7 @@ button:hover,.btn:hover{filter:brightness(.96)}.secondary{background:#475569}
 <div class="filter-actions"><button type="submit">جستجو</button>@if(auth()->user()->isSystemAdmin())<a class="btn secondary" href="{{ route('general-targets.index', request()->boolean('trash') ? [] : ['trash' => 1]) }}">{{ request()->boolean('trash') ? 'بازگشت به تارگت‌ها' : 'زباله‌دان' }}</a>@endif</div></form>
 @forelse($targets as $target)
 <div class="target">
-<div class="row"><div><strong>{{ $target->title }}</strong><div class="small">{{ $target->distributionCompany->name }} · نوع: کارتن · برند: {{ $target->brand?->name ?? "ثبت نشده" }} · شروع: <time data-jalali-date datetime="{{ $target->start_date?->format('Y-m-d') }}">{{ $target->start_date?->format('Y/m/d') }}</time> · پایان: <time data-jalali-date datetime="{{ $target->end_date?->format('Y-m-d') }}">{{ $target->end_date?->format('Y/m/d') }}</time> · پاداش هر نفر: {{ number_format((float)$target->reward_amount, 0) }} تومان</div></div>
+<div class="row"><div><strong>{{ $target->title }}</strong><div class="small">{{ $target->distributionCompany->name }} · نوع: {{ $target->target_type === "carton" ? "کارتن" : $target->target_type }}@if($target->brand) · برند: {{ $target->brand->name }}@endif · شروع: <time data-jalali-date datetime="{{ $target->start_date?->format('Y-m-d') }}">{{ $target->start_date?->format('Y/m/d') }}</time> · پایان: <time data-jalali-date datetime="{{ $target->end_date?->format('Y-m-d') }}">{{ $target->end_date?->format('Y/m/d') }}</time> · پاداش هر نفر: {{ number_format((float)$target->reward_amount, 0) }} تومان</div></div>
 <span class="pill {{ $target->status==='active'?'active':($target->status==='inactive'?'inactive':'') }}">{{ $target->status==='awaiting_file'?'منتظر فایل نهایی':($target->status==='active'?'فعال':($target->status==='inactive'?'غیرفعال':'پیش‌نویس')) }}</span></div>
 @if($target->trashed())
 <div class="target-actions">
@@ -96,4 +96,21 @@ button:hover,.btn:hover{filter:brightness(.96)}.secondary{background:#475569}
 </section></main></div></div>
 
 @include('partials.jalali-date-picker')
+<script>
+(function () {
+    const type = document.getElementById('target-type');
+    const field = document.getElementById('brand-field');
+    const brand = document.getElementById('brand-id');
+    if (!type || !field || !brand) return;
+    function syncBrandField() {
+        const needsBrand = type.value === 'carton';
+        field.hidden = !needsBrand;
+        brand.disabled = !needsBrand;
+        brand.required = needsBrand;
+        if (!needsBrand) brand.value = '';
+    }
+    type.addEventListener('change', syncBrandField);
+    syncBrandField();
+})();
+</script>
 </body></html>
