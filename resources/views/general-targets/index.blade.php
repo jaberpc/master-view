@@ -48,6 +48,9 @@ button:hover,.btn:hover{filter:brightness(.96)}.secondary{background:#475569}
 <div><label>نام تارگت</label><input name="title" maxlength="180" required placeholder="مثلاً تارگت فروش زمستان"></div>
 <div><label>شرکت پخش</label><select name="distribution_company_id" required><option value="">انتخاب شرکت پخش</option>@foreach($companies as $company)<option value="{{ $company->id }}">{{ $company->name }}</option>@endforeach</select></div>
 <div><label>نوع تارگت</label><select name="target_type" required><option value="carton">کارتن</option></select></div>
+<div><label>تاریخ شروع</label><input type="date" name="start_date" required value="{{ old('start_date') }}"></div>
+<div><label>تاریخ پایان</label><input type="date" name="end_date" required value="{{ old('end_date') }}"></div>
+<div><label>پاداش هر ویزیتور (تومان)</label><input type="number" name="reward_amount" min="0" step="1000" required value="{{ old('reward_amount', 0) }}" placeholder="مثلاً 5000000"></div>
 <div style="align-self:end"><button type="submit">ایجاد تارگت و آماده‌سازی فایل</button></div>
 </div>
 </form><p class="small">پس از ایجاد، فایل اکسل ویزیتورهای فعال شرکت پخش تولید می‌شود. تا بارگذاری فایل تکمیل‌شده، هیچ تارگتی برای کاربران فعال نخواهد شد.</p></section>
@@ -58,7 +61,7 @@ button:hover,.btn:hover{filter:brightness(.96)}.secondary{background:#475569}
 <button type="submit">جستجو</button></form>
 @forelse($targets as $target)
 <div class="target">
-<div class="row"><div><strong>{{ $target->title }}</strong><div class="small">{{ $target->distributionCompany->name }} · نوع: کارتن · ایجاد: {{ $target->created_at->format('Y/m/d H:i') }}</div></div>
+<div class="row"><div><strong>{{ $target->title }}</strong><div class="small">{{ $target->distributionCompany->name }} · نوع: کارتن · شروع: {{ $target->start_date?->format('Y/m/d') }} · پایان: {{ $target->end_date?->format('Y/m/d') }} · پاداش هر نفر: {{ number_format((float)$target->reward_amount, 0) }} تومان</div></div>
 <span class="pill {{ $target->status==='active'?'active':($target->status==='inactive'?'inactive':'') }}">{{ $target->status==='awaiting_file'?'منتظر فایل نهایی':($target->status==='active'?'فعال':($target->status==='inactive'?'غیرفعال':'پیش‌نویس')) }}</span></div>
 @if($target->trashed())
 <form method="post" action="{{ route('general-targets.restore',$target->id) }}" style="margin-top:12px">@csrf<button type="submit">بازیابی تارگت</button></form>
