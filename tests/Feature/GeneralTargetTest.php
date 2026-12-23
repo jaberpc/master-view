@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Brand;
 use App\Models\DistributionCompany;
 use App\Models\GeneralTarget;
 use App\Models\User;
@@ -26,10 +27,12 @@ class GeneralTargetTest extends TestCase
     public function test_admin_can_create_general_carton_target_in_awaiting_file_state(): void
     {
         $company = DistributionCompany::create(['code' => 'GT-01', 'name' => 'شرکت تارگت']);
+        $brand = Brand::create(['code' => 'GT-BR-01', 'name' => 'دکتربن']);
         $this->actingAs($this->admin())
             ->post(route('general-targets.store'), [
                 'title' => 'تارگت زمستان',
                 'distribution_company_id' => $company->id,
+                'brand_id' => $brand->id,
                 'target_type' => 'carton',
                 'start_date' => '2026-12-01',
                 'end_date' => '2026-12-31',
@@ -41,6 +44,7 @@ class GeneralTargetTest extends TestCase
         $this->assertDatabaseHas('general_targets', [
             'title' => 'تارگت زمستان',
             'distribution_company_id' => $company->id,
+            'brand_id' => $brand->id,
             'target_type' => 'carton',
             'start_date' => '2026-12-01 00:00:00',
             'end_date' => '2026-12-31 00:00:00',
