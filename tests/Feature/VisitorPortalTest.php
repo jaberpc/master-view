@@ -4,6 +4,8 @@ namespace Tests\Feature;
 
 use App\Models\Brand;
 use App\Models\GeneralTarget;
+use App\Models\GeneralTargetImport;
+use App\Models\GeneralTargetSale;
 use App\Models\GeneralTargetVisitor;
 use App\Models\DistributionCompany;
 use App\Models\Product;
@@ -138,28 +140,21 @@ class VisitorPortalTest extends TestCase
         $deleted = $makeGeneralTarget('تارگت حذف‌شده', 10, 70000);
         $deleted->delete();
 
-        $productTarget = ProductTarget::create([
-            'distribution_company_id' => $company->id,
-            'product_id' => $product->id,
-            'title' => 'منبع ثبت فروش',
-            'target_quantity' => 1000,
-            'start_date' => now()->subDays(10)->toDateString(),
-            'end_date' => now()->addDays(10)->toDateString(),
-            'is_active' => true,
-        ]);
-        $import = ProductTargetImport::create([
-            'product_target_id' => $productTarget->id,
-            'original_filename' => 'sales.csv',
-            'file_sha256' => hash('sha256', 'reward-sales'),
-            'status' => 'completed',
-            'row_count' => 1,
-            'imported_at' => now(),
-        ]);
-        ProductTargetSale::create([
-            'product_target_import_id' => $import->id,
-            'visitor_id' => $visitor->id,
-            'quantity' => 100,
-        ]);
+        foreach ([$first, $second] as $index => $target) {
+            $import = GeneralTargetImport::create([
+                'general_target_id' => $target->id,
+                'original_filename' => 'sales-'.$index.'.csv',
+                'file_sha256' => hash('sha256', 'general-reward-sales-'.$index),
+                'status' => 'completed',
+                'row_count' => 1,
+                'imported_at' => now(),
+            ]);
+            GeneralTargetSale::create([
+                'general_target_import_id' => $import->id,
+                'visitor_id' => $visitor->id,
+                'quantity' => 100,
+            ]);
+        }
 
         $this->actingAs($user)->get(route('visitor.home'))
             ->assertOk()
@@ -172,19 +167,21 @@ class VisitorPortalTest extends TestCase
         // One of two active targets is achieved: only its reward is earned.
         $this->assertSame(2, GeneralTarget::query()->where('status', 'active')->count());
 
-        $secondImport = ProductTargetImport::create([
-            'product_target_id' => $productTarget->id,
-            'original_filename' => 'sales-second.csv',
-            'file_sha256' => hash('sha256', 'reward-sales-second'),
-            'status' => 'completed',
-            'row_count' => 1,
-            'imported_at' => now(),
-        ]);
-        ProductTargetSale::create([
-            'product_target_import_id' => $secondImport->id,
-            'visitor_id' => $visitor->id,
-            'quantity' => 100,
-        ]);
+        foreach ([$first, $second] as $index => $target) {
+            $secondImport = GeneralTargetImport::create([
+                'general_target_id' => $target->id,
+                'original_filename' => 'sales-second-'.$index.'.csv',
+                'file_sha256' => hash('sha256', 'general-reward-sales-second-'.$index),
+                'status' => 'completed',
+                'row_count' => 1,
+                'imported_at' => now(),
+            ]);
+            GeneralTargetSale::create([
+                'general_target_import_id' => $secondImport->id,
+                'visitor_id' => $visitor->id,
+                'quantity' => 100,
+            ]);
+        }
 
         // The visitor now has 200 cartons in the period, completing both targets.
         $this->actingAs($user)->get(route('visitor.home'))
