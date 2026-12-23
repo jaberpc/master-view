@@ -94,4 +94,5 @@ button:hover,.btn:hover{filter:brightness(.96)}.secondary{background:#475569}
 <div style="margin-top:16px">{{ $targets->links() }}</div>
 </section></main></div></div>
 
+@include('partials.jalali-date-picker')
 </body></html>
