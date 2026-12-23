@@ -53,10 +53,10 @@ button:hover,.btn:hover{filter:brightness(.96)}.secondary{background:#475569}
 <div><label>نام تارگت</label><input name="title" maxlength="180" required placeholder="مثلاً تارگت فروش زمستان"></div>
 <div><label>شرکت پخش</label><select name="distribution_company_id" required><option value="">انتخاب شرکت پخش</option>@foreach($companies as $company)<option value="{{ $company->id }}">{{ $company->name }}</option>@endforeach</select></div>
 <div><label>نوع تارگت</label><select name="target_type" required><option value="carton">کارتن</option></select></div>
-<div><label>تاریخ شروع (شمسی)</label><input type="text" class="jalali-date" data-target="start_date" inputmode="numeric" placeholder="۱۴۰۵/۰۱/۰۱" required value="{{ old('start_date') ? old('start_date') : '' }}"></div>
-<div><label>تاریخ پایان (شمسی)</label><input type="text" class="jalali-date" data-target="end_date" inputmode="numeric" placeholder="۱۴۰۵/۱۲/۲۹" required value="{{ old('end_date') ? old('end_date') : '' }}"></div>
-<input type="hidden" name="start_date" id="start_date">
-<input type="hidden" name="end_date" id="end_date">
+<div><label>تاریخ شروع (شمسی)</label><input type="text" data-jalali-picker inputmode="numeric" placeholder="۱۴۰۵/۰۱/۰۱" required value="{{ old('start_date') ? old('start_date') : '' }}"></div>
+<div><label>تاریخ پایان (شمسی)</label><input type="text" data-jalali-picker inputmode="numeric" placeholder="۱۴۰۵/۱۲/۲۹" required value="{{ old('end_date') ? old('end_date') : '' }}"></div>
+<input type="hidden" name="start_date" data-gregorian-value>
+<input type="hidden" name="end_date" data-gregorian-value>
 <div><label>پاداش هر ویزیتور (تومان)</label><input type="number" name="reward_amount" min="0" step="1000" required value="{{ old('reward_amount', 0) }}" placeholder="مثلاً 5000000"></div>
 <div style="align-self:end"><button type="submit">ایجاد تارگت و آماده‌سازی فایل</button></div>
 </div>
@@ -68,7 +68,7 @@ button:hover,.btn:hover{filter:brightness(.96)}.secondary{background:#475569}
 <div class="filter-actions"><button type="submit">جستجو</button>@if(auth()->user()->isSystemAdmin())<a class="btn secondary" href="{{ route('general-targets.index', request()->boolean('trash') ? [] : ['trash' => 1]) }}">{{ request()->boolean('trash') ? 'بازگشت به تارگت‌ها' : 'زباله‌دان' }}</a>@endif</div></form>
 @forelse($targets as $target)
 <div class="target">
-<div class="row"><div><strong>{{ $target->title }}</strong><div class="small">{{ $target->distributionCompany->name }} · نوع: کارتن · شروع: {{ $target->start_date?->format('Y/m/d') }} · پایان: {{ $target->end_date?->format('Y/m/d') }} · پاداش هر نفر: {{ number_format((float)$target->reward_amount, 0) }} تومان</div></div>
+<div class="row"><div><strong>{{ $target->title }}</strong><div class="small">{{ $target->distributionCompany->name }} · نوع: کارتن · شروع: <time data-jalali-date datetime="{{ $target->start_date?->format('Y-m-d') }}">{{ $target->start_date?->format('Y/m/d') }}</time> · پایان: <time data-jalali-date datetime="{{ $target->end_date?->format('Y-m-d') }}">{{ $target->end_date?->format('Y/m/d') }}</time> · پاداش هر نفر: {{ number_format((float)$target->reward_amount, 0) }} تومان</div></div>
 <span class="pill {{ $target->status==='active'?'active':($target->status==='inactive'?'inactive':'') }}">{{ $target->status==='awaiting_file'?'منتظر فایل نهایی':($target->status==='active'?'فعال':($target->status==='inactive'?'غیرفعال':'پیش‌نویس')) }}</span></div>
 @if($target->trashed())
 <div class="target-actions">
@@ -94,40 +94,4 @@ button:hover,.btn:hover{filter:brightness(.96)}.secondary{background:#475569}
 <div style="margin-top:16px">{{ $targets->links() }}</div>
 </section></main></div></div>
 
-<script>
-(function(){
- const digits=s=>String(s||'').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
- function jalaliToGregorian(jy,jm,jd){
-  jy+=1595;
-  let days=-355668+365*jy+Math.floor(jy/33)*8+Math.floor(((jy%33)+3)/4)+jd+(jm<7?(jm-1)*31:((jm-7)*30)+186);
-  let gy=400*Math.floor(days/146097);days%=146097;
-  if(days>36524){gy+=100*Math.floor(--days/36524);days%=36524;if(days>=365)days++;}
-  gy+=4*Math.floor(days/1461);days%=1461;
-  if(days>365){gy+=Math.floor((days-1)/365);days=(days-1)%365;}
-  let gd=days+1;
-  const leap=(gy%4===0&&gy%100!==0)||gy%400===0;
-  const md=[0,31,leap?29:28,31,30,31,30,31,31,30,31,30,31];
-  let gm=1;while(gm<=12&&gd>md[gm]){gd-=md[gm];gm++;}
-  return [gy,gm,gd];
- }
- document.querySelectorAll('form').forEach(form=>{
-  if(!form.querySelector('.jalali-date'))return;
-  form.addEventListener('submit',e=>{
-   for(const input of form.querySelectorAll('.jalali-date')){
-    const raw=digits(input.value).trim().replace(/-/g,'/');
-    const m=raw.match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})$/);
-    if(!m){e.preventDefault();input.setCustomValidity('تاریخ را به شکل شمسی ۱۴۰۵/۰۱/۰۱ وارد کنید.');input.reportValidity();return;}
-    input.setCustomValidity('');
-    const jy=+m[1],jm=+m[2],jd=+m[3];
-    const yearStart=jalaliToGregorian(jy,1,1),nextYearStart=jalaliToGregorian(jy+1,1,1);
-    const yearDays=(Date.UTC(nextYearStart[0],nextYearStart[1]-1,nextYearStart[2])-Date.UTC(yearStart[0],yearStart[1]-1,yearStart[2]))/86400000;
-    const maxDay=jm<=6?31:(jm<=11?30:(yearDays===366?30:29));
-    if(jm<1||jm>12||jd<1||jd>maxDay){e.preventDefault();input.setCustomValidity('تاریخ شمسی معتبر نیست.');input.reportValidity();return;}
-    const [gy,gm,gd]=jalaliToGregorian(jy,jm,jd);
-    const hidden=form.querySelector('#'+input.dataset.target);
-    hidden.value=gy+'-'+String(gm).padStart(2,'0')+'-'+String(gd).padStart(2,'0');
-   }
-  });
- });
-})();
-</script></body></html>
+</body></html>
