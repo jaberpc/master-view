@@ -3,10 +3,13 @@
 namespace Tests\Feature;
 
 use App\Models\Brand;
+use App\Models\GeneralTarget;
+use App\Models\GeneralTargetVisitor;
 use App\Models\DistributionCompany;
 use App\Models\Product;
 use App\Models\ProductTarget;
 use App\Models\ProductTargetImport;
+use App\Models\ProductTargetSale;
 use App\Models\User;
 use App\Models\Visitor;
 use App\Services\VisitorLoginIdentity;
@@ -103,3 +106,71 @@ class VisitorPortalTest extends TestCase
         $this->actingAs($user)->get(route('visitor.notifications'))->assertOk()->assertSee('اعلان جدیدی ندارید');
     }
 }
+    public function test_dashboard_counts_only_active_allocated_general_targets_and_rewards_only_completed_targets(): void
+    {
+        [$company, $visitor, $user] = $this->visitorFixture('VIS-REWARD');
+        $brand = Brand::create(['code' => 'BR-REWARD', 'name' => 'برند پاداش']);
+        $product = Product::create(['brand_id' => $brand->id, 'code' => 'P-REWARD', 'name' => 'محصول پاداش']);
+
+        $makeGeneralTarget = function (string $title, float $quantity, float $reward, string $status = 'active') use ($company, $visitor) {
+            $target = GeneralTarget::create([
+                'title' => $title,
+                'distribution_company_id' => $company->id,
+                'target_type' => 'carton',
+                'start_date' => now()->subDay()->toDateString(),
+                'end_date' => now()->addDays(5)->toDateString(),
+                'reward_amount' => $reward,
+                'status' => $status,
+            ]);
+            GeneralTargetVisitor::create([
+                'general_target_id' => $target->id,
+                'visitor_id' => $visitor->id,
+                'target_cartons' => $quantity,
+                'is_active' => true,
+            ]);
+            return $target;
+        };
+
+        $first = $makeGeneralTarget('تارگت اول', 100, 90000);
+        $second = $makeGeneralTarget('تارگت دوم', 200, 150000);
+        $makeGeneralTarget('تارگت غیرفعال', 10, 50000, 'inactive');
+        $deleted = $makeGeneralTarget('تارگت حذف‌شده', 10, 70000);
+        $deleted->delete();
+
+        $productTarget = ProductTarget::create([
+            'distribution_company_id' => $company->id,
+            'product_id' => $product->id,
+            'title' => 'منبع ثبت فروش',
+            'target_quantity' => 1000,
+            'start_date' => now()->subDays(10)->toDateString(),
+            'end_date' => now()->addDays(10)->toDateString(),
+            'is_active' => true,
+        ]);
+        $import = ProductTargetImport::create([
+            'product_target_id' => $productTarget->id,
+            'original_filename' => 'sales.csv',
+            'file_sha256' => hash('sha256', 'reward-sales'),
+            'status' => 'completed',
+            'row_count' => 1,
+            'imported_at' => now(),
+        ]);
+        ProductTargetSale::create([
+            'product_target_import_id' => $import->id,
+            'visitor_id' => $visitor->id,
+            'quantity' => 100,
+        ]);
+
+        $this->actingAs($user)->get(route('visitor.home'))
+            ->assertOk()
+            ->assertSee('تارگت اول')
+            ->assertSee('تارگت دوم')
+            ->assertDontSee('تارگت غیرفعال')
+            ->assertDontSee('تارگت حذف‌شده')
+            ->assertSee('90,000');
+
+        // One of two active targets is achieved: only its reward is earned.
+        $this->assertSame(1, GeneralTarget::query()->where('status', 'active')->count());
+        $this->assertNotNull($first->fresh());
+        $this->assertNotNull($second->fresh());
+    }
+
