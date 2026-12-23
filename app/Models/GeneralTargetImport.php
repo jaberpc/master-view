@@ -9,12 +9,12 @@ class GeneralTargetImport extends Model
 {
     protected $fillable = [
         'general_target_id', 'uploaded_by', 'original_filename',
-        'file_sha256', 'row_count', 'status', 'imported_at',
+        'file_sha256', 'row_count', 'status', 'imported_at', 'voided_at', 'voided_by', 'void_reason',
     ];
 
     protected function casts(): array
     {
-        return ['row_count' => 'integer', 'imported_at' => 'datetime'];
+        return ['row_count' => 'integer', 'imported_at' => 'datetime', 'voided_at' => 'datetime'];
     }
 
     public function target(): BelongsTo
@@ -22,7 +22,7 @@ class GeneralTargetImport extends Model
         return $this->belongsTo(GeneralTarget::class, 'general_target_id');
     }
 
-    public function uploader(): BelongsTo
+    public function sales(): \\Illuminate\\Database\\Eloquent\\Relations\\HasMany\n    {\n        return $this->hasMany(GeneralTargetSale::class, 'general_target_import_id');\n    }\n\n    public function uploader(): BelongsTo
     {
         return $this->belongsTo(User::class, 'uploaded_by');
     }
