@@ -56,7 +56,7 @@ class VisitorPortalController extends Controller
     private function generalTargetsFor(Visitor $visitor)
     {
         $targets = GeneralTarget::query()
-            ->with(['allocations' => fn ($q) => $q->where('visitor_id', $visitor->id)->where('is_active', true)])
+            ->with(['brand', 'allocations' => fn ($q) => $q->where('visitor_id', $visitor->id)->where('is_active', true)])
             ->where('distribution_company_id', $visitor->distribution_company_id)
             ->where('status', 'active')
             ->whereDate('start_date', '<=', now()->toDateString())
@@ -74,6 +74,7 @@ class VisitorPortalController extends Controller
                 ->join('product_target_sales', 'product_target_sales.product_target_import_id', '=', 'product_target_imports.id')
                 ->where('product_target_imports.status', 'completed')
                 ->where('product_targets.distribution_company_id', $visitor->distribution_company_id)
+                ->where('product_targets.product_id', function ($q) use ($target) {\n                    $q->select('id')->from('products')->where('brand_id', $target->brand_id)->limit(1);\n                })
                 ->where('product_target_sales.visitor_id', $visitor->id)
                 ->whereBetween('product_target_imports.imported_at', [
                     $target->start_date->copy()->startOfDay(),
