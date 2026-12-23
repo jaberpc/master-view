@@ -42,8 +42,8 @@ class GeneralTargetTest extends TestCase
             'title' => 'تارگت زمستان',
             'distribution_company_id' => $company->id,
             'target_type' => 'carton',
-            'start_date' => '2026-12-01',
-            'end_date' => '2026-12-31',
+            'start_date' => '2026-12-01 00:00:00',
+            'end_date' => '2026-12-31 00:00:00',
             'reward_amount' => 5000000,
             'status' => 'awaiting_file',
         ]);
