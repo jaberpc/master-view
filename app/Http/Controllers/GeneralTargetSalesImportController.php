@@ -65,7 +65,7 @@ class GeneralTargetSalesImportController extends Controller
         foreach ($rows as $row) {
             $line = $row['line'];
             if ($row['visitor_code'] === '' || $row['brand'] === '' || $row['quantity'] === null || !is_finite((float) $row['quantity']) || $row['quantity'] < 0) {
-                $errors[] = "ردیف {$line}: کد ویزیتور، برند یا فروش کارتن خالص خالی/نامعتبر است.";
+                $errors[] = "ردیف {$line}: کد ویزیتور، برند یا شاخص تحقق (فروش کارتن خالص یا پوشش مشتری) خالی/نامعتبر است.";
                 continue;
             }
             $duplicateKey = $row['visitor_code'].'|'.$row['brand_key'];
@@ -76,9 +76,9 @@ class GeneralTargetSalesImportController extends Controller
             $seen[$duplicateKey] = true;
             $brand = $brandMap[$row['brand_key']] ?? null;
             if (!$brand) { $errors[] = "ردیف {$line}: برند «{$row['brand']}» در سامانه پیدا نشد یا فعال نیست."; continue; }
-            $matchingTargets = $targets->filter(fn ($t) => (int) $t->brand_id === (int) $brand->id);
+            $matchingTargets = $targets->filter(fn ($t) => (int) $t->brand_id === (int) $brand->id && $t->target_type === $row['target_type']);
             if ($matchingTargets->count() !== 1) {
-                $errors[] = "ردیف {$line}: برای برند «{$row['brand']}» باید دقیقاً یک تارگت فعال انتخاب شده باشد.";
+                $errors[] = "ردیف {$line}: برای برند «{$row['brand']}» و نوع شاخص انتخاب‌شده باید دقیقاً یک تارگت فعال انتخاب شده باشد.";
                 continue;
             }
             $target = $matchingTargets->first();
