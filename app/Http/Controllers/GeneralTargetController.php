@@ -37,7 +37,7 @@ class GeneralTargetController extends Controller
     {
         $companies = $this->companies()->orderBy('name')->get();
         $brands = Brand::query()->where('is_active', true)->orderBy('name')->get();
-        $query = GeneralTarget::query()->with(['distributionCompany', 'allocations.visitor', 'imports'])
+        $query = GeneralTarget::query()->with(['distributionCompany', 'brand', 'allocations.visitor', 'imports'])
             ->whereIn('distribution_company_id', $this->companyIds());
         if ($request->boolean('trash')) {
             abort_unless(auth()->user()->isSystemAdmin(), 403);
