@@ -42,7 +42,51 @@
 <div><label for="end_date_jalali">تا تاریخ (شمسی)</label><input id="end_date_jalali" type="text" inputmode="numeric" autocomplete="off" placeholder="۱۴۰۵/۱۰/۳۰" data-jalali-picker required><input type="hidden" name="end_date" data-gregorian-value></div>
 <div class="full"><button type="submit">ثبت تارگت</button></div></div></form></section>
 </div>
-<section class="card anchor" id="targets-list"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h2 style="margin:0">تارگت‌های ثبت‌شده و بارگذاری فروش</h2><a class="btn secondary" href="{{ route('product-targets.import-sample') }}">دانلود فایل نمونه فروش (CSV)</a></div>
+<section class="card anchor" id="targets-list">
+<h2>مرکز بارگذاری و سوابق فروش تارگت‌های برندمحور</h2>
+<form method="get" action="{{ route('product-targets.index') }}" style="display:flex;gap:8px;margin:12px 0">
+<input name="q" value="{{ request('q') }}" placeholder="جستجو بر اساس عنوان تارگت، برند یا شرکت پخش">
+<button type="submit">جستجو</button>
+<a class="btn secondary" href="{{ route('product-targets.index') }}">پاک‌کردن</a>
+</form>
+<form method="post" enctype="multipart/form-data" action="{{ route('general-target-sales.import') }}" class="card" style="background:#f8fafc">
+@csrf
+<p class="muted">فایل اکسل نهایی را انتخاب کنید. فقط ستون‌های «کد ویزیتور»، «برند» و «فروش کارتن خالص» خوانده می‌شوند؛ سایر ستون‌ها نادیده گرفته می‌شوند. تارگت فعال هر برند را انتخاب کنید.</p>
+<div style="margin:12px 0"><label>فایل فروش (XLSX یا CSV)</label><input type="file" name="file" accept=".xlsx,.csv" required></div>
+<strong>تارگت‌های فعال قابل انتخاب</strong>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px;margin:10px 0">
+@forelse($generalTargets as $generalTarget)
+<label style="display:flex;gap:8px;align-items:flex-start;border:1px solid #dbe3ee;border-radius:8px;padding:10px;background:white">
+<input type="checkbox" name="target_ids[]" value="{{ $generalTarget->id }}" style="width:auto;margin-top:4px">
+<span><strong>{{ $generalTarget->title }}</strong><br><span class="small">{{ $generalTarget->brand?->persian_name ?? $generalTarget->brand?->name }} — {{ $generalTarget->distributionCompany->name }}</span><br><span class="small">آخرین بروزرسانی فروش: {{ $generalTarget->last_sales_imported_at?->diffForHumans() ?? 'هنوز بارگذاری نشده' }}</span></span>
+</label>
+@empty
+<p class="muted">تارگت فعال برندمحور برای این دسترسی پیدا نشد.</p>
+@endforelse
+</div>
+<button type="submit" onclick="return confirm('فایل فقط در صورت معتبر بودن تمام ردیف‌ها ثبت می‌شود. ادامه می‌دهید؟')">اعتبارسنجی و ثبت کامل فایل</button>
+</form>
+<h3 style="font-size:15px;margin-top:20px">سوابق بارگذاری تارگت‌های برندمحور</h3>
+<div class="tablewrap"><table><thead><tr><th>تارگت / برند</th><th>شرکت</th><th>آخرین بروزرسانی</th><th>سوابق فایل</th></tr></thead><tbody>
+@forelse($generalTargets as $generalTarget)
+<tr><td><strong>{{ $generalTarget->title }}</strong><div class="small">{{ $generalTarget->brand?->persian_name ?? $generalTarget->brand?->name }}</div></td>
+<td>{{ $generalTarget->distributionCompany->name }}</td>
+<td>{{ $generalTarget->last_sales_imported_at?->diffForHumans() ?? 'هنوز بارگذاری نشده' }}</td>
+<td class="history">
+@forelse($generalTarget->imports->sortByDesc('id') as $salesImport)
+<div>• {{ $salesImport->original_filename }} — {{ $salesImport->row_count }} ردیف — {{ $salesImport->imported_at?->diffForHumans() }} — {{ $salesImport->status }}
+@if($salesImport->status === 'completed')
+<form method="post" action="{{ route('general-target-sales.imports.void', $salesImport) }}" onsubmit="return confirm('این بارگذاری از محاسبه فروش خارج شود؟')">@csrf<input name="reason" required minlength="5" maxlength="500" placeholder="دلیل ابطال" style="width:160px;padding:5px;font-size:11px"><button class="danger" type="submit">ابطال</button></form>
+@endif
+@if($salesImport->void_reason)<div class="small">علت ابطال: {{ $salesImport->void_reason }}</div>@endif
+</div>
+@empty <span class="small">بدون سابقه فروش</span> @endforelse
+</td></tr>
+@empty <tr><td colspan="4">تارگتی یافت نشد.</td></tr> @endforelse
+</tbody></table></div>
+</section>
+<section class="card"><h2>مسیر قدیمی بارگذاری فروش محصولات (Legacy)</h2><p class="muted">این بخش برای سازگاری حفظ شده است؛ بارگذاری فروش تارگت‌های برندمحور را از مرکز بالای صفحه انجام دهید.</p>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h2 style="margin:0">تارگت‌های ثبت‌شده و بارگذاری فروش</h2><a class="btn secondary" href="{{ route('product-targets.import-sample') }}">دانلود فایل نمونه فروش (CSV)</a></div>
 <p class="small" style="margin:10px 0 16px">فایل نمونه را در Excel باز کنید و برای هر ویزیتور یک ردیف وارد کنید. کد ویزیتور باید در شرکت پخش همین تارگت ثبت و فعال باشد؛ کد کالا نیز در صورت درج باید با محصول تارگت یکسان باشد.</p>
 @if($targets->isEmpty())<p class="muted">هنوز تارگتی ثبت نشده است.</p>@else
 <div class="tablewrap"><table><thead><tr><th>عنوان / محصول</th><th>شرکت پخش</th><th>بازه</th><th>هدف</th><th>فروش تجمعی</th><th>درصد تحقق</th><th>بارگذاری روزانه</th></tr></thead><tbody>
