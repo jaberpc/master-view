@@ -29,6 +29,7 @@ Route::prefix('admin')->group(function () {
         Route::post('/general-targets/{target}/toggle-status', [GeneralTargetController::class, 'toggleStatus'])->name('general-targets.toggle-status');
         Route::delete('/general-targets/{target}', [GeneralTargetController::class, 'destroy'])->name('general-targets.destroy');
         Route::post('/general-targets/{target}/restore', [GeneralTargetController::class, 'restore'])->name('general-targets.restore');
+        Route::delete('/general-targets/{target}/force', [GeneralTargetController::class, 'forceDestroy'])->name('general-targets.force-destroy');
         Route::get('/products', [ProductController::class, 'index'])->name('products.index');
         Route::post('/products', [ProductController::class, 'store'])->name('products.store');
         Route::put('/products/{product}', [ProductController::class, 'update'])->name('products.update');
