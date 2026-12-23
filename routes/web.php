@@ -29,7 +29,9 @@ Route::prefix('admin')->group(function () {
     Route::middleware(['auth', 'admin.access'])->group(function () {
         Route::get('/', fn () => redirect()->route('product-targets.index'))->name('home');
         Route::get('/product-targets', [ProductTargetController::class, 'index'])->name('product-targets.index');
-        Route::get('/general-targets', [GeneralTargetController::class, 'index'])->name('general-targets.index');\n        Route::post('/general-target-sales/import', [GeneralTargetSalesImportController::class, 'store'])->name('general-target-sales.import');\n        Route::post('/general-target-sales/imports/{import}/void', [GeneralTargetSalesImportController::class, 'void'])->name('general-target-sales.imports.void');
+        Route::get('/general-targets', [GeneralTargetController::class, 'index'])->name('general-targets.index');
+        Route::post('/general-target-sales/import', [GeneralTargetSalesImportController::class, 'store'])->name('general-target-sales.import');
+        Route::post('/general-target-sales/imports/{import}/void', [GeneralTargetSalesImportController::class, 'void'])->name('general-target-sales.imports.void');
         Route::post('/general-targets', [GeneralTargetController::class, 'store'])->name('general-targets.store');
         Route::get('/general-targets/{target}/template', [GeneralTargetController::class, 'downloadTemplate'])->name('general-targets.template');
         Route::post('/general-targets/{target}/final-file', [GeneralTargetController::class, 'uploadFinalFile'])->name('general-targets.final-file');
