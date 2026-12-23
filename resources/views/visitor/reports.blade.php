@@ -8,7 +8,7 @@
       <a href="{{ route('visitor.reports',['period'=>$key]) }}" style="flex:1;text-align:center;padding:9px 4px;border-radius:20px;font-size:12px;font-weight:700;{{ $period===$key?'background:linear-gradient(100deg,#3568ec,#1d3cbd);color:#fff;box-shadow:0 3px 8px #2848b633':'color:#5d6682' }}">{{ $label }}</a>
     @endforeach
   </div>
-  <div style="text-align:center;padding:18px 0 13px"><div class="mv-muted">میزان پاداش تعریف‌شده</div><div class="mv-metric mv-green" style="font-size:25px">{{ number_format($visitor->generalTargets()->where('status','active')->sum('reward_amount')) }}</div><div class="mv-muted">تومان</div></div>
+  <div style="text-align:center;padding:18px 0 13px"><div class="mv-muted">مجموع فروش ثبت‌شده</div><div class="mv-metric mv-green" style="font-size:25px">{{ number_format($totalSales) }}</div><div class="mv-muted">کارتن</div></div>
   <div class="mv-stat-grid">
     <div class="mv-stat"><span class="mv-blue">◎</span><strong>{{ number_format($targets->count()) }}</strong><span class="mv-muted">تعداد تارگت</span></div>
     <div class="mv-stat"><span style="color:#20aa53">✓</span><strong>{{ number_format($targets->where('progress_percent',100)->count()) }}</strong><span class="mv-muted">تارگت تکمیل‌شده</span></div>
