@@ -17,6 +17,12 @@ class VisitorPortalTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->withoutVite();
+    }
+
     private function visitorFixture(string $code = 'VIS-01'): array
     {
         $company = DistributionCompany::create(['code' => 'CO-'.$code, 'name' => 'شرکت '.$code]);
