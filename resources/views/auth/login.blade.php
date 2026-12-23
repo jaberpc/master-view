@@ -29,7 +29,7 @@
 .auth-remember input:checked:after{content:"";width:10px;height:6px;border:2px solid white;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
 .auth-submit{width:100%;height:55px;display:flex;align-items:center;justify-content:center;gap:13px;border:0;border-radius:15px;background:linear-gradient(105deg,#285fe8 0%,#2038b7 100%);box-shadow:0 9px 18px rgba(35,67,191,.2);color:white;font:inherit;font-size:21px;font-weight:800;cursor:pointer}
 .auth-submit:focus-visible,.auth-toggle:focus-visible{outline:3px solid #8299f1;outline-offset:3px}
-.auth-submit svg{width:26px;height:26px}
+.auth-submit svg{display:none}
 @media(min-width:700px){.auth-page{justify-content:center;padding-top:34px}.auth-brand{padding-bottom:42px}.auth-card{min-height:0;padding:31px 25px 34px}}
 @media(max-height:740px) and (max-width:600px){.auth-page{padding-top:18px}.auth-brand{padding-bottom:25px}.auth-logo{width:115px;height:92px}.auth-brand h1{font-size:29px}.auth-brand p{font-size:14px}.auth-card{min-height:0;padding-top:23px}.auth-card h2{margin-bottom:20px}}
 </style>
@@ -61,14 +61,14 @@
         <svg class="auth-field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg>
       </div>
       <div class="auth-field">
-        <button class="auth-toggle" type="button" id="authPasswordToggle" aria-label="نمایش رمز عبور" aria-pressed="false">
-          <svg id="authEyeIcon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
-        </button>
         <input id="password" type="password" name="password" required autocomplete="current-password" placeholder="کد ملی" aria-label="کد ملی">
         <svg class="auth-field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v3"/></svg>
+        <button class="auth-toggle" type="button" id="authPasswordToggle" aria-label="نمایش رمز عبور" aria-pressed="false" tabindex="0">
+          <svg id="authEyeIcon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
       </div>
       <label class="auth-remember"><input type="checkbox" name="remember" value="1" @checked(old('remember'))><span>مرا به خاطر بسپار</span></label>
-      <button class="auth-submit" type="submit"><span>ورود</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg></button>
+      <button class="auth-submit" type="submit"><span>ورود</span></button>
     </form>
   </section>
   <svg class="auth-waves" viewBox="0 0 396 145" preserveAspectRatio="none" aria-hidden="true">
