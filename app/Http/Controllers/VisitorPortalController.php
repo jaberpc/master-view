@@ -56,35 +56,26 @@ class VisitorPortalController extends Controller
     private function generalTargetsFor(Visitor $visitor)
     {
         $targets = GeneralTarget::query()
-            ->with(['brand', 'allocations' => fn ($q) => $q->where('visitor_id', $visitor->id)->where('is_active', true)])
+            ->with(['brand', 'allocations' => fn ($q) => $q->where('visitor_id', $visitor->id)->where('is_active', true),
+                'imports' => fn ($q) => $q->where('status', 'completed')])
             ->where('distribution_company_id', $visitor->distribution_company_id)
-            ->where('status', 'active')
-            ->whereDate('start_date', '<=', now()->toDateString())
+            ->where('status', 'active')->whereDate('start_date', '<=', now()->toDateString())
             ->whereDate('end_date', '>=', now()->toDateString())
             ->whereHas('allocations', fn (Builder $q) => $q->where('visitor_id', $visitor->id)->where('is_active', true))
-            ->orderBy('end_date')
-            ->orderBy('title')
-            ->get();
+            ->orderBy('end_date')->orderBy('title')->get();
 
         return $targets->map(function ($target) use ($visitor) {
             $allocation = $target->allocations->first();
             $target->target_quantity = (float) ($allocation?->target_cartons ?? 0);
-            $target->achieved_quantity = (float) ProductTargetImport::query()
-                ->join('product_targets', 'product_targets.id', '=', 'product_target_imports.product_target_id')
-                ->join('product_target_sales', 'product_target_sales.product_target_import_id', '=', 'product_target_imports.id')
-                ->where('product_target_imports.status', 'completed')
-                ->where('product_targets.distribution_company_id', $visitor->distribution_company_id)
-                ->join('products', 'products.id', '=', 'product_targets.product_id')
-                ->where('products.brand_id', $target->brand_id)
-                ->where('product_target_sales.visitor_id', $visitor->id)
-                ->whereBetween('product_target_imports.imported_at', [
-                    $target->start_date->copy()->startOfDay(),
-                    $target->end_date->copy()->endOfDay(),
-                ])
-                ->sum('product_target_sales.quantity');
-            $target->progress_percent = $target->target_quantity > 0
-                ? min(100, (int) round(($target->achieved_quantity / $target->target_quantity) * 100))
-                : 0;
+            $target->achieved_quantity = (float) GeneralTargetSale::query()
+                ->join('general_target_imports', 'general_target_imports.id', '=', 'general_target_sales.general_target_import_id')
+                ->where('general_target_imports.general_target_id', $target->id)
+                ->where('general_target_imports.status', 'completed')
+                ->where('general_target_sales.visitor_id', $visitor->id)
+                ->whereBetween('general_target_imports.imported_at', [$target->start_date->copy()->startOfDay(), $target->end_date->copy()->endOfDay()])
+                ->sum('general_target_sales.quantity');
+            $target->last_sales_imported_at = $target->imports->max('imported_at');
+            $target->progress_percent = $target->target_quantity > 0 ? min(100, (int) round(($target->achieved_quantity / $target->target_quantity) * 100)) : 0;
             $target->remaining_days = max(0, now()->startOfDay()->diffInDays($target->end_date->copy()->startOfDay(), false));
             $target->reward_earned = $target->achieved_quantity >= $target->target_quantity && $target->target_quantity > 0;
             return $target;
