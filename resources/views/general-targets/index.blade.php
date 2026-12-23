@@ -53,8 +53,8 @@ button:hover,.btn:hover{filter:brightness(.96)}.secondary{background:#475569}
 <div><label>نام تارگت</label><input name="title" maxlength="180" required placeholder="مثلاً تارگت فروش زمستان"></div>
 <div><label>شرکت پخش</label><select name="distribution_company_id" required><option value="">انتخاب شرکت پخش</option>@foreach($companies as $company)<option value="{{ $company->id }}">{{ $company->name }}</option>@endforeach</select></div>
 <div><label>نوع تارگت</label><select name="target_type" required><option value="carton">کارتن</option></select></div>
-<div><label>تاریخ شروع (شمسی)</label><input type="text" data-jalali-picker inputmode="numeric" placeholder="۱۴۰۵/۰۱/۰۱" required value="{{ old('start_date') ? old('start_date') : '' }}"></div>
-<div><label>تاریخ پایان (شمسی)</label><input type="text" data-jalali-picker inputmode="numeric" placeholder="۱۴۰۵/۱۲/۲۹" required value="{{ old('end_date') ? old('end_date') : '' }}"></div>
+<div><label>تاریخ شروع (شمسی)</label><input type="text" data-jalali-picker data-gregorian-target="start_date" inputmode="numeric" placeholder="انتخاب تاریخ شمسی" required value="{{ old('start_date') ? old('start_date') : '' }}"></div>
+<div><label>تاریخ پایان (شمسی)</label><input type="text" data-jalali-picker data-gregorian-target="end_date" inputmode="numeric" placeholder="انتخاب تاریخ شمسی" required value="{{ old('end_date') ? old('end_date') : '' }}"></div>
 <input type="hidden" name="start_date" data-gregorian-value>
 <input type="hidden" name="end_date" data-gregorian-value>
 <div><label>پاداش هر ویزیتور (تومان)</label><input type="number" name="reward_amount" min="0" step="1000" required value="{{ old('reward_amount', 0) }}" placeholder="مثلاً 5000000"></div>
