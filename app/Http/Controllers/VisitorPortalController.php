@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\GeneralTarget;
+use App\Models\GeneralTargetSale;
 use App\Models\ProductTarget;
 use App\Models\ProductTargetImport;
 use App\Models\Visitor;
