@@ -22,7 +22,12 @@ class GeneralTargetImport extends Model
         return $this->belongsTo(GeneralTarget::class, 'general_target_id');
     }
 
-    public function sales(): \\Illuminate\\Database\\Eloquent\\Relations\\HasMany\n    {\n        return $this->hasMany(GeneralTargetSale::class, 'general_target_import_id');\n    }\n\n    public function uploader(): BelongsTo
+    public function sales(): \Illuminate\\Database\\Eloquent\\Relations\\HasMany
+    {
+        return $this->hasMany(GeneralTargetSale::class, 'general_target_import_id');
+    }
+
+    public function uploader(): BelongsTo
     {
         return $this->belongsTo(User::class, 'uploaded_by');
     }
