@@ -179,11 +179,11 @@ class VisitorPortalTest extends TestCase
             GeneralTargetSale::create([
                 'general_target_import_id' => $secondImport->id,
                 'visitor_id' => $visitor->id,
-                'quantity' => 100,
+                'quantity' => 200,
             ]);
         }
 
-        // The visitor now has 200 cartons in the period, completing both targets.
+        // The second upload is a replacement snapshot: 200 cartons per target, not 100 + 200.
         $this->actingAs($user)->get(route('visitor.home'))
             ->assertOk()
             ->assertSee('240,000');
