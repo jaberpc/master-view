@@ -1,8 +1,8 @@
 <?php
 
-namespace App\\Services;
+namespace App\Services;
 
-use Illuminate\\Validation\\ValidationException;
+use Illuminate\Validation\ValidationException;
 use ZipArchive;
 
 class GeneralTargetSalesSpreadsheetParser
@@ -41,7 +41,7 @@ class GeneralTargetSalesSpreadsheetParser
         if (!$h) throw ValidationException::withMessages(['file' => 'خواندن فایل ممکن نیست.']);
         $rows = [];
         while (($r = fgetcsv($h)) !== false) {
-            if (isset($r[0])) $r[0] = preg_replace('/^\\xEF\\xBB\\xBF/', '', $r[0]);
+            if (isset($r[0])) $r[0] = preg_replace('/^\xEF\xBB\xBF/', '', $r[0]);
             $rows[] = $r;
         }
         fclose($h);
@@ -97,7 +97,7 @@ class GeneralTargetSalesSpreadsheetParser
     private function normalize(string $v): string
     {
         $v = str_replace(['ي','ك','‌','ـ'], ['ی','ک','',''], mb_strtolower(trim($v)));
-        return preg_replace('/\\s+/u', ' ', $v) ?? $v;
+        return preg_replace('/\s+/u', ' ', $v) ?? $v;
     }
 
     private function digits(string $v): string
