@@ -82,4 +82,5 @@ button,.btn{border:0;border-radius:8px;padding:10px 16px;background:#1d4ed8;colo
 <div class="pagination">{{ $products->links() }}</div>
 </section>
 </main></div></div>
+@include('partials.jalali-date-picker')
 </body></html>
