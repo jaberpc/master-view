@@ -11,4 +11,5 @@
 <label for="email">ایمیل</label><input id="email" type="email" name="email" value="{{ old('email') }}" required autocomplete="username">
 <label for="password">رمز عبور</label><input id="password" type="password" name="password" required autocomplete="current-password">
 <label><input style="width:auto" type="checkbox" name="remember" value="1"> مرا به خاطر بسپار</label>
-<button type="submit">ورود به مدیریت</button></form><a class="back" href="{{ route('visitor.login') }}">بازگشت به صفحه ویزیتور</a></main></body></html>
+<button type="submit">ورود به مدیریت</button></form><a class="back" href="{{ route('visitor.login') }}">بازگشت به صفحه ویزیتور</a></main>@include('partials.jalali-date-picker')
+</body></html>
