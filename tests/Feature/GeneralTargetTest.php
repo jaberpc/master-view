@@ -54,6 +54,21 @@ class GeneralTargetTest extends TestCase
         $this->assertDatabaseCount('general_target_visitors', 0);
     }
 
+    public function test_carton_target_requires_an_active_brand(): void
+    {
+        $company = DistributionCompany::create(['code' => 'GT-BRAND', 'name' => 'شرکت برند']);
+        $this->actingAs($this->admin())->post(route('general-targets.store'), [
+            'title' => 'تارگت بدون برند',
+            'distribution_company_id' => $company->id,
+            'target_type' => 'carton',
+            'start_date' => '2026-12-01',
+            'end_date' => '2026-12-31',
+            'reward_amount' => 5000000,
+        ])->assertSessionHasErrors('brand_id');
+
+        $this->assertDatabaseCount('general_targets', 0);
+    }
+
     public function test_company_admin_cannot_create_target_for_unlinked_company(): void
     {
         $company = DistributionCompany::create(['code' => 'GT-02', 'name' => 'شرکت غیرمجاز']);
