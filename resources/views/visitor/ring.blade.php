@@ -1,0 +1,1 @@
+<div class="ring {{ $class ?? '' }}"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17"/>@if($value > 0)<circle class="v" cx="20" cy="20" r="17" pathLength="100" stroke-dasharray="{{ $value }} 100"/>@endif</svg><b>{{ $value }}٪@if($label ?? false)<small>پیشرفت</small>@endif</b></div>

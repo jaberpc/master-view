@@ -1,0 +1,2 @@
+@php($text = class_exists(\IntlDateFormatter::class) ? (new \IntlDateFormatter('fa_IR@calendar=persian', \IntlDateFormatter::NONE, \IntlDateFormatter::NONE, config('app.timezone'), \IntlDateFormatter::TRADITIONAL, $format ?? 'd MMMM y'))->format($date) : $date->format('Y-m-d'))
+{{ $text }}

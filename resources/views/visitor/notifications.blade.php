@@ -1,10 +1,7 @@
 @extends('visitor.layout')
 @section('title','اعلان‌ها')
 @section('content')
-<header class="mv-header" style="justify-content:center"><h1 class="mv-title">اعلان‌ها　♧</h1></header>
-<section class="mv-card mv-empty" style="margin-top:18px">
-  <div class="symbol" style="color:#2853dc">♧</div>
-  <strong style="color:#11172d">اعلان جدیدی ندارید</strong>
-  <p class="mv-muted" style="line-height:2">در حال حاضر سامانه زیرساخت ثبت اعلان برای نمایش پیام جدید ندارد.</p>
-</section>
+<header class="top"><a href="{{ route('visitor.home') }}" aria-label="بازگشت">@include('visitor.icon',['name'=>'back','size'=>28])</a><h1>@include('visitor.icon',['name'=>'bell','size'=>26])اعلان‌ها</h1></header>
+<div class="seg"><span class="on">همه</span><span>خوانده شده</span></div>
+<section class="card mv-empty"><strong>اعلان جدیدی ندارید</strong></section>
 @endsection
