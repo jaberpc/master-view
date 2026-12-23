@@ -35,11 +35,10 @@
  function init(input){
   if(input.dataset.jalaliReady)return;input.dataset.jalaliReady='1';
   const originalName=input.getAttribute('name'),initial=input.value;
+  let hidden=input.parentElement.querySelector('[data-gregorian-value]');
+  if(!hidden){hidden=document.createElement('input');hidden.type='hidden';hidden.name=originalName||input.dataset.fieldName||'';input.parentNode.insertBefore(hidden,input.nextSibling);}
   if(originalName){input.dataset.fieldName=originalName;input.removeAttribute('name');}
-  const hidden=document.createElement('input');hidden.type='hidden';hidden.name=originalName||input.dataset.fieldName||'';
-  if(input.dataset.gregorianValue!==undefined) hidden.name=originalName||input.dataset.fieldName||'';
-  hidden.value=initial;
-  input.parentNode.insertBefore(hidden,input.nextSibling);
+  if(!hidden.value)hidden.value=initial;
   input.type='text';input.readOnly=true;input.autocomplete='off';input.inputMode='none';input.placeholder=input.placeholder||'انتخاب تاریخ شمسی';
   input.classList.add('jalali-picker-input');
   if(initial){const d=parseIso(initial);if(d){const p=jalali(d);input.value=[p.y,String(p.m).padStart(2,'0'),String(p.d).padStart(2,'0')].join('/');}}
