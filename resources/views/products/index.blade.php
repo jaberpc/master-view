@@ -13,6 +13,7 @@ button,.btn{border:0;border-radius:8px;padding:10px 16px;background:#1d4ed8;colo
 .tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:850px}th,td{text-align:right;border-bottom:1px solid #e5eaf1;padding:12px 9px;vertical-align:middle}th{font-size:12px;color:#64748b;background:#f8fafc}.pill{border-radius:20px;padding:4px 9px;background:#ecfdf5;color:#166534;font-size:11px}.closed{background:#f1f5f9;color:#475569}.actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.actions form{margin:0}.pagination{margin-top:16px}.legacy{border-color:#f5d08a;background:#fffbeb}
 @media(max-width:900px){.fields{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:800px){.layout{display:block}.sidebar{position:relative;width:100%;height:auto;max-height:42vh;overflow:auto;border:0;border-bottom:1px solid #e2e8f0}.fields{grid-template-columns:1fr}.top{gap:10px;flex-wrap:wrap}}
 </style>
+@include('partials.admin-shell-styles')
 </head>
 <body>
 @include('partials.top-header')
