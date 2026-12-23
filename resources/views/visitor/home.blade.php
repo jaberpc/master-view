@@ -13,7 +13,7 @@
 <div class="date m">@include('visitor.icon',['name'=>'cal','size'=>20])<span>@include('visitor.date',['date'=>$target->start_date,'format'=>'d']) تا @include('visitor.date',['date'=>$target->end_date,'format'=>'d MMMM y'])</span></div>
 <div class="m">تحقق: {{ number_format($target->achieved_quantity, 0) }} از {{ number_format($target->target_quantity, 0) }} کارتن</div>
 <span class="pill {{ $c }}">{{ (int) $target->remaining_days }} روز باقی‌مانده</span>
-@if($target->reward_earned)<div class="g" style="font-size:13px;font-weight:700;margin-top:5px">پاداش محقق شد: {{ number_format($target->reward_amount) }} تومان</div>@endif
+<div class="m" style="font-size:11px;margin-top:5px">آخرین بروزرسانی فروش: {{ $target->last_sales_imported_at?->diffForHumans() ?? 'هنوز بارگذاری نشده' }}</div>\n@if($target->reward_earned)<div class="g" style="font-size:13px;font-weight:700;margin-top:5px">پاداش محقق شد: {{ number_format($target->reward_amount) }} تومان</div>@endif
 </div>
 @include('visitor.ring',['value'=>$target->progress_percent,'class'=>$c])
 </section>
