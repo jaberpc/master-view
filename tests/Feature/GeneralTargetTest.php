@@ -31,6 +31,9 @@ class GeneralTargetTest extends TestCase
                 'title' => 'تارگت زمستان',
                 'distribution_company_id' => $company->id,
                 'target_type' => 'carton',
+                'start_date' => '2026-12-01',
+                'end_date' => '2026-12-31',
+                'reward_amount' => 5000000,
             ])
             ->assertRedirect(route('general-targets.index'))
             ->assertSessionHas('success');
@@ -39,6 +42,9 @@ class GeneralTargetTest extends TestCase
             'title' => 'تارگت زمستان',
             'distribution_company_id' => $company->id,
             'target_type' => 'carton',
+            'start_date' => '2026-12-01',
+            'end_date' => '2026-12-31',
+            'reward_amount' => 5000000,
             'status' => 'awaiting_file',
         ]);
         $this->assertDatabaseCount('general_target_visitors', 0);
@@ -58,6 +64,9 @@ class GeneralTargetTest extends TestCase
             'title' => 'تارگت غیرمجاز',
             'distribution_company_id' => $company->id,
             'target_type' => 'carton',
+            'start_date' => '2026-12-01',
+            'end_date' => '2026-12-31',
+            'reward_amount' => 5000000,
         ])->assertSessionHasErrors('distribution_company_id');
         $this->assertDatabaseCount('general_targets', 0);
     }
