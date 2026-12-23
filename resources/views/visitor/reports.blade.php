@@ -1,7 +1,7 @@
 @extends('visitor.layout')
 @section('title','گزارش‌ها')
 @section('content')
-<header class="mv-header"><div style="flex:1;text-align:center"><h1 class="mv-title">گزارش‌ها ▥</h1></div></header>
+<header class="mv-header"><div style="flex:1;text-align:center"><h1 class="mv-title">گزارش‌ها ▥</h1><div class="mv-subtitle">گزارش‌های فروش</div></div></header>
 <section class="mv-card">
   <div style="display:flex;gap:5px;background:#f0f2fb;padding:4px;border-radius:22px">
     @foreach(['month'=>'ماهانه','season'=>'فصلی','year'=>'سالانه'] as $key=>$label)
