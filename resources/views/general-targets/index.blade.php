@@ -115,7 +115,7 @@ button:hover,.btn:hover{filter:brightness(.96)}.secondary{background:#475569}
   form.addEventListener('submit',e=>{
    for(const input of form.querySelectorAll('.jalali-date')){
     const raw=digits(input.value).trim().replace(/-/g,'/');
-    const m=raw.match(/^(\\d{4})\\/(\\d{1,2})\\/(\\d{1,2})$/);
+    const m=raw.match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})$/);
     if(!m){e.preventDefault();input.setCustomValidity('تاریخ را به شکل شمسی ۱۴۰۵/۰۱/۰۱ وارد کنید.');input.reportValidity();return;}
     input.setCustomValidity('');
     const jy=+m[1],jm=+m[2],jd=+m[3];
