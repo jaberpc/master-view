@@ -112,7 +112,7 @@ class VisitorPortalTest extends TestCase
         $brand = Brand::create(['code' => 'BR-REWARD', 'name' => 'برند پاداش']);
         $product = Product::create(['brand_id' => $brand->id, 'code' => 'P-REWARD', 'name' => 'محصول پاداش']);
 
-        $makeGeneralTarget = function (string $title, float $quantity, float $reward, string $status = 'active') use ($company, $visitor) {
+        $makeGeneralTarget = function (string $title, float $quantity, float $reward, string $status = 'active') use ($company, $visitor, $brand) {
             $target = GeneralTarget::create([
                 'title' => $title,
                 'distribution_company_id' => $company->id,
