@@ -123,4 +123,22 @@ class GeneralTargetTest extends TestCase
 
         $this->assertDatabaseHas('general_targets', ['id' => $target->id, 'deleted_at' => null]);
     }
+
+    public function test_system_admin_can_permanently_delete_a_target_from_trash(): void
+    {
+        $company = DistributionCompany::create(['code' => 'GT-06', 'name' => 'شرکت حذف دائمی']);
+        $target = GeneralTarget::create([
+            'title' => 'تارگت حذف دائمی',
+            'distribution_company_id' => $company->id,
+            'target_type' => 'carton',
+            'status' => 'inactive',
+        ]);
+        $target->delete();
+
+        $this->actingAs($this->admin())
+            ->delete(route('general-targets.force-destroy', $target->id))
+            ->assertRedirect(route('general-targets.index', ['trash' => 1]));
+
+        $this->assertDatabaseMissing('general_targets', ['id' => $target->id]);
+    }
 }
