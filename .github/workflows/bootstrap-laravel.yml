@@ -69,8 +69,8 @@ jobs:
           rsync -a public/ "$PACKAGE/public_html/"
           cat > "$PACKAGE/public_html/index.php" <<'PHP'
           <?php
-          use Illuminate\\Foundation\\Application;
-          use Illuminate\\Http\\Request;
+          use Illuminate\Foundation\Application;
+          use Illuminate\Http\Request;
           define('LARAVEL_START', microtime(true));
           $appBase = dirname(__DIR__) . '/master-view-app';
           if (file_exists($maintenance = $appBase . '/storage/framework/maintenance.php')) { require $maintenance; }
