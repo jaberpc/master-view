@@ -68,22 +68,30 @@ class VisitorPortalController extends Controller
         return $targets->map(function ($target) use ($visitor) {
             $allocation = $target->allocations->first();
             $target->target_quantity = (float) ($allocation?->target_cartons ?? 0);
-            $target->achieved_quantity = (float) GeneralTargetSale::query()
-                ->join('general_target_imports', 'general_target_imports.id', '=', 'general_target_sales.general_target_import_id')
-                ->where('general_target_imports.general_target_id', $target->id)
-                ->where('general_target_imports.status', 'completed')
-                ->where('general_target_sales.visitor_id', $visitor->id)
-                ->whereBetween('general_target_imports.imported_at', [$target->start_date->copy()->startOfDay(), $target->end_date->copy()->endOfDay()])
-                ->whereIn('general_target_imports.id', function ($query) use ($target) {
-                    $query->select('id')
-                        ->from('general_target_imports')
-                        ->where('general_target_id', $target->id)
-                        ->where('status', 'completed')
-                        ->orderByDesc('imported_at')
-                        ->orderByDesc('id')
-                        ->limit(1);
+            // Use the latest completed import already eager-loaded above.
+            // Avoid LIMIT inside an IN subquery: older MySQL/MariaDB versions reject it.
+            $latestImport = $target->imports
+                ->sort(function ($a, $b) {
+                    $dateComparison = ($b->imported_at?->getTimestamp() ?? 0)
+                        <=> ($a->imported_at?->getTimestamp() ?? 0);
+
+                    return $dateComparison ?: ($b->id <=> $a->id);
                 })
-                ->sum('general_target_sales.quantity');
+                ->first();
+
+            $latestImportIsInPeriod = $latestImport
+                && $latestImport->imported_at
+                && $latestImport->imported_at->between(
+                    $target->start_date->copy()->startOfDay(),
+                    $target->end_date->copy()->endOfDay()
+                );
+
+            $target->achieved_quantity = $latestImportIsInPeriod
+                ? (float) GeneralTargetSale::query()
+                    ->where('general_target_import_id', $latestImport->id)
+                    ->where('visitor_id', $visitor->id)
+                    ->sum('quantity')
+                : 0.0;
             $target->last_sales_imported_at = $target->imports->max('imported_at');
             $target->progress_percent = $target->target_quantity > 0 ? min(100, (int) round(($target->achieved_quantity / $target->target_quantity) * 100)) : 0;
             $target->remaining_days = max(0, now()->startOfDay()->diffInDays($target->end_date->copy()->startOfDay(), false));
