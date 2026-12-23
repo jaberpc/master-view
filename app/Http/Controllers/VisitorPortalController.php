@@ -97,20 +97,6 @@ class VisitorPortalController extends Controller
         ];
     }
 
-    private function rewardSummary(Visitor $visitor): array
-    {
-        $targets = GeneralTarget::query()
-            ->where('status', 'active')
-            ->whereDate('start_date', '<=', now()->toDateString())
-            ->whereDate('end_date', '>=', now()->toDateString())
-            ->whereHas('allocations', fn (Builder $q) => $q->where('visitor_id', $visitor->id)->where('is_active', true));
-
-        return [
-            'count' => (clone $targets)->count(),
-            'amount' => (clone $targets)->sum('reward_amount'),
-        ];
-    }
-
     public function home()
     {
         $visitor = $this->visitor();
