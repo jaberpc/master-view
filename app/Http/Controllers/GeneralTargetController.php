@@ -181,6 +181,18 @@ class GeneralTargetController extends Controller
         return back()->with('success', 'تارگت به زباله‌دان منتقل شد؛ اطلاعات و سوابق آن حفظ شده‌اند.');
     }
 
+    public function forceDestroy(int $target)
+    {
+        abort_unless(auth()->user()->isSystemAdmin(), 403);
+        $record = GeneralTarget::withTrashed()->findOrFail($target);
+        $this->authorizeTarget($record);
+        abort_unless($record->trashed(), 409, 'برای حذف دائمی، ابتدا تارگت باید در زباله‌دان باشد.');
+        // Child allocation/import rows are removed by their database cascade constraints.
+        $record->forceDelete();
+        return redirect()->route('general-targets.index', ['trash' => 1])
+            ->with('success', 'تارگت و تمام تخصیص‌ها و سوابق واردسازی آن به‌صورت دائمی حذف شدند.');
+    }
+
     public function restore(int $target)
     {
         abort_unless(auth()->user()->isSystemAdmin(), 403);
