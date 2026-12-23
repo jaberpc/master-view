@@ -31,4 +31,5 @@
 @endforeach
 </tbody></table></div>@endif
 <p class="small" style="margin-top:14px">برای حفظ ارتباط تارگت‌ها، فروش‌ها و کاربران، حذف فیزیکی شرکت در این صفحه وجود ندارد. غیرفعال‌سازی، دسترسی عملیاتی شرکت را متوقف می‌کند اما سوابق را نگه می‌دارد.</p>
-</section></main></div></div></body></html>
+</section></main></div></div>@include('partials.jalali-date-picker')
+</body></html>
