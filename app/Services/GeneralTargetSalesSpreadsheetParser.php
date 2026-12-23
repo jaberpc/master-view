@@ -15,11 +15,14 @@ class GeneralTargetSalesSpreadsheetParser
         $headers = array_map(fn ($v) => $this->normalize((string) $v), $matrix[0]);
         $visitor = $this->header($headers, ['کد ویزیتور', 'کدویزیتور', 'visitor code', 'visitor_code']);
         $brand = $this->header($headers, ['برند', 'نام برند', 'brand']);
-        $quantity = $this->header($headers, ['فروش کارتن خالص', 'کارتن خالص', 'کارتن خالص (کارتن)', 'net carton sales', 'quantity']);
+        $coverageQuantity = $this->header($headers, ['پوشش مشتری', 'تعداد پوشش مشتری', 'customer coverage', 'coverage']);
+        $cartonQuantity = $this->header($headers, ['فروش کارتن خالص', 'کارتن خالص', 'کارتن خالص (کارتن)', 'net carton sales', 'quantity']);
+        $quantity = $coverageQuantity ?? $cartonQuantity;
+        $targetType = $coverageQuantity !== null ? 'coverage' : 'carton';
         $missing = [];
         if ($visitor === null) $missing[] = 'کد ویزیتور';
         if ($brand === null) $missing[] = 'برند';
-        if ($quantity === null) $missing[] = 'فروش کارتن خالص';
+        if ($quantity === null) $missing[] = 'فروش کارتن خالص یا پوشش مشتری';
         if ($missing) throw ValidationException::withMessages(['file' => 'ستون‌های الزامی پیدا نشد: '.implode('، ', $missing)]);
 
         $rows = [];
@@ -30,7 +33,7 @@ class GeneralTargetSalesSpreadsheetParser
             $rawQty = $values[$quantity] ?? null;
             if ($code === '' && $brandName === '' && trim((string) $rawQty) === '') continue;
             $qty = $this->number($rawQty);
-            $rows[] = ['line' => $line, 'visitor_code' => $code, 'brand' => $brandName, 'brand_key' => $this->normalize($brandName), 'quantity' => $qty];
+            $rows[] = ['line' => $line, 'visitor_code' => $code, 'brand' => $brandName, 'brand_key' => $this->normalize($brandName), 'quantity' => $qty, 'target_type' => $targetType];
         }
         return $rows;
     }
