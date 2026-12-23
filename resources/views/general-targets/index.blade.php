@@ -33,7 +33,8 @@ button:hover,.btn:hover{filter:brightness(.96)}.secondary{background:#475569}
 .filters{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:10px;align-items:end}
 @media(max-width:850px){.layout{display:block}.sidebar{position:relative;width:100%;height:auto;max-height:42vh;overflow-y:auto;flex:auto;border-left:0;border-bottom:1px solid #e2e8f0}.fields,.filters{grid-template-columns:1fr}.wrap{margin:18px auto}}
 @media(max-width:520px){.top{gap:10px;padding:14px 4%;flex-wrap:wrap}.top-account{gap:8px}.top-user{max-width:145px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
-</style></head>
+</style>
+@include('partials.admin-shell-styles')</head>
 <body>
 @include('partials.top-header')
 <div class="layout"><aside class="sidebar"><div class="brand">مدیریت سامانه</div><nav class="nav">@include('partials.sidebar-links', ['active' => 'general-targets'])</nav></aside>
