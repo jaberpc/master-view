@@ -105,7 +105,7 @@ class VisitorPortalTest extends TestCase
         $this->actingAs($user)->get(route('visitor.reports'))->assertOk()->assertSee('گزارش‌های فروش');
         $this->actingAs($user)->get(route('visitor.notifications'))->assertOk()->assertSee('اعلان جدیدی ندارید');
     }
-}
+
     public function test_dashboard_counts_only_active_allocated_general_targets_and_rewards_only_completed_targets(): void
     {
         [$company, $visitor, $user] = $this->visitorFixture('VIS-REWARD');
@@ -190,4 +190,4 @@ class VisitorPortalTest extends TestCase
             ->assertOk()
             ->assertSee('240,000');
     }
-
+}
