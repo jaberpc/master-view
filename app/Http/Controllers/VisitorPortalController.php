@@ -49,6 +49,54 @@ class VisitorPortalController extends Controller
         });
     }
 
+    /**
+     * Active general targets allocated to this visitor, with sales progress
+     * calculated from completed product-sales imports in each target period.
+     */
+    private function generalTargetsFor(Visitor $visitor)
+    {
+        $targets = GeneralTarget::query()
+            ->with(['allocations' => fn ($q) => $q->where('visitor_id', $visitor->id)->where('is_active', true)])
+            ->where('distribution_company_id', $visitor->distribution_company_id)
+            ->where('status', 'active')
+            ->whereDate('start_date', '<=', now()->toDateString())
+            ->whereDate('end_date', '>=', now()->toDateString())
+            ->whereHas('allocations', fn (Builder $q) => $q->where('visitor_id', $visitor->id)->where('is_active', true))
+            ->orderBy('end_date')
+            ->orderBy('title')
+            ->get();
+
+        return $targets->map(function ($target) use ($visitor) {
+            $allocation = $target->allocations->first();
+            $target->target_quantity = (float) ($allocation?->target_cartons ?? 0);
+            $target->achieved_quantity = (float) ProductTargetImport::query()
+                ->join('product_targets', 'product_targets.id', '=', 'product_target_imports.product_target_id')
+                ->join('product_target_sales', 'product_target_sales.product_target_import_id', '=', 'product_target_imports.id')
+                ->where('product_target_imports.status', 'completed')
+                ->where('product_targets.distribution_company_id', $visitor->distribution_company_id)
+                ->where('product_target_sales.visitor_id', $visitor->id)
+                ->whereBetween('product_target_imports.imported_at', [
+                    $target->start_date->copy()->startOfDay(),
+                    $target->end_date->copy()->endOfDay(),
+                ])
+                ->sum('product_target_sales.quantity');
+            $target->progress_percent = $target->target_quantity > 0
+                ? min(100, (int) round(($target->achieved_quantity / $target->target_quantity) * 100))
+                : 0;
+            $target->remaining_days = max(0, now()->startOfDay()->diffInDays($target->end_date->copy()->startOfDay(), false));
+            $target->reward_earned = $target->achieved_quantity >= $target->target_quantity && $target->target_quantity > 0;
+            return $target;
+        });
+    }
+
+    private function earnedRewardSummary($generalTargets): array
+    {
+        return [
+            'count' => $generalTargets->where('reward_earned', true)->count(),
+            'amount' => $generalTargets->where('reward_earned', true)->sum('reward_amount'),
+        ];
+    }
+
     private function rewardSummary(Visitor $visitor): array
     {
         $targets = GeneralTarget::query()
@@ -67,13 +115,14 @@ class VisitorPortalController extends Controller
     {
         $visitor = $this->visitor();
         $targets = $this->targetsFor($visitor, true);
-        $reward = $this->rewardSummary($visitor);
-        $targetCount = $targets->count();
+        $generalTargets = $this->generalTargetsFor($visitor);
+        $reward = $this->earnedRewardSummary($generalTargets);
+        $targetCount = $generalTargets->count();
         $totalTarget = $targets->sum('target_quantity');
         $totalAchieved = $targets->sum('achieved_quantity');
         $progress = $totalTarget > 0 ? min(100, (int) round(($totalAchieved / $totalTarget) * 100)) : 0;
 
-        return view('visitor.home', compact('visitor', 'targets', 'reward', 'targetCount', 'progress'));
+        return view('visitor.home', compact('visitor', 'targets', 'generalTargets', 'reward', 'targetCount', 'progress'));
     }
 
     public function profile()
