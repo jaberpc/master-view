@@ -15,4 +15,5 @@
 <label for="password">کد ملی</label><input id="password" type="password" name="password" required inputmode="numeric" autocomplete="current-password" placeholder="کد ملی ۱۰ رقمی">
 <label><input style="width:auto" type="checkbox" name="remember" value="1"> مرا به خاطر بسپار</label>
 <button type="submit">ورود به پنل ویزیتور</button></form>
-<a class="admin" href="{{ route('admin.login') }}">ورود مدیران سامانه</a></main></body></html>
+<a class="admin" href="{{ route('admin.login') }}">ورود مدیران سامانه</a></main>@include('partials.jalali-date-picker')
+</body></html>

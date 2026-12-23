@@ -20,7 +20,8 @@
 
 
 *{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#172033;font-family:'IranSans',Tahoma,Arial,sans-serif;font-size:14px}.top{background:#15243b;color:white;padding:18px 4%;display:flex;justify-content:space-between;align-items:center}.top strong{font-size:18px}.wrap{max-width:1180px;margin:28px auto;padding:0 18px}.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}.muted{color:#64748b;font-size:12px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.card{background:white;border:1px solid #e2e8f0;border-radius:14px;padding:20px;margin-bottom:18px}.card h2{font-size:16px;margin:0 0 16px}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}label{display:block;font-size:12px;color:#475569;margin-bottom:6px}input,select{width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:10px;background:white;font:inherit}button,.btn{border:0;border-radius:8px;padding:10px 16px;background:#1d4ed8;color:white;font:inherit;cursor:pointer;text-decoration:none;display:inline-block}.secondary{background:#475569}.danger{background:#b91c1c;padding:7px 10px;font-size:12px}.full{grid-column:1/-1}.success{background:#ecfdf5;color:#166534;border:1px solid #bbf7d0;padding:12px;border-radius:9px;margin-bottom:16px}.errors{background:#fef2f2;color:#991b1b;border:1px solid #fecaca;padding:12px;border-radius:9px;margin-bottom:16px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:720px}th,td{text-align:right;border-bottom:1px solid #e5eaf1;padding:12px 9px;vertical-align:middle}th{font-size:12px;color:#64748b;background:#f8fafc}.pill{border-radius:20px;padding:4px 9px;background:#ecfdf5;color:#166534;font-size:11px}.closed{background:#f1f5f9;color:#475569}.history{font-size:12px;color:#475569;line-height:2}.history form{display:inline}.small{font-size:11px;color:#64748b}.bar{height:7px;background:#e2e8f0;border-radius:9px;overflow:hidden;margin-top:7px}.bar span{display:block;height:100%;background:#2563eb}@media(max-width:760px){.grid,.fields{grid-template-columns:1fr}.head{align-items:flex-start;gap:12px;flex-direction:column}.top{padding:14px 18px}}
-.layout{display:flex;min-height:calc(100vh - 60px)}.sidebar{width:252px;flex:0 0 252px;background:#fff;border-left:1px solid #e2e8f0;padding:20px 14px}.sidebar .brand{font-weight:bold;font-size:15px;padding:8px 12px 20px;color:#172033}.nav-label{font-size:11px;color:#94a3b8;margin:18px 12px 7px;font-weight:bold}.nav a,.nav .disabled{display:flex;align-items:center;gap:10px;padding:11px 12px;margin:3px 0;border-radius:8px;color:#334155;text-decoration:none}.nav a:hover,.nav a.active{background:#eaf0ff;color:#1d4ed8}.nav .disabled{color:#a1aab8;font-size:13px}.nav .soon{font-size:10px;margin-right:auto;color:#94a3b8}.main{flex:1;min-width:0}.anchor{scroll-margin-top:18px}@media(max-width:850px){.layout{display:block}.sidebar{width:100%;padding:8px 12px;border-left:0;border-bottom:1px solid #e2e8f0}.sidebar .brand{display:none}.nav{display:flex;flex-wrap:wrap;gap:2px}.nav-label{width:100%;margin:8px 8px 2px}.nav a,.nav .disabled{padding:8px 10px;font-size:12px}}.sidebar{position:sticky;top:0;align-self:flex-start;height:calc(100vh - 60px);overflow-y:auto;flex:0 0 252px;width:252px}.sidebar .nav a,.sidebar .nav .disabled{display:flex;align-items:center;gap:6px;padding:11px 12px;margin:3px 0;border-radius:8px;text-decoration:none}.sidebar .nav a{color:#334155}.sidebar .nav a:hover,.sidebar .nav a.active{background:#eaf0ff;color:#1d4ed8}.sidebar .nav-label{font-size:11px;color:#94a3b8;margin:18px 12px 7px;font-weight:bold}@media(max-width:800px){.layout{display:block}.sidebar{position:relative;width:100%;height:auto;max-height:42vh;overflow-y:auto;flex:auto;border-left:0;border-bottom:1px solid #e2e8f0}}\n.top-account{display:flex;align-items:center;gap:12px}.top-user{font-size:12px;color:#cbd5e1}.top-account form{display:inline;margin:0}.top-logout{padding:8px 14px;min-width:64px}@media(max-width:520px){.top{gap:10px;padding:14px 4%;flex-wrap:wrap}.top-account{gap:8px}.top-user{max-width:145px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}\n</style></head>
+.layout{display:flex;min-height:calc(100vh - 60px)}.sidebar{width:252px;flex:0 0 252px;background:#fff;border-left:1px solid #e2e8f0;padding:20px 14px}.sidebar .brand{font-weight:bold;font-size:15px;padding:8px 12px 20px;color:#172033}.nav-label{font-size:11px;color:#94a3b8;margin:18px 12px 7px;font-weight:bold}.nav a,.nav .disabled{display:flex;align-items:center;gap:10px;padding:11px 12px;margin:3px 0;border-radius:8px;color:#334155;text-decoration:none}.nav a:hover,.nav a.active{background:#eaf0ff;color:#1d4ed8}.nav .disabled{color:#a1aab8;font-size:13px}.nav .soon{font-size:10px;margin-right:auto;color:#94a3b8}.main{flex:1;min-width:0}.anchor{scroll-margin-top:18px}@media(max-width:850px){.layout{display:block}.sidebar{width:100%;padding:8px 12px;border-left:0;border-bottom:1px solid #e2e8f0}.sidebar .brand{display:none}.nav{display:flex;flex-wrap:wrap;gap:2px}.nav-label{width:100%;margin:8px 8px 2px}.nav a,.nav .disabled{padding:8px 10px;font-size:12px}}.sidebar{position:sticky;top:0;align-self:flex-start;height:calc(100vh - 60px);overflow-y:auto;flex:0 0 252px;width:252px}.sidebar .nav a,.sidebar .nav .disabled{display:flex;align-items:center;gap:6px;padding:11px 12px;margin:3px 0;border-radius:8px;text-decoration:none}.sidebar .nav a{color:#334155}.sidebar .nav a:hover,.sidebar .nav a.active{background:#eaf0ff;color:#1d4ed8}.sidebar .nav-label{font-size:11px;color:#94a3b8;margin:18px 12px 7px;font-weight:bold}@media(max-width:800px){.layout{display:block}.sidebar{position:relative;width:100%;height:auto;max-height:42vh;overflow-y:auto;flex:auto;border-left:0;border-bottom:1px solid #e2e8f0}}\n.top-account{display:flex;align-items:center;gap:12px}.top-user{font-size:12px;color:#cbd5e1}.top-account form{display:inline;margin:0}.top-logout{padding:8px 14px;min-width:64px}@media(max-width:520px){.top{gap:10px;padding:14px 4%;flex-wrap:wrap}.top-account{gap:8px}.top-user{max-width:145px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}\n</style>
+@include('partials.admin-shell-styles')</head>
 <body>
 @include('partials.top-header')
 <div class="layout">
@@ -30,20 +31,15 @@
 @if(session('success'))<div class="success">{{ session('success') }}</div>@endif
 @if($errors->any())<div class="errors">@foreach($errors->all() as $error)<div>{{ $error }}</div>@endforeach</div>@endif
 <div class="grid">
-<section class="card anchor" id="products"><h2>تعریف محصول جدید</h2>
-<form method="post" action="{{ route('products.store') }}">@csrf
-<div class="fields"><div><label>برند</label><select name="brand_id" required><option value="">انتخاب برند</option>@foreach($brands as $brand)<option value="{{ $brand->id }}">{{ $brand->persian_name }} — {{ $brand->english_name }}</option>@endforeach</select></div>
-<div><label>کد محصول</label><input name="code" required maxlength="80"></div>
-<div class="full"><label>نام محصول</label><input name="name" required maxlength="255"></div>
-<div class="full"><button type="submit">ثبت محصول</button></div></div></form></section>
+<section class="card"><h2>مدیریت محصولات</h2><p class="muted">ثبت و ویرایش محصولات در صفحه مستقل انجام می‌شود.</p><a class="btn" href="{{ route('products.index') }}">ورود به مدیریت محصولات</a></section>
 <section class="card anchor" id="targets"><h2>تعریف تارگت جدید</h2>
 <form method="post" action="{{ route('product-targets.store') }}">@csrf
 <div class="fields"><div><label>شرکت پخش</label><select name="distribution_company_id" required><option value="">انتخاب شرکت</option>@foreach($companies as $company)<option value="{{ $company->id }}">{{ $company->name }}</option>@endforeach</select></div>
-<div><label>محصول</label><select name="product_id" required><option value="">انتخاب محصول</option>@foreach($products as $product)<option value="{{ $product->id }}">{{ $product->name }} — {{ $product->brand->persian_name }} ({{ $product->brand->english_name }})</option>@endforeach</select></div>
+<div><label>محصول</label><select name="product_id" required><option value="">انتخاب محصول</option>@foreach($products as $product)<option value="{{ $product->id }}" data-company-id="{{ $product->distribution_company_id }}">{{ $product->name }} — {{ $product->brand->persian_name }} ({{ $product->brand->english_name }})</option>@endforeach</select></div>
 <div class="full"><label>عنوان تارگت</label><input name="title" placeholder="مثلاً تارگت آکشن هفته اول" required></div>
 <div><label>هدف (کارتن)</label><input type="number" step="0.001" min="0.001" name="target_quantity" required></div>
-<div><label for="start_date_jalali">از تاریخ (شمسی)</label><input id="start_date_jalali" type="text" inputmode="numeric" autocomplete="off" placeholder="۱۴۰۵/۰۹/۲۸" data-jalali-input required><input type="hidden" name="start_date" data-gregorian-value></div>
-<div><label for="end_date_jalali">تا تاریخ (شمسی)</label><input id="end_date_jalali" type="text" inputmode="numeric" autocomplete="off" placeholder="۱۴۰۵/۱۰/۳۰" data-jalali-input required><input type="hidden" name="end_date" data-gregorian-value></div>
+<div><label for="start_date_jalali">از تاریخ (شمسی)</label><input id="start_date_jalali" type="text" inputmode="numeric" autocomplete="off" placeholder="۱۴۰۵/۰۹/۲۸" data-jalali-picker required><input type="hidden" name="start_date" data-gregorian-value></div>
+<div><label for="end_date_jalali">تا تاریخ (شمسی)</label><input id="end_date_jalali" type="text" inputmode="numeric" autocomplete="off" placeholder="۱۴۰۵/۱۰/۳۰" data-jalali-picker required><input type="hidden" name="end_date" data-gregorian-value></div>
 <div class="full"><button type="submit">ثبت تارگت</button></div></div></form></section>
 </div>
 <section class="card anchor" id="targets-list"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h2 style="margin:0">تارگت‌های ثبت‌شده و بارگذاری فروش</h2><a class="btn secondary" href="{{ route('product-targets.import-sample') }}">دانلود فایل نمونه فروش (CSV)</a></div>
@@ -74,59 +70,20 @@
 </section>
 </main></div></div>
 <script>
-(function () {
-    const persian = new Intl.DateTimeFormat('fa-IR-u-ca-persian-nu-latn', {
-        year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'Asia/Tehran'
-    });
-    const digits = value => String(value).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
-        .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[.\-]/g, '/').trim();
-    const parts = date => Object.fromEntries(persian.formatToParts(date).map(p => [p.type, p.value]));
-    const iso = date => [date.getFullYear(), String(date.getMonth()+1).padStart(2,'0'), String(date.getDate()).padStart(2,'0')].join('-');
-    function jalaliParts(date) {
-        const p = parts(date);
-        return { y: Number(p.year), m: Number(p.month), d: Number(p.day) };
-    }
-    function toGregorian(value) {
-        const normalized = digits(value);
-        const match = normalized.match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})$/);
-        if (!match) throw new Error('تاریخ را به شکل سال/ماه/روز وارد کنید.');
-        const wanted = { y:+match[1], m:+match[2], d:+match[3] };
-        if (wanted.m < 1 || wanted.m > 12 || wanted.d < 1 || wanted.d > 31) throw new Error('تاریخ شمسی معتبر نیست.');
-        const start = Date.UTC(wanted.y + 621, 2, 1);
-        for (let i = 0; i < 370; i++) {
-            const candidate = new Date(start + i * 86400000);
-            const p = jalaliParts(candidate);
-            if (p.y === wanted.y && p.m === wanted.m && p.d === wanted.d) return iso(candidate);
-        }
-        throw new Error('این تاریخ شمسی معتبر نیست.');
-    }
-    function toJalali(value, withTime) {
-        if (!value) return '';
-        const date = new Date(value);
-        const p = jalaliParts(date);
-        const result = [p.y, String(p.m).padStart(2,'0'), String(p.d).padStart(2,'0')].join('/');
-        return withTime ? result + ' ' + new Intl.DateTimeFormat('fa-IR', {hour:'2-digit', minute:'2-digit', hourCycle:'h23', timeZone:'Asia/Tehran'}).format(date) : result;
-    }
-    document.querySelectorAll('[data-jalali-date], [data-jalali-datetime]').forEach(el => {
-        el.textContent = toJalali(el.getAttribute('datetime'), el.hasAttribute('data-jalali-datetime'));
-    });
-    document.querySelectorAll('form').forEach(form => {
-        const inputs = form.querySelectorAll('[data-jalali-input]');
-        if (!inputs.length) return;
-        form.addEventListener('submit', event => {
-            try {
-                inputs.forEach(input => {
-                    const hidden = input.parentElement.querySelector('[data-gregorian-value]');
-                    hidden.value = toGregorian(input.value);
-                });
-                const start = form.querySelector('[name="start_date"]')?.value;
-                const end = form.querySelector('[name="end_date"]')?.value;
-                if (start && end && end < start) throw new Error('تاریخ پایان باید مساوی یا بعد از تاریخ شروع باشد.');
-            } catch (error) {
-                event.preventDefault();
-                alert(error.message);
-            }
-        });
-    });
+(function(){
+ const companySelect=document.querySelector('[name="distribution_company_id"]');
+ const productSelect=document.querySelector('[name="product_id"]');
+ if(!companySelect||!productSelect)return;
+ const filterProducts=()=>{
+  const companyId=companySelect.value;
+  Array.from(productSelect.options).forEach((option,index)=>{
+   if(index===0)return;
+   option.hidden=!companyId||option.dataset.companyId!==companyId;
+   option.disabled=option.hidden;
+  });
+  if(productSelect.selectedOptions[0]?.disabled)productSelect.value='';
+ };
+ companySelect.addEventListener('change',filterProducts);filterProducts();
 })();
-</script></body></html>
+</script>@include('partials.jalali-date-picker')
+</body></html>

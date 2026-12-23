@@ -1,13 +1,13 @@
 <a class="{{ $active === 'dashboard' ? 'active' : '' }}" href="{{ route('product-targets.index') }}">▦ داشبورد</a>
 <div class="nav-label">اطلاعات پایه</div>
-<a href="{{ route('product-targets.index') }}#products">▣ محصولات</a>
+<a class="{{ $active === 'products' ? 'active' : '' }}" href="{{ route('products.index') }}">▣ محصولات</a>
 <a class="{{ $active === 'distribution-companies' ? 'active' : '' }}" href="{{ route('distribution-companies.index') }}">▤ شرکت‌های پخش</a>
 <a class="{{ $active === 'brands' ? 'active' : '' }}" href="{{ route('brands.index') }}">◇ مدیریت برندها</a>
 <a class="{{ $active === 'provinces' ? 'active' : '' }}" href="{{ route('provinces.index') }}">⌖ مدیریت استان‌ها</a>
 <a class="{{ $active === 'visitors' ? 'active' : '' }}" href="{{ route('visitors.index') }}">♙ مدیریت ویزیتورها</a>
 <span class="disabled">♙ کاربران و دسترسی‌ها <small class="soon">در آینده</small></span>
 <div class="nav-label">مدیریت فروش</div>
-<a href="{{ route('product-targets.index') }}#targets">◎ تعریف تارگت</a>
+<a class="{{ $active === 'general-targets' ? 'active' : '' }}" href="{{ route('general-targets.index') }}">◎ تارگت</a>
 <a href="{{ route('product-targets.index') }}#targets-list">▧ بارگذاری و سوابق فروش</a>
 <div class="nav-label">تنظیمات</div>
 <span class="disabled">✉ تنظیمات پیامک <small class="soon">در آینده</small></span>

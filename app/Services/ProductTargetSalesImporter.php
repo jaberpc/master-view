@@ -55,6 +55,13 @@ class ProductTargetSalesImporter
                 ]);
             }
 
+            if ($target->product->distribution_company_id !== null
+                && (int) $target->product->distribution_company_id !== (int) $target->distribution_company_id) {
+                throw ValidationException::withMessages([
+                    'product' => 'شرکت پخش محصول با شرکت پخش تارگت مطابقت ندارد.',
+                ]);
+            }
+
             if (count($rows) === 0) {
                 throw ValidationException::withMessages([
                     'file' => 'فایل هیچ ردیف فروش معتبری ندارد.',

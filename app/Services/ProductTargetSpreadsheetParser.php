@@ -19,9 +19,9 @@ class ProductTargetSpreadsheetParser
         }
 
         $headers = array_map(fn ($value) => $this->normalize((string) $value), $matrix[0]);
-        $visitorIndex = $this->findHeader($headers, ['کد ویزیتور', 'کدویزیتور', 'visitor code', 'visitor_code']);
+        $visitorIndex = $this->findHeader($headers, ['شناسه ویزیتور', 'کد ویزیتور', 'کدویزیتور', 'visitor code', 'visitor_code']);
         $visitorNameIndex = $this->findHeader($headers, ['ویزیتور', 'نام ویزیتور', 'نامویزیتور', 'visitor']);
-        $quantityIndex = $this->findHeader($headers, ['کارتن خالص (کارتن)', 'کارتن خالص', 'تعداد فروش', 'مقدار فروش', 'quantity', 'sales']);
+        $quantityIndex = $this->findHeader($headers, ['تعداد کارتن', 'کارتن خالص (کارتن)', 'کارتن خالص', 'تعداد فروش', 'مقدار فروش', 'quantity', 'sales']);
         $productIndex = $this->findHeader($headers, ['کد کالا', 'کد محصول', 'product code', 'product_code']);
 
         if ($visitorIndex === null && $visitorNameIndex === null) {

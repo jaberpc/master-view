@@ -3,6 +3,8 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BrandController;
 use App\Http\Controllers\ProductTargetController;
+use App\Http\Controllers\ProductController;
+use App\Http\Controllers\GeneralTargetController;
 use App\Http\Controllers\ProvinceController;
 use App\Http\Controllers\VisitorController;
 use App\Http\Controllers\DistributionCompanyController;
@@ -20,6 +22,18 @@ Route::prefix('admin')->group(function () {
     Route::middleware(['auth', 'admin.access'])->group(function () {
         Route::get('/', fn () => redirect()->route('product-targets.index'))->name('home');
         Route::get('/product-targets', [ProductTargetController::class, 'index'])->name('product-targets.index');
+        Route::get('/general-targets', [GeneralTargetController::class, 'index'])->name('general-targets.index');
+        Route::post('/general-targets', [GeneralTargetController::class, 'store'])->name('general-targets.store');
+        Route::get('/general-targets/{target}/template', [GeneralTargetController::class, 'downloadTemplate'])->name('general-targets.template');
+        Route::post('/general-targets/{target}/final-file', [GeneralTargetController::class, 'uploadFinalFile'])->name('general-targets.final-file');
+        Route::post('/general-targets/{target}/toggle-status', [GeneralTargetController::class, 'toggleStatus'])->name('general-targets.toggle-status');
+        Route::delete('/general-targets/{target}', [GeneralTargetController::class, 'destroy'])->name('general-targets.destroy');
+        Route::post('/general-targets/{target}/restore', [GeneralTargetController::class, 'restore'])->name('general-targets.restore');
+        Route::delete('/general-targets/{target}/force', [GeneralTargetController::class, 'forceDestroy'])->name('general-targets.force-destroy');
+        Route::get('/products', [ProductController::class, 'index'])->name('products.index');
+        Route::post('/products', [ProductController::class, 'store'])->name('products.store');
+        Route::put('/products/{product}', [ProductController::class, 'update'])->name('products.update');
+        Route::post('/products/{product}/toggle-status', [ProductController::class, 'toggleStatus'])->name('products.toggle-status');
         Route::get('/product-targets/import-sample', [ProductTargetController::class, 'downloadImportSample'])->name('product-targets.import-sample');
         Route::get('/distribution-companies', [DistributionCompanyController::class, 'index'])->name('distribution-companies.index');
         Route::post('/distribution-companies', [DistributionCompanyController::class, 'store'])->name('distribution-companies.store');
@@ -43,7 +57,6 @@ Route::prefix('admin')->group(function () {
         Route::put('/brands/{brand}', [BrandController::class, 'update'])->name('brands.update');
         Route::post('/brands/{brand}/toggle-status', [BrandController::class, 'toggleStatus'])->name('brands.toggle-status');
 
-        Route::post('/products', [ProductTargetController::class, 'storeProduct'])->name('products.store');
         Route::post('/product-targets', [ProductTargetController::class, 'store'])->name('product-targets.store');
         Route::post('/product-targets/{target}/imports', [ProductTargetController::class, 'import'])->name('product-targets.import');
         Route::post('/product-target-imports/{import}/void', [ProductTargetController::class, 'voidImport'])->name('product-target-imports.void');

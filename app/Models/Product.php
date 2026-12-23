@@ -12,11 +12,16 @@ class Product extends Model
 {
     use HasFactory, SoftDeletes;
 
-    protected $fillable = ['brand_id', 'code', 'name', 'is_active'];
+    protected $fillable = ['distribution_company_id', 'brand_id', 'code', 'name', 'is_active'];
 
     protected function casts(): array
     {
         return ['is_active' => 'boolean'];
+    }
+
+    public function distributionCompany(): BelongsTo
+    {
+        return $this->belongsTo(DistributionCompany::class);
     }
 
     public function brand(): BelongsTo

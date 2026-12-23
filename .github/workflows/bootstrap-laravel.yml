@@ -5,6 +5,7 @@ on:
     branches:
       - feature/laravel-foundation
       - feature/product-target-tracking
+      - feature/product-management
   workflow_dispatch:
 
 permissions:

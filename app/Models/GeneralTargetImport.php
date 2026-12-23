@@ -1,0 +1,29 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class GeneralTargetImport extends Model
+{
+    protected $fillable = [
+        'general_target_id', 'uploaded_by', 'original_filename',
+        'file_sha256', 'row_count', 'status', 'imported_at',
+    ];
+
+    protected function casts(): array
+    {
+        return ['row_count' => 'integer', 'imported_at' => 'datetime'];
+    }
+
+    public function target(): BelongsTo
+    {
+        return $this->belongsTo(GeneralTarget::class, 'general_target_id');
+    }
+
+    public function uploader(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'uploaded_by');
+    }
+}
