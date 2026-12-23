@@ -1,15 +1,15 @@
 <?php
 
-use App\\Http\\Controllers\\AuthController;
-use App\\Http\\Controllers\\BrandController;
-use App\\Http\\Controllers\\ProductTargetController;
-use App\\Http\\Controllers\\ProductController;
-use App\\Http\\Controllers\\GeneralTargetController;
-use App\\Http\\Controllers\\ProvinceController;
-use App\\Http\\Controllers\\VisitorController;
-use App\\Http\\Controllers\\VisitorPortalController;
-use App\\Http\\Controllers\\DistributionCompanyController;
-use Illuminate\\Support\\Facades\\Route;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BrandController;
+use App\Http\Controllers\ProductTargetController;
+use App\Http\Controllers\ProductController;
+use App\Http\Controllers\GeneralTargetController;
+use App\Http\Controllers\ProvinceController;
+use App\Http\Controllers\VisitorController;
+use App\Http\Controllers\VisitorPortalController;
+use App\Http\Controllers\DistributionCompanyController;
+use Illuminate\Support\Facades\Route;
 
 Route::get('/', [AuthController::class, 'visitorLogin'])->name('visitor.login');
 Route::get('/login', fn () => redirect()->route('visitor.login'))->name('login');
