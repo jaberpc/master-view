@@ -33,7 +33,7 @@ class ProductTargetController extends Controller
         return $this->companies()->pluck('distribution_companies.id')->all();
     }
 
-    public function index()
+    public function index(Request $request)
     {
         $companyIds = $this->allowedCompanyIds();
         $companies = DistributionCompany::query()->whereIn('id', $companyIds)->orderBy('name')->get();
@@ -52,7 +52,19 @@ class ProductTargetController extends Controller
             $target->import_history = $target->imports->sortByDesc('id');
         }
 
-        return view('product-targets.index', compact('companies', 'brands', 'products', 'targets'));
+        $generalTargets = GeneralTarget::query()->with(['brand', 'distributionCompany', 'allocations', 'imports.sales'])
+            ->whereIn('distribution_company_id', $companyIds)->where('status', 'active')
+            ->when($request->filled('q'), function ($q) use ($request) {
+                $term = trim($request->string('q')->toString());
+                $q->where(fn ($x) => $x->where('title', 'like', "%{$term}%")
+                    ->orWhereHas('brand', fn ($b) => $b->where('name', 'like', "%{$term}%")->orWhere('persian_name', 'like', "%{$term}%"))
+                    ->orWhereHas('distributionCompany', fn ($c) => $c->where('name', 'like', "%{$term}%")));
+            })->latest()->get();
+        foreach ($generalTargets as $target) {
+            $target->last_sales_imported_at = $target->imports->where('status', 'completed')->max('imported_at');
+            $target->sales_total = $target->imports->where('status', 'completed')->sum(fn ($i) => $i->sales->sum('quantity'));
+        }
+        return view('product-targets.index', compact('companies', 'brands', 'products', 'targets', 'generalTargets'));
     }
 
     public function downloadImportSample()
