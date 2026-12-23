@@ -44,7 +44,7 @@ button:hover,.btn:hover{filter:brightness(.96)}.secondary{background:#475569}
 @include('partials.top-header')
 <div class="layout"><aside class="sidebar"><div class="brand">مدیریت سامانه</div><nav class="nav">@include('partials.sidebar-links', ['active' => 'general-targets'])</nav></aside>
 <div class="main"><main class="wrap">
-<div class="row" style="margin-bottom:18px"><div><h1 style="font-size:23px;margin:0 0 6px">تارگت</h1><div class="muted">تعریف تارگت عمومی کارتن برای ویزیتورهای شرکت پخش</div></div></div>
+<div class="row" style="margin-bottom:18px"><div><h1 style="font-size:23px;margin:0 0 6px">تارگت</h1><div class="muted">تعریف تارگت عمومی کارتن و پوشش مشتری برای ویزیتورهای شرکت پخش</div></div></div>
 @if(session('success'))<div class="success">{{ session('success') }}</div>@endif
 @if($errors->any())<div class="errors">@foreach($errors->all() as $error)<div>{{ $error }}</div>@endforeach</div>@endif
 <section class="card"><h2 style="margin-top:0;font-size:17px">تعریف تارگت جدید</h2>
@@ -52,7 +52,7 @@ button:hover,.btn:hover{filter:brightness(.96)}.secondary{background:#475569}
 <div class="fields">
 <div><label>نام تارگت</label><input name="title" maxlength="180" required placeholder="مثلاً تارگت فروش زمستان"></div>
 <div><label>شرکت پخش</label><select name="distribution_company_id" required><option value="">انتخاب شرکت پخش</option>@foreach($companies as $company)<option value="{{ $company->id }}">{{ $company->name }}</option>@endforeach</select></div>
-<div><label>نوع تارگت</label><select name="target_type" id="target-type" required><option value="carton" @selected(old("target_type", "carton") === "carton")>کارتن</option></select></div>
+<div><label>نوع تارگت</label><select name="target_type" id="target-type" required><option value="carton" @selected(old("target_type", "carton") === "carton")>کارتن</option><option value="coverage" @selected(old("target_type") === "coverage")>پوشش مشتری</option></select></div>
 <div id="brand-field"><label for="brand-id">برند</label><select name="brand_id" id="brand-id"><option value="">انتخاب برند</option>@foreach($brands as $brand)<option value="{{ $brand->id }}" @selected(old("brand_id") == $brand->id)>{{ $brand->name }}</option>@endforeach</select></div>
 <div><label>تاریخ شروع (شمسی)</label><input type="text" data-jalali-picker data-gregorian-target="start_date" inputmode="numeric" placeholder="انتخاب تاریخ شمسی" required value="{{ old('start_date') ? old('start_date') : '' }}"></div>
 <div><label>تاریخ پایان (شمسی)</label><input type="text" data-jalali-picker data-gregorian-target="end_date" inputmode="numeric" placeholder="انتخاب تاریخ شمسی" required value="{{ old('end_date') ? old('end_date') : '' }}"></div>
@@ -78,9 +78,9 @@ button:hover,.btn:hover{filter:brightness(.96)}.secondary{background:#475569}
 </div>
 @elseif($target->status==='awaiting_file')
 <div class="row" style="margin-top:14px"><div class="small">تعداد ویزیتورهای فعال فعلی شرکت: {{ \App\Models\Visitor::where('distribution_company_id',$target->distribution_company_id)->where('is_active',true)->whereNull('deleted_at')->count() }}</div><a class="btn" href="{{ route('general-targets.template',$target) }}">دانلود فایل اکسل ویزیتورها</a></div>
-<form method="post" enctype="multipart/form-data" action="{{ route('general-targets.final-file',$target) }}" style="margin-top:14px">@csrf<label>بارگذاری فایل اکسل نهایی تکمیل‌شده</label><div class="row"><input style="max-width:420px" type="file" name="file" accept=".xlsx,.csv" required><button type="submit">بررسی و فعال‌سازی تارگت</button></div><div class="small">فقط ویزیتورهای فعال همین شرکت و شناسه‌های موجود در فایل پذیرفته می‌شوند. تعداد کارتن باید بیشتر از صفر باشد.</div></form>
+<form method="post" enctype="multipart/form-data" action="{{ route('general-targets.final-file',$target) }}" style="margin-top:14px">@csrf<label>بارگذاری فایل اکسل نهایی تکمیل‌شده</label><div class="row"><input style="max-width:420px" type="file" name="file" accept=".xlsx,.csv" required><button type="submit">بررسی و فعال‌سازی تارگت</button></div><div class="small">فقط ویزیتورهای فعال همین شرکت و شناسه‌های موجود در فایل پذیرفته می‌شوند. مقدار هدف باید بیشتر از صفر باشد.</div></form>
 @else
-<div class="small" style="margin-top:12px">تخصیص‌یافته به {{ $target->allocations->count() }} ویزیتور · مجموع هدف: {{ rtrim(rtrim(number_format((float)$target->allocations->sum('target_cartons'), 3, '.', ','), '0'), '.') }} کارتن · فایل نهایی: {{ $target->imports->last()?->original_filename ?? '—' }}</div>
+<div class="small" style="margin-top:12px">تخصیص‌یافته به {{ $target->allocations->count() }} ویزیتور · مجموع هدف: {{ rtrim(rtrim(number_format((float)$target->allocations->sum('target_cartons'), 3, '.', ','), '0'), '.') }} {{ $target->target_type === 'coverage' ? 'مشتری' : 'کارتن' }} · فایل نهایی: {{ $target->imports->last()?->original_filename ?? '—' }}</div>
 @endif
 @if(!$target->trashed())
 <div class="target-actions">
@@ -103,7 +103,7 @@ button:hover,.btn:hover{filter:brightness(.96)}.secondary{background:#475569}
     const brand = document.getElementById('brand-id');
     if (!type || !field || !brand) return;
     function syncBrandField() {
-        const needsBrand = type.value === 'carton';
+        const needsBrand = true;
         field.hidden = !needsBrand;
         brand.disabled = !needsBrand;
         brand.required = needsBrand;
