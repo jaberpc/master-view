@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Brand;
 use App\Models\DistributionCompany;
 use App\Models\GeneralTarget;
 use App\Models\GeneralTargetImport;
@@ -35,6 +36,7 @@ class GeneralTargetController extends Controller
     public function index(Request $request)
     {
         $companies = $this->companies()->orderBy('name')->get();
+        $brands = Brand::query()->where('is_active', true)->orderBy('name')->get();
         $query = GeneralTarget::query()->with(['distributionCompany', 'allocations.visitor', 'imports'])
             ->whereIn('distribution_company_id', $this->companyIds());
         if ($request->boolean('trash')) {
@@ -52,7 +54,7 @@ class GeneralTargetController extends Controller
             $query->where('distribution_company_id', (int) $request->input('distribution_company_id'));
         }
         $targets = $query->latest()->paginate(20)->withQueryString();
-        return view('general-targets.index', compact('companies', 'targets'));
+        return view('general-targets.index', compact('companies', 'brands', 'targets'));
     }
 
     public function store(Request $request)
@@ -60,6 +62,7 @@ class GeneralTargetController extends Controller
         $data = $request->validate([
             'title' => ['required', 'string', 'max:180'],
             'distribution_company_id' => ['required', 'integer', Rule::in($this->companyIds())],
+            'brand_id' => ['required', 'integer', Rule::exists('brands', 'id')->where(fn ($q) => $q->where('is_active', true))],
             'target_type' => ['required', Rule::in(['carton'])],
             'start_date' => ['required', 'date'],
             'end_date' => ['required', 'date', 'after_or_equal:start_date'],
