@@ -1,15 +1,13 @@
 <?php
 
-namespace App\\Http\\Controllers;
+namespace App\Http\Controllers;
 
-use App\\Models\\GeneralTarget;
-use App\\Models\\ProductTarget;
-use App\\Models\\ProductTargetImport;
-use App\\Models\\Visitor;
-use Illuminate\\Database\\Eloquent\\Builder;
-use Illuminate\\Http\\Request;
-use Illuminate\\Support\\Carbon;
-use Illuminate\\Support\\Facades\\DB;
+use App\Models\GeneralTarget;
+use App\Models\ProductTarget;
+use App\Models\ProductTargetImport;
+use App\Models\Visitor;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\Request;
 
 class VisitorPortalController extends Controller
 {
