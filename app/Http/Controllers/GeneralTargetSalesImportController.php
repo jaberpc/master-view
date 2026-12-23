@@ -1,17 +1,17 @@
 <?php
 
-namespace App\\Http\\Controllers;
+namespace App\Http\Controllers;
 
-use App\\Models\\Brand;
-use App\\Models\\GeneralTarget;
-use App\\Models\\GeneralTargetImport;
-use App\\Models\\GeneralTargetSale;
-use App\\Models\\Visitor;
-use App\\Services\\GeneralTargetSalesSpreadsheetParser;
-use Illuminate\\Http\\Request;
-use Illuminate\\Support\\Facades\\DB;
-use Illuminate\\Support\\Str;
-use Illuminate\\Validation\\ValidationException;
+use App\Models\Brand;
+use App\Models\GeneralTarget;
+use App\Models\GeneralTargetImport;
+use App\Models\GeneralTargetSale;
+use App\Models\Visitor;
+use App\Services\GeneralTargetSalesSpreadsheetParser;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class GeneralTargetSalesImportController extends Controller
 {
@@ -20,7 +20,7 @@ class GeneralTargetSalesImportController extends Controller
         $user = auth()->user();
         abort_unless($user->isSystemAdmin() || $user->isCompanyAdmin(), 403);
         return $user->isSystemAdmin()
-            ? \\App\\Models\\DistributionCompany::where('is_active', true)->pluck('id')->all()
+            ? \App\Models\DistributionCompany::where('is_active', true)->pluck('id')->all()
             : $user->distributionCompanies()->where('distribution_companies.is_active', true)->pluck('distribution_companies.id')->all();
     }
 
@@ -129,7 +129,7 @@ class GeneralTargetSalesImportController extends Controller
     private function key(string $v): string
     {
         $v = str_replace(['ي','ك','‌','ـ'], ['ی','ک','',''], mb_strtolower(trim($v)));
-        return preg_replace('/\\s+/u', ' ', $v) ?? $v;
+        return preg_replace('/\s+/u', ' ', $v) ?? $v;
     }
 
     private function digits(string $v): string
