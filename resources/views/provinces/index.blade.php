@@ -17,4 +17,5 @@
 <td><form class="edit" method="post" action="{{ route('provinces.update',$province) }}">@csrf @method('put')<input name="name" value="{{ $province->name }}" maxlength="100" required><input type="number" name="sort_order" min="0" max="65535" value="{{ $province->sort_order }}"><button>ذخیره</button></form></td>
 <td><form class="inline" method="post" action="{{ route('provinces.toggle-status',$province) }}" onsubmit="return confirm('وضعیت استان تغییر کند؟')">@csrf<button class="{{ $province->is_active ? 'danger' : 'secondary' }}">{{ $province->is_active ? 'غیرفعال‌سازی' : 'فعال‌سازی' }}</button></form></td></tr>@endforeach
 </tbody></table></div><p class="muted">استان‌ها حذف فیزیکی نمی‌شوند؛ غیرفعال‌سازی مانع انتخاب آن‌ها برای ویزیتورهای جدید می‌شود و سوابق قبلی را حفظ می‌کند.</p></section>
-</main></div></div></body></html>
+</main></div></div>@include('partials.jalali-date-picker')
+</body></html>
