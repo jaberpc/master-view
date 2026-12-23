@@ -62,12 +62,13 @@ class GeneralTargetController extends Controller
         $data = $request->validate([
             'title' => ['required', 'string', 'max:180'],
             'distribution_company_id' => ['required', 'integer', Rule::in($this->companyIds())],
-            'brand_id' => ['required', 'integer', Rule::exists('brands', 'id')->where(fn ($q) => $q->where('is_active', true))],
+            'brand_id' => [Rule::requiredIf(fn () => $request->input('target_type') === 'carton'), 'nullable', 'integer', Rule::exists('brands', 'id')->where(fn ($q) => $q->where('is_active', true))],
             'target_type' => ['required', Rule::in(['carton'])],
             'start_date' => ['required', 'date'],
             'end_date' => ['required', 'date', 'after_or_equal:start_date'],
             'reward_amount' => ['required', 'numeric', 'min:0', 'max:999999999999.99'],
         ]);
+        if ($data['target_type'] !== 'carton') $data['brand_id'] = null;
         $data['status'] = 'awaiting_file';
         $data['created_by'] = auth()->id();
         $target = GeneralTarget::create($data);
