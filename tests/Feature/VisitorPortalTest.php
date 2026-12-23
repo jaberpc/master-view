@@ -116,6 +116,7 @@ class VisitorPortalTest extends TestCase
             $target = GeneralTarget::create([
                 'title' => $title,
                 'distribution_company_id' => $company->id,
+                'brand_id' => $brand->id,
                 'target_type' => 'carton',
                 'start_date' => now()->subDay()->toDateString(),
                 'end_date' => now()->addDays(5)->toDateString(),
