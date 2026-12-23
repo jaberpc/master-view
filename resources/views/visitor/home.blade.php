@@ -38,7 +38,6 @@
     </a>
   @endforeach
 @endif
-@endsection
 <style>
 .mv-header{direction:rtl;display:flex;align-items:center;gap:12px;padding:8px 4px 20px;min-height:74px}
 .mv-header-greeting{flex:1;min-width:0;text-align:right}
@@ -54,3 +53,4 @@
 .mv-target-chevron{font-size:30px;color:#18244c}
 @media(max-width:380px){.mv-header .mv-title{font-size:18px}.mv-header .mv-avatar{width:52px;height:52px}.mv-summary .mv-muted{font-size:13px}}
 </style>
+@endsection
