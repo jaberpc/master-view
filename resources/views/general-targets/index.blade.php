@@ -30,7 +30,12 @@ button:hover,.btn:hover{filter:brightness(.96)}.secondary{background:#475569}
 .row{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
 .pill{border-radius:20px;padding:5px 10px;background:#fef3c7;color:#92400e;font-size:11px}
 .pill.active{background:#dcfce7;color:#166534}.pill.inactive{background:#e2e8f0;color:#475569}
-.filters{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:10px;align-items:end}
+.filters{display:grid;grid-template-columns:minmax(220px,2fr) minmax(150px,1fr) minmax(150px,1fr) auto;gap:10px;align-items:end}
+.filter-actions{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.target-actions{display:flex;direction:ltr;justify-content:flex-start;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px}
+.target-actions form{margin:0}.target-actions button{min-width:120px}
+.danger{background:#b91c1c}
+.jalali-date{text-align:right;direction:ltr}
 @media(max-width:850px){.layout{display:block}.sidebar{position:relative;width:100%;height:auto;max-height:42vh;overflow-y:auto;flex:auto;border-left:0;border-bottom:1px solid #e2e8f0}.fields,.filters{grid-template-columns:1fr}.wrap{margin:18px auto}}
 @media(max-width:520px){.top{gap:10px;padding:14px 4%;flex-wrap:wrap}.top-account{gap:8px}.top-user{max-width:145px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
 </style>
@@ -48,35 +53,78 @@ button:hover,.btn:hover{filter:brightness(.96)}.secondary{background:#475569}
 <div><label>نام تارگت</label><input name="title" maxlength="180" required placeholder="مثلاً تارگت فروش زمستان"></div>
 <div><label>شرکت پخش</label><select name="distribution_company_id" required><option value="">انتخاب شرکت پخش</option>@foreach($companies as $company)<option value="{{ $company->id }}">{{ $company->name }}</option>@endforeach</select></div>
 <div><label>نوع تارگت</label><select name="target_type" required><option value="carton">کارتن</option></select></div>
-<div><label>تاریخ شروع</label><input type="date" name="start_date" required value="{{ old('start_date') }}"></div>
-<div><label>تاریخ پایان</label><input type="date" name="end_date" required value="{{ old('end_date') }}"></div>
+<div><label>تاریخ شروع (شمسی)</label><input type="text" class="jalali-date" data-target="start_date" inputmode="numeric" placeholder="۱۴۰۵/۰۱/۰۱" required value="{{ old('start_date') ? old('start_date') : '' }}"></div>
+<div><label>تاریخ پایان (شمسی)</label><input type="text" class="jalali-date" data-target="end_date" inputmode="numeric" placeholder="۱۴۰۵/۱۲/۲۹" required value="{{ old('end_date') ? old('end_date') : '' }}"></div>
+<input type="hidden" name="start_date" id="start_date">
+<input type="hidden" name="end_date" id="end_date">
 <div><label>پاداش هر ویزیتور (تومان)</label><input type="number" name="reward_amount" min="0" step="1000" required value="{{ old('reward_amount', 0) }}" placeholder="مثلاً 5000000"></div>
 <div style="align-self:end"><button type="submit">ایجاد تارگت و آماده‌سازی فایل</button></div>
 </div>
 </form><p class="small">پس از ایجاد، فایل اکسل ویزیتورهای فعال شرکت پخش تولید می‌شود. تا بارگذاری فایل تکمیل‌شده، هیچ تارگتی برای کاربران فعال نخواهد شد.</p></section>
-<section class="card"><div class="row"><h2 style="margin-top:0;font-size:17px">جستجو و فیلتر تارگت‌ها</h2>@if(auth()->user()->isSystemAdmin())<a class="btn secondary" href="{{ route('general-targets.index', request()->boolean('trash') ? [] : ['trash' => 1]) }}">{{ request()->boolean('trash') ? 'بازگشت به تارگت‌ها' : 'زباله‌دان' }}</a>@endif</div>
+<section class="card"><h2 style="margin-top:0;font-size:17px">جستجو و فیلتر تارگت‌ها</h2>
 <form method="get" class="filters">@if(request()->boolean('trash'))<input type="hidden" name="trash" value="1">@endif<div><label>جستجو</label><input name="q" value="{{ request('q') }}" placeholder="نام تارگت یا شرکت پخش"></div>
 <div><label>شرکت پخش</label><select name="distribution_company_id"><option value="">همه شرکت‌ها</option>@foreach($companies as $company)<option value="{{ $company->id }}" @selected(request('distribution_company_id') == $company->id)>{{ $company->name }}</option>@endforeach</select></div>
 <div><label>وضعیت</label><select name="status"><option value="">همه وضعیت‌ها</option><option value="awaiting_file" @selected(request('status')==='awaiting_file')>منتظر فایل نهایی</option><option value="active" @selected(request('status')==='active')>فعال</option><option value="inactive" @selected(request('status')==='inactive')>غیرفعال</option></select></div>
-<button type="submit">جستجو</button></form>
+<div class="filter-actions"><button type="submit">جستجو</button>@if(auth()->user()->isSystemAdmin())<a class="btn secondary" href="{{ route('general-targets.index', request()->boolean('trash') ? [] : ['trash' => 1]) }}">{{ request()->boolean('trash') ? 'بازگشت به تارگت‌ها' : 'زباله‌دان' }}</a>@endif</div></form>
 @forelse($targets as $target)
 <div class="target">
 <div class="row"><div><strong>{{ $target->title }}</strong><div class="small">{{ $target->distributionCompany->name }} · نوع: کارتن · شروع: {{ $target->start_date?->format('Y/m/d') }} · پایان: {{ $target->end_date?->format('Y/m/d') }} · پاداش هر نفر: {{ number_format((float)$target->reward_amount, 0) }} تومان</div></div>
 <span class="pill {{ $target->status==='active'?'active':($target->status==='inactive'?'inactive':'') }}">{{ $target->status==='awaiting_file'?'منتظر فایل نهایی':($target->status==='active'?'فعال':($target->status==='inactive'?'غیرفعال':'پیش‌نویس')) }}</span></div>
 @if($target->trashed())
-<form method="post" action="{{ route('general-targets.restore',$target->id) }}" style="margin-top:12px">@csrf<button type="submit">بازیابی تارگت</button></form>
+<div class="target-actions">
+<form method="post" action="{{ route('general-targets.restore',$target->id) }}">@csrf<button type="submit">بازیابی تارگت</button></form>
+<form method="post" action="{{ route('general-targets.force-destroy',$target->id) }}" onsubmit="return confirm('حذف دائمی و غیرقابل‌بازگشت این تارگت و تمام تخصیص‌ها و سوابق واردسازی آن انجام شود؟')">@csrf @method('DELETE')<button class="danger" type="submit">حذف کامل و دائمی</button></form>
+</div>
 @elseif($target->status==='awaiting_file')
 <div class="row" style="margin-top:14px"><div class="small">تعداد ویزیتورهای فعال فعلی شرکت: {{ \App\Models\Visitor::where('distribution_company_id',$target->distribution_company_id)->where('is_active',true)->whereNull('deleted_at')->count() }}</div><a class="btn" href="{{ route('general-targets.template',$target) }}">دانلود فایل اکسل ویزیتورها</a></div>
 <form method="post" enctype="multipart/form-data" action="{{ route('general-targets.final-file',$target) }}" style="margin-top:14px">@csrf<label>بارگذاری فایل اکسل نهایی تکمیل‌شده</label><div class="row"><input style="max-width:420px" type="file" name="file" accept=".xlsx,.csv" required><button type="submit">بررسی و فعال‌سازی تارگت</button></div><div class="small">فقط ویزیتورهای فعال همین شرکت و شناسه‌های موجود در فایل پذیرفته می‌شوند. تعداد کارتن باید بیشتر از صفر باشد.</div></form>
 @else
 <div class="small" style="margin-top:12px">تخصیص‌یافته به {{ $target->allocations->count() }} ویزیتور · مجموع هدف: {{ rtrim(rtrim(number_format((float)$target->allocations->sum('target_cartons'), 3, '.', ','), '0'), '.') }} کارتن · فایل نهایی: {{ $target->imports->last()?->original_filename ?? '—' }}</div>
-<form method="post" action="{{ route('general-targets.toggle-status',$target) }}" style="margin-top:12px" onsubmit="return confirm('وضعیت تارگت تغییر کند؟ سوابق حفظ می‌شوند و در حالت غیرفعال ثبت فروش جدید متوقف می‌شود.')">@csrf<button class="{{ $target->status==='active'?'secondary':'' }}" type="submit">{{ $target->status==='active'?'غیرفعال‌سازی تارگت':'فعال‌سازی مجدد تارگت' }}</button></form>
 @endif
 @if(!$target->trashed())
-<form method="post" action="{{ route('general-targets.destroy',$target) }}" style="margin-top:12px" onsubmit="return confirm('تارگت به زباله‌دان منتقل شود؟ اطلاعات، تخصیص‌ها و فایل‌های آن حفظ می‌شوند و امکان بازیابی توسط مدیر سیستم وجود دارد.')">@csrf @method('DELETE')<button class="secondary" type="submit">انتقال به زباله‌دان</button></form>
+<div class="target-actions">
+@if(in_array($target->status, ['active','inactive'], true))
+<form method="post" action="{{ route('general-targets.toggle-status',$target) }}" onsubmit="return confirm('وضعیت تارگت تغییر کند؟')">@csrf<button class="{{ $target->status==='active'?'secondary':'' }}" type="submit">{{ $target->status==='active'?'غیرفعال‌سازی':'فعال‌سازی' }}</button></form>
+@endif
+<form method="post" action="{{ route('general-targets.destroy',$target) }}" onsubmit="return confirm('تارگت به زباله‌دان منتقل شود؟ اطلاعات و تخصیص‌ها حفظ می‌شوند.')">@csrf @method('DELETE')<button class="danger" type="submit">انتقال به زباله‌دان</button></form>
+</div>
 @endif
 </div>
 @empty<div class="muted" style="padding:18px 0">تارگتی مطابق فیلترها پیدا نشد.</div>@endforelse
 <div style="margin-top:16px">{{ $targets->links() }}</div>
 </section></main></div></div>
-</body></html>
+
+<script>
+(function(){
+ const digits=s=>String(s||'').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+ function jalaliToGregorian(jy,jm,jd){
+  jy+=1595;
+  let days=-355668+365*jy+Math.floor(jy/33)*8+Math.floor(((jy%33)+3)/4)+jd+(jm<7?(jm-1)*31:((jm-7)*30)+186);
+  let gy=400*Math.floor(days/146097);days%=146097;
+  if(days>36524){gy+=100*Math.floor(--days/36524);days%=36524;if(days>=365)days++;}
+  gy+=4*Math.floor(days/1461);days%=1461;
+  if(days>365){gy+=Math.floor((days-1)/365);days=(days-1)%365;}
+  let gd=days+1;
+  const leap=(gy%4===0&&gy%100!==0)||gy%400===0;
+  const md=[0,31,leap?29:28,31,30,31,30,31,31,30,31,30,31];
+  let gm=1;while(gm<=12&&gd>md[gm]){gd-=md[gm];gm++;}
+  return [gy,gm,gd];
+ }
+ document.querySelectorAll('form').forEach(form=>{
+  if(!form.querySelector('.jalali-date'))return;
+  form.addEventListener('submit',e=>{
+   for(const input of form.querySelectorAll('.jalali-date')){
+    const raw=digits(input.value).trim().replace(/-/g,'/');
+    const m=raw.match(/^(\\d{4})\\/(\\d{1,2})\\/(\\d{1,2})$/);
+    if(!m){e.preventDefault();input.setCustomValidity('تاریخ را به شکل شمسی ۱۴۰۵/۰۱/۰۱ وارد کنید.');input.reportValidity();return;}
+    input.setCustomValidity('');
+    const jy=+m[1],jm=+m[2],jd=+m[3];
+    if(jm<1||jm>12||jd<1||jd>(jm<=6?31:(jm<=11?30:30))){e.preventDefault();input.setCustomValidity('تاریخ شمسی معتبر نیست.');input.reportValidity();return;}
+    const [gy,gm,gd]=jalaliToGregorian(jy,jm,jd);
+    const hidden=form.querySelector('#'+input.dataset.target);
+    hidden.value=gy+'-'+String(gm).padStart(2,'0')+'-'+String(gd).padStart(2,'0');
+   }
+  });
+ });
+})();
+</script></body></html>
