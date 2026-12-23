@@ -62,13 +62,13 @@ class GeneralTargetController extends Controller
         $data = $request->validate([
             'title' => ['required', 'string', 'max:180'],
             'distribution_company_id' => ['required', 'integer', Rule::in($this->companyIds())],
-            'brand_id' => [Rule::requiredIf(fn () => $request->input('target_type') === 'carton'), 'nullable', 'integer', Rule::exists('brands', 'id')->where(fn ($q) => $q->where('is_active', true))],
-            'target_type' => ['required', Rule::in(['carton'])],
+            'brand_id' => ['required', 'nullable', 'integer', Rule::exists('brands', 'id')->where(fn ($q) => $q->where('is_active', true))],
+            'target_type' => ['required', Rule::in(['carton', 'coverage'])],
             'start_date' => ['required', 'date'],
             'end_date' => ['required', 'date', 'after_or_equal:start_date'],
             'reward_amount' => ['required', 'numeric', 'min:0', 'max:999999999999.99'],
         ]);
-        if ($data['target_type'] !== 'carton') $data['brand_id'] = null;
+        
         $data['status'] = 'awaiting_file';
         $data['created_by'] = auth()->id();
         $target = GeneralTarget::create($data);
@@ -93,7 +93,7 @@ class GeneralTargetController extends Controller
         $zip->addFromString('_rels/.rels', '<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>');
         $zip->addFromString('xl/workbook.xml', '<?xml version="1.0" encoding="UTF-8"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="تارگت کاربران" sheetId="1" r:id="rId1"/></sheets></workbook>');
         $zip->addFromString('xl/_rels/workbook.xml.rels', '<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>');
-        $headers = ['شناسه ویزیتور', 'کد ویزیتور سامانه', 'کد ویزیتور گزارش', 'نام و نام خانوادگی', 'استان', 'تعداد کارتن'];
+        $headers = ['شناسه ویزیتور', 'کد ویزیتور سامانه', 'کد ویزیتور گزارش', 'نام و نام خانوادگی', 'استان', $target->target_type === 'coverage' ? 'تعداد پوشش مشتری' : 'تعداد کارتن'];
         $rows = [$headers];
         foreach ($visitors as $visitor) $rows[] = [(string)$visitor->id, (string)$visitor->visitor_code, (string)$visitor->report_visitor_code, trim($visitor->first_name.' '.$visitor->last_name), (string)($visitor->province?->name ?? ''), ''];
         $xmlRows = '';
@@ -130,7 +130,7 @@ class GeneralTargetController extends Controller
             $code = trim((string)($row['visitor_code'] ?? ''));
             $qty = $row['quantity'] ?? null;
             if ($code === '' || !is_numeric($qty) || !is_finite((float)$qty) || (float)$qty <= 0) {
-                $errors[] = "ردیف {$line}: شناسه/کد ویزیتور یا تعداد کارتن خالی و نامعتبر است.";
+                $errors[] = "ردیف {$line}: شناسه/کد ویزیتور یا تعداد هدف خالی و نامعتبر است.";
                 continue;
             }
             if (isset($seen[$code])) { $errors[] = "ردیف {$line}: ویزیتور تکراری است."; continue; }
