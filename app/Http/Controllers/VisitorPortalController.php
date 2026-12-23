@@ -74,6 +74,15 @@ class VisitorPortalController extends Controller
                 ->where('general_target_imports.status', 'completed')
                 ->where('general_target_sales.visitor_id', $visitor->id)
                 ->whereBetween('general_target_imports.imported_at', [$target->start_date->copy()->startOfDay(), $target->end_date->copy()->endOfDay()])
+                ->whereIn('general_target_imports.id', function ($query) use ($target) {
+                    $query->select('id')
+                        ->from('general_target_imports')
+                        ->where('general_target_id', $target->id)
+                        ->where('status', 'completed')
+                        ->orderByDesc('imported_at')
+                        ->orderByDesc('id')
+                        ->limit(1);
+                })
                 ->sum('general_target_sales.quantity');
             $target->last_sales_imported_at = $target->imports->max('imported_at');
             $target->progress_percent = $target->target_quantity > 0 ? min(100, (int) round(($target->achieved_quantity / $target->target_quantity) * 100)) : 0;
