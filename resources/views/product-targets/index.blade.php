@@ -85,4 +85,5 @@
  };
  companySelect.addEventListener('change',filterProducts);filterProducts();
 })();
-</script></body></html>
+</script>@include('partials.jalali-date-picker')
+</body></html>
