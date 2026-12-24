@@ -33,7 +33,7 @@
 <div class="fields">
 <div><label>نام فارسی برند</label><input name="persian_name" value="{{ old('persian_name') }}" maxlength="150" required></div>
 <div><label>نام انگلیسی برند</label><input name="english_name" value="{{ old('english_name') }}" maxlength="150" required dir="ltr"></div>
-<div><label>کد برند</label><input name="code" value="{{ old('code') }}" maxlength="50" required dir="ltr" placeholder="ACTION"></div>
+<div><label>کد برند</label><input name="code" value="{{ old('code') }}" maxlength="50" required dir="ltr" placeholder="Dr. Bone"><div class="help">فاصله در کد برند مجاز است؛ کد را مطابق نام درج‌شده در فایل اکسل وارد کنید.</div></div>
 <div><label>لوگوی برند (PNG/JPG/WebP، حداکثر ۲ مگابایت)</label><input type="file" name="logo" accept=".png,.jpg,.jpeg,.webp" required></div>
 <div><label>وب‌سایت رسمی (اختیاری)</label><input type="url" name="website_url" value="{{ old('website_url') }}" dir="ltr" placeholder="https://example.com"></div>
 <div><label>ترتیب نمایش</label><input type="number" name="sort_order" min="0" max="65535" value="{{ old('sort_order', 0) }}"></div>
@@ -48,7 +48,7 @@
 <td><form class="edit" method="post" enctype="multipart/form-data" action="{{ route('brands.update',$brand) }}">@csrf @method('put')
 <input name="persian_name" value="{{ $brand->persian_name }}" maxlength="150" required aria-label="نام فارسی">
 <input name="english_name" value="{{ $brand->english_name }}" maxlength="150" required dir="ltr" aria-label="نام انگلیسی">
-<input name="code" value="{{ $brand->code }}" maxlength="50" required dir="ltr" aria-label="کد برند">
+<input name="code" value="{{ $brand->code }}" maxlength="50" required dir="ltr" aria-label="کد برند"><div class="help">فاصله در کد برند مجاز است.</div>
 <input type="file" name="logo" accept=".png,.jpg,.jpeg,.webp" aria-label="لوگوی جدید">
 <input type="url" name="website_url" value="{{ $brand->website_url }}" dir="ltr" placeholder="وب‌سایت">
 <input type="number" name="sort_order" min="0" max="65535" value="{{ $brand->sort_order }}">
