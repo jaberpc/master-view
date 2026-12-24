@@ -68,6 +68,61 @@ class ProductTargetController extends Controller
         return view('product-targets.index', compact('companies', 'brands', 'products', 'targets', 'generalTargets'));
     }
 
+    public function downloadAllocationTemplate(ProductTarget $target)
+    {
+        abort_unless(in_array((int) $target->distribution_company_id, $this->allowedCompanyIds(), true), 403);
+        abort_unless(! $target->is_active, 409, 'تخصیص این تارگت قبلاً نهایی شده است.');
+        $visitors = Visitor::query()->where('distribution_company_id', $target->distribution_company_id)
+            ->where('is_active', true)->whereNull('deleted_at')
+            ->whereHas('user', fn ($q) => $q->where('is_active', true)->where('role', 'visitor'))
+            ->with('province:id,name')->orderBy('visitor_code')
+            ->get(['id', 'province_id', 'visitor_code', 'report_visitor_code', 'first_name', 'last_name']);
+        $csv = "\xEF\xBB\xBF"."شناسه ویزیتور,کد ویزیتور سامانه,کد ویزیتور گزارش,نام و نام خانوادگی,استان,تعداد کارتن\r\n";
+        foreach ($visitors as $visitor) {
+            $fields = [$visitor->id, $visitor->visitor_code, $visitor->report_visitor_code,
+                trim($visitor->first_name.' '.$visitor->last_name), $visitor->province?->name ?? '', ''];
+            $csv .= implode(',', array_map(fn ($v) => '"'.str_replace('"', '""', (string) $v).'"', $fields))."\r\n";
+        }
+        return response()->streamDownload(static function () use ($csv) { echo $csv; },
+            'product-target-'.$target->id.'-allocation.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    public function uploadAllocationFile(Request $request, ProductTarget $target, ProductTargetSpreadsheetParser $parser)
+    {
+        abort_unless(in_array((int) $target->distribution_company_id, $this->allowedCompanyIds(), true), 403);
+        abort_unless(! $target->is_active, 409, 'تخصیص این تارگت قبلاً نهایی شده است.');
+        $request->validate(['file' => ['required', 'file', 'max:10240', 'mimes:xlsx,csv']]);
+        $file = $request->file('file');
+        $rows = $parser->parse($file->getRealPath(), strtolower($file->getClientOriginalExtension()), 'carton');
+        $validated = []; $errors = [];
+        foreach ($rows as $i => $row) {
+            $id = trim((string) ($row['visitor_code'] ?? ''));
+            $qty = $row['quantity'] ?? null;
+            if ($id === '' || ! ctype_digit($id) || ! is_numeric($qty) || ! is_finite((float) $qty) || (float) $qty <= 0) {
+                $errors[] = 'ردیف '.($i + 2).': شناسه ویزیتور یا هدف کارتن نامعتبر است.'; continue;
+            }
+            if (isset($validated[$id])) { $errors[] = 'ردیف '.($i + 2).': ویزیتور تکراری است.'; continue; }
+            $validated[$id] = (float) $qty;
+        }
+        if ($errors) throw ValidationException::withMessages(['file' => $errors]);
+        if (! $validated) throw ValidationException::withMessages(['file' => 'فایل هیچ تخصیص معتبری ندارد.']);
+        $visitors = Visitor::query()->where('distribution_company_id', $target->distribution_company_id)
+            ->where('is_active', true)->whereNull('deleted_at')
+            ->whereHas('user', fn ($q) => $q->where('is_active', true)->where('role', 'visitor'))
+            ->whereIn('id', array_keys($validated))->get()->keyBy('id');
+        $unknown = array_diff(array_keys($validated), $visitors->keys()->map(fn ($id) => (string) $id)->all());
+        if ($unknown) throw ValidationException::withMessages(['file' => 'شناسه ویزیتور نامعتبر یا متعلق به شرکت دیگری است: '.implode('، ', $unknown)]);
+        DB::transaction(function () use ($target, $validated, $file) {
+            $locked = ProductTarget::query()->lockForUpdate()->findOrFail($target->id);
+            abort_unless(! $locked->is_active, 409);
+            foreach ($validated as $visitorId => $quantity) {
+                ProductTargetVisitor::create(['product_target_id' => $locked->id, 'visitor_id' => $visitorId, 'target_quantity' => $quantity]);
+            }
+            $locked->update(['is_active' => true]);
+        }, 3);
+        return back()->with('success', 'تخصیص اهداف تأیید شد و تارگت برای ویزیتورهای فایل فعال شد.');
+    }
+
     public function downloadImportSample()
     {
         $csv = "\xEF\xBB\xBF"
@@ -96,13 +151,15 @@ class ProductTargetController extends Controller
                 ),
             ],
             'title' => ['required', 'string', 'max:180'],
-            'target_quantity' => ['required', 'numeric', 'gt:0'],
+            'reward_amount' => ['required', 'numeric', 'min:0', 'max:999999999999.99'],
             'start_date' => ['required', 'date'],
             'end_date' => ['required', 'date', 'after_or_equal:start_date'],
         ]);
+        $data['target_quantity'] = 0;
+        $data['is_active'] = false;
         $data['created_by'] = auth()->id();
-        ProductTarget::create($data);
-        return back()->with('success', 'تارگت محصول ثبت شد.');
+        $target = ProductTarget::create($data);
+        return back()->with('success', 'تارگت ایجاد شد؛ ابتدا فایل تخصیص اهداف ویزیتورها را دریافت و تکمیل کنید.')->with('allocation_target_id', $target->id);
     }
 
     public function import(
