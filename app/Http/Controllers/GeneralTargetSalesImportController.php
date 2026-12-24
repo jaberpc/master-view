@@ -40,8 +40,7 @@ class GeneralTargetSalesImportController extends Controller
         $errors = [];
         if ($targets->count() !== count(array_unique($ids))) $errors[] = 'یکی از تارگت‌های انتخابی وجود ندارد، فعال نیست یا دسترسی به آن ندارید.';
 
-        $brandIds = $targets->pluck('brand_id')->filter()->unique()->values();
-        $brands = Brand::query()->whereIn('id', $brandIds)->where('is_active', true)->get();
+        $brands = Brand::query()->where('is_active', true)->get();
         $brandMap = [];
         foreach ($brands as $b) foreach ([$b->name, $b->persian_name, $b->english_name, $b->code] as $n) {
             if (trim((string) $n) !== '') $brandMap[$this->key($n)] = $b;
@@ -64,8 +63,8 @@ class GeneralTargetSalesImportController extends Controller
         $prepared = [];
         foreach ($rows as $row) {
             $line = $row['line'];
-            if ($row['visitor_code'] === '' || $row['brand'] === '' || $row['quantity'] === null || !is_finite((float) $row['quantity']) || $row['quantity'] < 0) {
-                $errors[] = "ردیف {$line}: کد ویزیتور، برند یا شاخص تحقق (فروش کارتن خالص یا پوشش مشتری) خالی/نامعتبر است.";
+            if ($row['visitor_code'] === '' || $row['brand'] === '') {
+                $errors[] = "ردیف {$line}: کد ویزیتور یا برند خالی است.";
                 continue;
             }
             $duplicateKey = $row['visitor_code'].'|'.$row['brand_key'];
@@ -76,17 +75,35 @@ class GeneralTargetSalesImportController extends Controller
             $seen[$duplicateKey] = true;
             $brand = $brandMap[$row['brand_key']] ?? null;
             if (!$brand) { $errors[] = "ردیف {$line}: برند «{$row['brand']}» در سامانه پیدا نشد یا فعال نیست."; continue; }
-            $matchingTargets = $targets->filter(fn ($t) => (int) $t->brand_id === (int) $brand->id && $t->target_type === $row['target_type']);
-            if ($matchingTargets->count() !== 1) {
-                $errors[] = "ردیف {$line}: برای برند «{$row['brand']}» و نوع شاخص انتخاب‌شده باید دقیقاً یک تارگت فعال انتخاب شده باشد.";
+
+            $brandTargets = $targets->filter(fn ($t) => (int) $t->brand_id === (int) $brand->id);
+            if ($brandTargets->isEmpty()) {
+                $errors[] = "ردیف {$line}: برای برند «{$row['brand']}» تارگت انتخاب‌شده‌ای وجود ندارد.";
                 continue;
             }
-            $target = $matchingTargets->first();
-            $visitor = $visitorMap[$target->distribution_company_id.':'.$row['visitor_code']] ?? null;
-            if (!$visitor) { $errors[] = "ردیف {$line}: کد ویزیتور در شرکت پخش تارگت پیدا نشد یا ویزیتور غیرفعال است."; continue; }
-            $allocation = $target->allocations->firstWhere('visitor_id', $visitor->id);
-            if (!$allocation || !$allocation->is_active) { $errors[] = "ردیف {$line}: این ویزیتور در تارگت انتخاب‌شده تخصیص فعال ندارد."; continue; }
-            $prepared[] = ['target' => $target, 'visitor' => $visitor, 'quantity' => $row['quantity'], 'line' => $line];
+
+            foreach ($brandTargets as $target) {
+                $quantity = $target->target_type === 'coverage'
+                    ? $row['coverage_quantity']
+                    : ($target->target_type === 'carton' ? $row['carton_quantity'] : null);
+                if ($quantity === null || !is_finite((float) $quantity) || $quantity < 0) {
+                    $metric = $target->target_type === 'coverage' ? 'پوشش مشتری' : 'فروش کارتن خالص';
+                    $errors[] = "ردیف {$line}: مقدار ستون «{$metric}» خالی یا نامعتبر است.";
+                    continue;
+                }
+
+                $visitor = $visitorMap[$target->distribution_company_id.':'.$row['visitor_code']] ?? null;
+                if (!$visitor) {
+                    $errors[] = "ردیف {$line}: کد ویزیتور در شرکت پخش تارگت «{$target->title}» پیدا نشد یا ویزیتور غیرفعال است.";
+                    continue;
+                }
+                $allocation = $target->allocations->firstWhere('visitor_id', $visitor->id);
+                if (!$allocation || !$allocation->is_active) {
+                    $errors[] = "ردیف {$line}: این ویزیتور در تارگت «{$target->title}» تخصیص فعال ندارد.";
+                    continue;
+                }
+                $prepared[] = ['target' => $target, 'visitor' => $visitor, 'quantity' => $quantity, 'line' => $line];
+            }
         }
         foreach ($targets as $target) {
             if ($target->imports()->where('file_sha256', $hash)->exists()) $errors[] = "فایل قبلاً برای تارگت «{$target->title}» ثبت شده است.";
@@ -126,7 +143,18 @@ class GeneralTargetSalesImportController extends Controller
         DB::transaction(function () use ($import, $data) {
             $locked = GeneralTargetImport::query()->lockForUpdate()->findOrFail($import->id);
             if ($locked->status !== 'completed') throw ValidationException::withMessages(['import' => 'این بارگذاری قبلاً باطل شده است.']);
+            $targetId = $locked->general_target_id;
             $locked->update(['status' => 'voided', 'voided_at' => now(), 'voided_by' => auth()->id(), 'void_reason' => $data['reason']]);
+
+            // If the active snapshot is voided, restore the latest previously superseded snapshot.
+            $hasActiveSnapshot = GeneralTargetImport::query()
+                ->where('general_target_id', $targetId)->where('status', 'completed')->exists();
+            if (!$hasActiveSnapshot) {
+                $previous = GeneralTargetImport::query()
+                    ->where('general_target_id', $targetId)->where('status', 'superseded')
+                    ->orderByDesc('imported_at')->orderByDesc('id')->lockForUpdate()->first();
+                if ($previous) $previous->update(['status' => 'completed']);
+            }
         }, 3);
         return back()->with('success', 'بارگذاری باطل شد و از محاسبه فروش خارج شد.');
     }
