@@ -50,7 +50,7 @@ class ProductTargetSalesImporter
                 ]);
             }
 
-            if ($target->allocations->isEmpty()) {
+            if ($target->allocations->isEmpty() && (float) $target->target_quantity <= 0) {
                 throw ValidationException::withMessages([
                     'target' => 'برای این تارگت هنوز فایل تخصیص اهداف ویزیتورها تأیید نشده است.',
                 ]);
@@ -144,7 +144,7 @@ class ProductTargetSalesImporter
             }
 
             $allocatedVisitorIds = $target->allocations->pluck('visitor_id')->map(fn ($id) => (int) $id)->all();
-            $unallocatedCodes = $visitors->filter(fn ($visitor) => ! in_array((int) $visitor->id, $allocatedVisitorIds, true))
+            $unallocatedCodes = $allocatedVisitorIds === [] ? [] : $visitors->filter(fn ($visitor) => ! in_array((int) $visitor->id, $allocatedVisitorIds, true))
                 ->keys()->all();
             if ($unallocatedCodes !== []) {
                 throw ValidationException::withMessages([
