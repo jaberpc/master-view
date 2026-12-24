@@ -70,7 +70,7 @@ button:hover,.btn:hover{filter:brightness(.96)}.secondary{background:#475569}
 @forelse($targets as $target)
 <div class="target">
 <div class="row"><div><strong>{{ $target->title }}</strong><div class="small">{{ $target->distributionCompany->name }} · نوع: {{ $target->target_type === "coverage" ? "پوشش مشتری" : ($target->target_type === "carton" ? "کارتن" : $target->target_type) }}@if($target->brand) · برند: {{ $target->brand->name }}@endif · شروع: <time data-jalali-date datetime="{{ $target->start_date?->format('Y-m-d') }}">{{ $target->start_date?->format('Y/m/d') }}</time> · پایان: <time data-jalali-date datetime="{{ $target->end_date?->format('Y-m-d') }}">{{ $target->end_date?->format('Y/m/d') }}</time> · پاداش هر نفر: {{ number_format((float)$target->reward_amount, 0) }} تومان</div></div>
-<span class="pill {{ $target->status==='active'?'active':($target->status==='inactive'?'inactive':'') }}">{{ $target->status==='awaiting_file'?'منتظر فایل نهایی':($target->status==='active'?'فعال':($target->status==='inactive'?'غیرفعال':'پیش‌نویس')) }}</span></div>
+<span class="pill {{ $target->status==='active' && $target->end_date && $target->end_date->lt(now()->startOfDay()) ? 'inactive' : ($target->status==='active'?'active':($target->status==='inactive'?'inactive':'')) }}">{{ $target->status==='awaiting_file'?'منتظر فایل نهایی':($target->status==='active' && $target->end_date && $target->end_date->lt(now()->startOfDay())?'پایان‌یافته':($target->status==='active'?'فعال':($target->status==='inactive'?'غیرفعال':'پیش‌نویس'))) }}</span></div>
 @if($target->trashed())
 <div class="target-actions">
 <form method="post" action="{{ route('general-targets.restore',$target->id) }}">@csrf<button type="submit">بازیابی تارگت</button></form>
