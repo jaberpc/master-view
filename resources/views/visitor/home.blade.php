@@ -7,7 +7,7 @@
 .tc-body{display:flex;align-items:center;gap:8px;margin:6px 0}
 .tc-side{width:82px;flex:none;text-align:center}.tc-side img{max-width:100%;max-height:48px;object-fit:contain;margin:auto}
 .tc-info{flex:1;font-size:12px;color:#3b4266;border-inline:1px solid #e3e6f3;padding:0 8px}.tc-info div{display:flex;align-items:center;gap:5px;margin:5px 0}
-.tc .ring{width:66px;height:66px}.tc .ring b{font-size:15px}
+.tc-progress{width:66px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}.tc-brand-name{display:block;max-width:90px;font-size:10px;line-height:1.2;text-align:center;direction:ltr;white-space:normal;overflow-wrap:anywhere;color:#263b68}.tc .ring{width:66px;height:66px}.tc .ring b{font-size:15px}
 .stamp{display:flex;align-items:center;justify-content:center;width:74px;height:74px;margin:auto;box-sizing:border-box;border-radius:50%;transform:rotate(-12deg);border:4px double #118a2b;outline:1.5px dashed #118a2b;outline-offset:2px;color:#118a2b;font-weight:700;font-size:13px;line-height:1.5;text-align:center;padding:4px}
 .tc .pill{display:flex;align-items:center;gap:6px;justify-content:center;font-size:12px;padding:4px 10px}
 .upd{display:flex;align-items:center;gap:10px;background:#e3e8ff;border-radius:18px;padding:10px 14px;font-size:13px}
