@@ -21,7 +21,7 @@ class AuthController extends Controller
     public function adminLogin()
     {
         if (auth()->check() && !auth()->user()->isVisitor()) {
-            return redirect()->route('product-targets.index');
+            return redirect()->route('admin.dashboard');
         }
         return view('auth.admin-login');
     }
