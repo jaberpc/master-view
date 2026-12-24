@@ -32,16 +32,7 @@
 @if($errors->any())<div class="errors">@foreach($errors->all() as $error)<div>{{ $error }}</div>@endforeach</div>@endif
 <div class="grid">
 <section class="card"><h2>مدیریت محصولات</h2><p class="muted">ثبت و ویرایش محصولات در صفحه مستقل انجام می‌شود.</p><a class="btn" href="{{ route('products.index') }}">ورود به مدیریت محصولات</a></section>
-<section class="card anchor" id="targets"><h2>تعریف تارگت تک‌محصولی</h2><p class="muted">هدف هر ویزیتور پس از ثبت تارگت از طریق فایل تخصیص تعیین می‌شود. برند از روی محصول انتخابی مشخص خواهد شد.</p>
-<form method="post" action="{{ route('product-targets.store') }}">@csrf
-<div class="fields"><div><label>شرکت پخش</label><select name="distribution_company_id" required><option value="">انتخاب شرکت</option>@foreach($companies as $company)<option value="{{ $company->id }}">{{ $company->name }}</option>@endforeach</select></div>
-<div><label>محصول</label><select name="product_id" required><option value="">انتخاب محصول</option>@foreach($products as $product)<option value="{{ $product->id }}" data-company-id="{{ $product->distribution_company_id }}">{{ $product->name }} — {{ $product->brand->persian_name }} ({{ $product->brand->english_name }})</option>@endforeach</select></div>
-<div class="full"><label>عنوان تارگت</label><input name="title" placeholder="مثلاً تارگت آکشن هفته اول" required></div>
-<div><label>پاداش هر ویزیتور (تومان)</label><input type="number" step="1" min="0" name="reward_amount" value="0" required></div>
-<div><label for="start_date_jalali">از تاریخ (شمسی)</label><input id="start_date_jalali" type="text" inputmode="numeric" autocomplete="off" placeholder="۱۴۰۵/۰۹/۲۸" data-jalali-picker required><input type="hidden" name="start_date" data-gregorian-value></div>
-<div><label for="end_date_jalali">تا تاریخ (شمسی)</label><input id="end_date_jalali" type="text" inputmode="numeric" autocomplete="off" placeholder="۱۴۰۵/۱۰/۳۰" data-jalali-picker required><input type="hidden" name="end_date" data-gregorian-value></div>
-<div class="full"><button type="submit">ثبت تارگت</button></div></div></form></section>
-</div>
+<section class="card"><p class="muted">تعریف تارگت تک‌محصولی از بخش «تارگت» انجام می‌شود. در این صفحه فقط تخصیص و بارگذاری فروش و سوابق آن مدیریت می‌شود.</p></section>
 <section class="card anchor" id="targets-list">
 <h2>مرکز بارگذاری و سوابق فروش تارگت‌های برندمحور</h2>
 <form method="get" action="{{ route('product-targets.index') }}" style="display:flex;gap:8px;margin:12px 0">
