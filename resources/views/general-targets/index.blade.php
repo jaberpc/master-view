@@ -62,6 +62,21 @@ button:hover,.btn:hover{filter:brightness(.96)}.secondary{background:#475569}
 <div style="align-self:end"><button type="submit">ایجاد تارگت و آماده‌سازی فایل</button></div>
 </div>
 </form><p class="small">پس از ایجاد، فایل اکسل ویزیتورهای فعال شرکت پخش تولید می‌شود. تا بارگذاری فایل تکمیل‌شده، هیچ تارگتی برای کاربران فعال نخواهد شد.</p></section>
+<section class="card" id="product-target-create">
+<h2 style="margin-top:0;font-size:17px">تعریف تارگت تک‌محصولی</h2>
+<p class="muted">برای تعیین هدف کارتن مستقل هر ویزیتور برای یک محصول مشخص. برند به‌صورت خودکار از روی محصول تعیین می‌شود.</p>
+<form method="post" action="{{ route('product-targets.store') }}">@csrf
+<div class="fields">
+<div><label>شرکت پخش</label><select name="distribution_company_id" id="product-target-company" required><option value="">انتخاب شرکت پخش</option>@foreach($companies as $company)<option value="{{ $company->id }}">{{ $company->name }}</option>@endforeach</select></div>
+<div><label>محصول</label><select name="product_id" id="product-target-product" required><option value="">ابتدا شرکت پخش را انتخاب کنید</option>@foreach($products as $product)<option value="{{ $product->id }}" data-company-id="{{ $product->distribution_company_id }}">{{ $product->name }} — {{ $product->brand?->persian_name ?? $product->brand?->name }}</option>@endforeach</select></div>
+<div><label>عنوان تارگت</label><input name="title" maxlength="180" required placeholder="مثلاً تارگت فروش محصول زمستان"></div>
+<div><label>تاریخ شروع (شمسی)</label><input id="product-target-start-jalali" type="text" inputmode="numeric" autocomplete="off" placeholder="انتخاب تاریخ شمسی" data-jalali-picker required><input type="hidden" name="start_date" data-gregorian-value></div>
+<div><label>تاریخ پایان (شمسی)</label><input id="product-target-end-jalali" type="text" inputmode="numeric" autocomplete="off" placeholder="انتخاب تاریخ شمسی" data-jalali-picker required><input type="hidden" name="end_date" data-gregorian-value></div>
+<div><label>پاداش هر ویزیتور (تومان)</label><input type="number" step="1" min="0" name="reward_amount" value="0" required></div>
+<div style="align-self:end"><button type="submit">ایجاد تارگت تک‌محصولی</button></div>
+</div></form>
+<p class="small">پس از ایجاد، در بخش «بارگذاری و سوابق فروش» فایل تخصیص اهداف را دریافت و تکمیل کنید. تا ثبت فایل تخصیص، تارگت برای ویزیتورها فعال نمی‌شود.</p>
+</section>
 <section class="card"><h2 style="margin-top:0;font-size:17px">جستجو و فیلتر تارگت‌ها</h2>
 <form method="get" class="filters">@if(request()->boolean('trash'))<input type="hidden" name="trash" value="1">@endif<div><label>جستجو</label><input name="q" value="{{ request('q') }}" placeholder="نام تارگت یا شرکت پخش"></div>
 <div><label>شرکت پخش</label><select name="distribution_company_id"><option value="">همه شرکت‌ها</option>@foreach($companies as $company)<option value="{{ $company->id }}" @selected(request('distribution_company_id') == $company->id)>{{ $company->name }}</option>@endforeach</select></div>
@@ -111,6 +126,23 @@ button:hover,.btn:hover{filter:brightness(.96)}.secondary{background:#475569}
     }
     type.addEventListener('change', syncBrandField);
     syncBrandField();
+})();
+</script>
+<script>
+(function(){
+ const company=document.getElementById('product-target-company');
+ const product=document.getElementById('product-target-product');
+ if(!company||!product)return;
+ function filterProducts(){
+  const id=company.value;
+  Array.from(product.options).forEach((option,index)=>{
+   if(index===0)return;
+   const hidden=!id||option.dataset.companyId!==id;
+   option.hidden=hidden; option.disabled=hidden;
+  });
+  if(product.selectedOptions[0]?.disabled) product.value='';
+ }
+ company.addEventListener('change',filterProducts); filterProducts();
 })();
 </script>
 </body></html>
