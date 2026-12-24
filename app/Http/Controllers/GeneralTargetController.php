@@ -38,7 +38,8 @@ class GeneralTargetController extends Controller
     {
         $companies = $this->companies()->orderBy('name')->get();
         $brands = Brand::query()->where('is_active', true)->orderBy('name')->get();
-        $products = Product::query()->with('brand')->where('is_active', true)\n            ->whereIn('distribution_company_id', $this->companyIds())->orderBy('name')->get();
+        $products = Product::query()->with('brand')->where('is_active', true)
+            ->whereIn('distribution_company_id', $this->companyIds())->orderBy('name')->get();
         $query = GeneralTarget::query()->with(['distributionCompany', 'brand', 'allocations.visitor', 'imports'])
             ->whereIn('distribution_company_id', $this->companyIds());
         if ($request->boolean('trash')) {
