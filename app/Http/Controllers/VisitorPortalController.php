@@ -128,7 +128,10 @@ class VisitorPortalController extends Controller
         $generalTargets = $allGeneralTargets->where('is_current')->values();
         $expiredGeneralTargets = $allGeneralTargets->where('is_expired')->values();
         $reward = $this->earnedRewardSummary($allGeneralTargets);
-        $targetCount = $generalTargets->count();
+        $productRewardTargets = $targets->where('reward_earned', true);
+        $reward['amount'] += $productRewardTargets->sum('reward_amount');
+        $reward['count'] += $productRewardTargets->count();
+        $targetCount = $generalTargets->count() + $targets->count();
         $totalTarget = $targets->sum('target_quantity');
         $totalAchieved = $targets->sum('achieved_quantity');
         $progress = $totalTarget > 0 ? min(100, (int) round(($totalAchieved / $totalTarget) * 100)) : 0;
