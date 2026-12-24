@@ -8,7 +8,7 @@ use ZipArchive;
 
 class ProductTargetSpreadsheetParser
 {
-    public function parse(string $path, string $extension): array
+    public function parse(string $path, string $extension, string $targetType = 'carton'): array
     {
         $matrix = strtolower($extension) === 'csv'
             ? $this->readCsv($path)
@@ -21,14 +21,20 @@ class ProductTargetSpreadsheetParser
         $headers = array_map(fn ($value) => $this->normalize((string) $value), $matrix[0]);
         $visitorIndex = $this->findHeader($headers, ['شناسه ویزیتور', 'کد ویزیتور', 'کدویزیتور', 'visitor code', 'visitor_code']);
         $visitorNameIndex = $this->findHeader($headers, ['ویزیتور', 'نام ویزیتور', 'نامویزیتور', 'visitor']);
-        $quantityIndex = $this->findHeader($headers, ['تعداد کارتن', 'کارتن خالص (کارتن)', 'کارتن خالص', 'تعداد فروش', 'مقدار فروش', 'quantity', 'sales']);
+        $quantityAliases = $targetType === 'coverage'
+            ? ['تعداد پوشش مشتری', 'پوشش مشتری', 'تعداد پوشش', 'coverage', 'customer coverage']
+            : ['تعداد کارتن', 'کارتن خالص (کارتن)', 'کارتن خالص', 'تعداد فروش', 'مقدار فروش', 'quantity', 'sales'];
+        $quantityIndex = $this->findHeader($headers, $quantityAliases);
         $productIndex = $this->findHeader($headers, ['کد کالا', 'کد محصول', 'product code', 'product_code']);
 
         if ($visitorIndex === null && $visitorNameIndex === null) {
             throw ValidationException::withMessages(['file' => 'ستون کد ویزیتور یا ستون ویزیتور در فایل پیدا نشد.']);
         }
         if ($quantityIndex === null) {
-            throw ValidationException::withMessages(['file' => 'ستون مقدار فروش یا کارتن خالص در فایل پیدا نشد.']);
+            $message = $targetType === 'coverage'
+                ? 'ستون تعداد پوشش مشتری در فایل پیدا نشد.'
+                : 'ستون مقدار فروش یا کارتن خالص در فایل پیدا نشد.';
+            throw ValidationException::withMessages(['file' => $message]);
         }
 
         $rows = [];
