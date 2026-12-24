@@ -1,4 +1,4 @@
-<a class="{{ $active === 'dashboard' ? 'active' : '' }}" href="{{ route('product-targets.index') }}">▦ داشبورد</a>
+<a class="{{ $active === 'dashboard' ? 'active' : '' }}" href="{{ route('admin.dashboard') }}">▦ داشبورد</a>
 <div class="nav-label">اطلاعات پایه</div>
 <a class="{{ $active === 'products' ? 'active' : '' }}" href="{{ route('products.index') }}">▣ محصولات</a>
 <a class="{{ $active === 'distribution-companies' ? 'active' : '' }}" href="{{ route('distribution-companies.index') }}">▤ شرکت‌های پخش</a>
