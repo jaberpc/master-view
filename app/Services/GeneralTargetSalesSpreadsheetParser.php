@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Services;
+namespace App\\Services;
 
-use Illuminate\Validation\ValidationException;
+use Illuminate\\Validation\\ValidationException;
 use ZipArchive;
 
 class GeneralTargetSalesSpreadsheetParser
@@ -15,14 +15,12 @@ class GeneralTargetSalesSpreadsheetParser
         $headers = array_map(fn ($v) => $this->normalize((string) $v), $matrix[0]);
         $visitor = $this->header($headers, ['کد ویزیتور', 'کدویزیتور', 'visitor code', 'visitor_code']);
         $brand = $this->header($headers, ['برند', 'نام برند', 'brand']);
-        $coverageQuantity = $this->header($headers, ['پوشش مشتری', 'تعداد پوشش مشتری', 'customer coverage', 'coverage']);
-        $cartonQuantity = $this->header($headers, ['فروش کارتن خالص', 'کارتن خالص', 'کارتن خالص (کارتن)', 'net carton sales', 'quantity']);
-        $quantity = $coverageQuantity ?? $cartonQuantity;
-        $targetType = $coverageQuantity !== null ? 'coverage' : 'carton';
+        $coverage = $this->header($headers, ['پوشش مشتری', 'تعداد پوشش مشتری', 'پوشش ماه', 'coverage', 'customer coverage']);
+        $cartons = $this->header($headers, ['فروش کارتن خالص', 'کارتن خالص', 'کارتن خالص (کارتن)', 'net carton sales', 'quantity']);
         $missing = [];
         if ($visitor === null) $missing[] = 'کد ویزیتور';
         if ($brand === null) $missing[] = 'برند';
-        if ($quantity === null) $missing[] = 'فروش کارتن خالص یا پوشش مشتری';
+        if ($coverage === null && $cartons === null) $missing[] = 'فروش کارتن خالص یا پوشش مشتری';
         if ($missing) throw ValidationException::withMessages(['file' => 'ستون‌های الزامی پیدا نشد: '.implode('، ', $missing)]);
 
         $rows = [];
@@ -30,10 +28,17 @@ class GeneralTargetSalesSpreadsheetParser
             $line = $index + 2;
             $code = $this->digits(trim((string) ($values[$visitor] ?? '')));
             $brandName = trim((string) ($values[$brand] ?? ''));
-            $rawQty = $values[$quantity] ?? null;
-            if ($code === '' && $brandName === '' && trim((string) $rawQty) === '') continue;
-            $qty = $this->number($rawQty);
-            $rows[] = ['line' => $line, 'visitor_code' => $code, 'brand' => $brandName, 'brand_key' => $this->normalize($brandName), 'quantity' => $qty, 'target_type' => $targetType];
+            $rawCartons = $cartons === null ? null : ($values[$cartons] ?? null);
+            $rawCoverage = $coverage === null ? null : ($values[$coverage] ?? null);
+            if ($code === '' && $brandName === '' && trim((string) $rawCartons) === '' && trim((string) $rawCoverage) === '') continue;
+            $rows[] = [
+                'line' => $line,
+                'visitor_code' => $code,
+                'brand' => $brandName,
+                'brand_key' => $this->normalize($brandName),
+                'carton_quantity' => $this->number($rawCartons),
+                'coverage_quantity' => $this->number($rawCoverage),
+            ];
         }
         return $rows;
     }
@@ -44,7 +49,7 @@ class GeneralTargetSalesSpreadsheetParser
         if (!$h) throw ValidationException::withMessages(['file' => 'خواندن فایل ممکن نیست.']);
         $rows = [];
         while (($r = fgetcsv($h)) !== false) {
-            if (isset($r[0])) $r[0] = preg_replace('/^\xEF\xBB\xBF/', '', $r[0]);
+            if (isset($r[0])) $r[0] = preg_replace('/^\\xEF\\xBB\\xBF/', '', $r[0]);
             $rows[] = $r;
         }
         fclose($h);
@@ -79,7 +84,10 @@ class GeneralTargetSalesSpreadsheetParser
                 $col = $this->column($m[0] ?? 'A');
                 $value = (string) ($cell->v ?? '');
                 if ((string) $cell['t'] === 's') $value = $shared[(int) $value] ?? '';
-                elseif ((string) $cell['t'] === 'inlineStr') $value = (string) ($cell->is->t ?? '');
+                elseif ((string) $cell['t'] === 'inlineStr') {
+                    $value = '';
+                    foreach ($cell->is->xpath('.//*[local-name()="t"]') ?: [] as $node) $value .= (string) $node;
+                }
                 $values[$col] = $value;
             }
             if ($values) {
@@ -93,14 +101,15 @@ class GeneralTargetSalesSpreadsheetParser
 
     private function column(string $letters): int
     {
-        $n = 0; foreach (str_split($letters) as $c) $n = $n * 26 + ord($c) - 64;
+        $n = 0;
+        foreach (str_split($letters) as $c) $n = $n * 26 + ord($c) - 64;
         return $n - 1;
     }
 
     private function normalize(string $v): string
     {
         $v = str_replace(['ي','ك','‌','ـ'], ['ی','ک','',''], mb_strtolower(trim($v)));
-        return preg_replace('/\s+/u', ' ', $v) ?? $v;
+        return preg_replace('/\\s+/u', ' ', $v) ?? $v;
     }
 
     private function digits(string $v): string
