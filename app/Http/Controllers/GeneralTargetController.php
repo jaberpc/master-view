@@ -121,7 +121,7 @@ class GeneralTargetController extends Controller
         abort_unless($target->status === 'awaiting_file', 409, 'وضعیت این تارگت اجازه بارگذاری فایل نهایی را نمی‌دهد.');
         $request->validate(['file' => ['required', 'file', 'max:10240', 'mimes:xlsx,csv']]);
         $file = $request->file('file');
-        $matrixRows = $parser->parse($file->getRealPath(), strtolower($file->getClientOriginalExtension()));
+        $matrixRows = $parser->parse($file->getRealPath(), strtolower($file->getClientOriginalExtension()), $target->target_type);
         $errors = [];
         $seen = [];
         $validated = [];
