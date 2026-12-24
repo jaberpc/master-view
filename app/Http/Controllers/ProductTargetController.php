@@ -43,7 +43,7 @@ class ProductTargetController extends Controller
         $brands = Brand::query()->where('is_active', true)->orderBy('name')->get();
         $products = Product::query()->with('brand')->where('is_active', true)->whereIn('distribution_company_id', $companyIds)->orderBy('name')->get();
         $targets = ProductTarget::query()
-            ->with(['product.brand', 'distributionCompany', 'imports.sales'])
+            ->with(['product.brand', 'distributionCompany', 'allocations', 'imports.sales'])
             ->whereIn('distribution_company_id', $companyIds)
             ->latest()
             ->get();
