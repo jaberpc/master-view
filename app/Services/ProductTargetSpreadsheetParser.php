@@ -41,8 +41,8 @@ class ProductTargetSpreadsheetParser
         foreach (array_slice($matrix, 1) as $line => $values) {
             $visitorCode = $visitorIndex !== null ? $this->normalizeCode((string) ($values[$visitorIndex] ?? '')) : '';
             $visitorName = $visitorNameIndex !== null ? trim((string) ($values[$visitorNameIndex] ?? '')) : '';
-            if ($visitorName !== '' && preg_match('/^\s*\d+\s*[-–]/u', $visitorName)) {
-                $visitorCode = $this->normalizeCode($visitorName);
+            if ($visitorName !== '' && preg_match('/^\s*(\d+)\s*[-–]/u', $visitorName, $visitorMatch)) {
+                $visitorCode = $this->normalizeCode($visitorMatch[1]);
             }
 
             $quantity = $this->number($values[$quantityIndex] ?? null);
