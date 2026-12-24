@@ -160,4 +160,32 @@ class GeneralTargetTest extends TestCase
 
         $this->assertDatabaseMissing('general_targets', ['id' => $target->id]);
     }
+
+    public function test_admin_can_create_general_customer_coverage_target_with_required_brand(): void
+    {
+        $company = DistributionCompany::create(['code' => 'GT-COV-01', 'name' => 'شرکت پوشش']);
+        $brand = Brand::create(['code' => 'GT-COV-BR', 'name' => 'برند پوشش']);
+
+        $this->actingAs($this->admin())
+            ->post(route('general-targets.store'), [
+                'title' => 'تارگت پوشش مشتری',
+                'distribution_company_id' => $company->id,
+                'brand_id' => $brand->id,
+                'target_type' => 'coverage',
+                'start_date' => '2026-12-01',
+                'end_date' => '2026-12-31',
+                'reward_amount' => 2500000,
+            ])
+            ->assertRedirect(route('general-targets.index'))
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseHas('general_targets', [
+            'title' => 'تارگت پوشش مشتری',
+            'distribution_company_id' => $company->id,
+            'brand_id' => $brand->id,
+            'target_type' => 'coverage',
+            'status' => 'awaiting_file',
+        ]);
+    }
+
 }
