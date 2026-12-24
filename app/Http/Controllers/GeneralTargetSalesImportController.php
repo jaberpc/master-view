@@ -82,19 +82,32 @@ class GeneralTargetSalesImportController extends Controller
                 continue;
             }
 
-            foreach ($brandTargets as $target) {
+            $matchingCompanies = $brandTargets->filter(
+                fn ($target) => isset($visitorMap[$target->distribution_company_id.':'.$row['visitor_code']])
+            )->pluck('distribution_company_id')->unique()->values();
+            if ($matchingCompanies->isEmpty()) {
+                $errors[] = "ردیف {$line}: کد ویزیتور در شرکت‌های پخش تارگت‌های انتخاب‌شده پیدا نشد یا ویزیتور غیرفعال است.";
+                continue;
+            }
+            if ($matchingCompanies->count() > 1) {
+                $errors[] = "ردیف {$line}: کد ویزیتور در بیش از یک شرکت پخش پیدا شد؛ انتخاب تارگت‌ها مبهم است.";
+                continue;
+            }
+
+            $companyTargets = $brandTargets->where('distribution_company_id', $matchingCompanies->first());
+            foreach ($companyTargets->groupBy('target_type') as $type => $typedTargets) {
+                if ($typedTargets->count() > 1) {
+                    $errors[] = "ردیف {$line}: برای برند «{$row['brand']}» در شرکت پخش، بیش از یک تارگت از نوع «{$type}» انتخاب شده است.";
+                    continue;
+                }
+                $target = $typedTargets->first();
+                $visitor = $visitorMap[$target->distribution_company_id.':'.$row['visitor_code']];
                 $quantity = $target->target_type === 'coverage'
                     ? $row['coverage_quantity']
                     : ($target->target_type === 'carton' ? $row['carton_quantity'] : null);
                 if ($quantity === null || !is_finite((float) $quantity) || $quantity < 0) {
                     $metric = $target->target_type === 'coverage' ? 'پوشش مشتری' : 'فروش کارتن خالص';
                     $errors[] = "ردیف {$line}: مقدار ستون «{$metric}» خالی یا نامعتبر است.";
-                    continue;
-                }
-
-                $visitor = $visitorMap[$target->distribution_company_id.':'.$row['visitor_code']] ?? null;
-                if (!$visitor) {
-                    $errors[] = "ردیف {$line}: کد ویزیتور در شرکت پخش تارگت «{$target->title}» پیدا نشد یا ویزیتور غیرفعال است.";
                     continue;
                 }
                 $allocation = $target->allocations->firstWhere('visitor_id', $visitor->id);
