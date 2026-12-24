@@ -108,6 +108,26 @@ button:hover,.btn:hover{filter:brightness(.96)}.secondary{background:#475569}
 </div>
 @empty<div class="muted" style="padding:18px 0">تارگتی مطابق فیلترها پیدا نشد.</div>@endforelse
 <div style="margin-top:16px">{{ $targets->links() }}</div>
+<hr style="border:0;border-top:1px solid #e2e8f0;margin:24px 0">
+<h2 style="font-size:17px">تارگت‌های تک‌محصولی</h2>
+<p class="small">تارگت‌های تک‌محصولی نیز در همین فهرست نمایش داده می‌شوند؛ برای دریافت فایل تخصیص، از دکمه مربوط به هر تارگت استفاده کنید.</p>
+@forelse($productTargets as $productTarget)
+<div class="target">
+ <div class="row"><div><strong>{{ $productTarget->title }}</strong>
+ <div class="small">{{ $productTarget->product?->name }} · برند: {{ $productTarget->product?->brand?->persian_name ?? $productTarget->product?->brand?->name ?? '—' }} · {{ $productTarget->distributionCompany->name }}</div>
+ <div class="small">شروع: <time data-jalali-date datetime="{{ $productTarget->start_date?->format('Y-m-d') }}">{{ $productTarget->start_date?->format('Y/m/d') }}</time> · پایان: <time data-jalali-date datetime="{{ $productTarget->end_date?->format('Y-m-d') }}">{{ $productTarget->end_date?->format('Y/m/d') }}</time> · پاداش هر ویزیتور: {{ number_format((float)$productTarget->reward_amount,0) }} تومان</div>
+ </div><span class="pill {{ $productTarget->is_active ? 'active' : 'inactive' }}">{{ $productTarget->is_active ? 'فعال' : 'منتظر فایل تخصیص' }}</span></div>
+ <div class="small" style="margin-top:8px">تخصیص‌یافته به {{ $productTarget->allocations->count() }} ویزیتور</div>
+ @if(!$productTarget->is_active)
+ <div class="target-actions"><a class="btn" href="{{ route('product-targets.allocation-template',$productTarget) }}">دانلود فایل اکسل تخصیص ویزیتورها</a>
+ <a class="btn secondary" href="{{ route('product-targets.index') }}#targets-list">مشاهده بخش بارگذاری و سوابق فروش</a></div>
+ @else
+ <div class="target-actions"><a class="btn secondary" href="{{ route('product-targets.index') }}#targets-list">مدیریت بارگذاری فروش و سوابق</a></div>
+ @endif
+</div>
+@empty
+<div class="muted" style="padding:12px 0">هنوز تارگت تک‌محصولی ثبت نشده است.</div>
+@endforelse
 </section></main></div></div>
 
 @include('partials.jalali-date-picker')
