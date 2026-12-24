@@ -12,7 +12,8 @@ class GeneralTargetSalesSpreadsheetParser
         $matrix = strtolower($extension) === 'csv' ? $this->readCsv($path) : $this->readXlsx($path);
         if (!$matrix) throw ValidationException::withMessages(['file' => 'فایل خالی است یا سطر عنوان ندارد.']);
 
-        $headers = array_map(fn ($v) => $this->normalize((string) $v), $matrix[0]);
+        $headerLine = array_key_first($matrix);
+        $headers = array_map(fn ($v) => $this->normalize((string) $v), $matrix[$headerLine]);
         $visitor = $this->header($headers, ['کد ویزیتور', 'کدویزیتور', 'visitor code', 'visitor_code']);
         $brand = $this->header($headers, ['برند', 'نام برند', 'brand']);
         $coverage = $this->header($headers, ['پوشش مشتری', 'تعداد پوشش مشتری', 'پوشش ماه', 'coverage', 'customer coverage']);
@@ -24,8 +25,8 @@ class GeneralTargetSalesSpreadsheetParser
         if ($missing) throw ValidationException::withMessages(['file' => 'ستون‌های الزامی پیدا نشد: '.implode('، ', $missing)]);
 
         $rows = [];
-        foreach (array_slice($matrix, 1) as $index => $values) {
-            $line = $index + 2;
+        foreach ($matrix as $line => $values) {
+            if ($line === $headerLine) continue;
             $code = $this->digits(trim((string) ($values[$visitor] ?? '')));
             $brandName = trim((string) ($values[$brand] ?? ''));
             $rawCartons = $cartons === null ? null : ($values[$cartons] ?? null);
@@ -48,9 +49,11 @@ class GeneralTargetSalesSpreadsheetParser
         $h = fopen($path, 'rb');
         if (!$h) throw ValidationException::withMessages(['file' => 'خواندن فایل ممکن نیست.']);
         $rows = [];
+        $line = 0;
         while (($r = fgetcsv($h)) !== false) {
+            $line++;
             if (isset($r[0])) $r[0] = preg_replace('/^\\xEF\\xBB\\xBF/', '', $r[0]);
-            $rows[] = $r;
+            $rows[$line] = $r;
         }
         fclose($h);
         return $rows;
@@ -96,7 +99,7 @@ class GeneralTargetSalesSpreadsheetParser
             }
         }
         ksort($matrix);
-        return array_values($matrix);
+        return $matrix;
     }
 
     private function column(string $letters): int
