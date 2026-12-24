@@ -17,6 +17,7 @@ class ProductTarget extends Model
         'product_id',
         'title',
         'target_quantity',
+        'reward_amount',
         'start_date',
         'end_date',
         'created_by',
@@ -41,6 +42,11 @@ class ProductTarget extends Model
     public function product(): BelongsTo
     {
         return $this->belongsTo(Product::class);
+    }
+
+    public function allocations(): HasMany
+    {
+        return $this->hasMany(ProductTargetVisitor::class);
     }
 
     public function imports(): HasMany
