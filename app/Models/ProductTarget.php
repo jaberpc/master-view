@@ -28,6 +28,7 @@ class ProductTarget extends Model
     {
         return [
             'target_quantity' => 'decimal:3',
+            'reward_amount' => 'decimal:2',
             'start_date' => 'date',
             'end_date' => 'date',
             'is_active' => 'boolean',
