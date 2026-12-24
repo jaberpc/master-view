@@ -30,7 +30,7 @@ class VisitorPortalController extends Controller
             }])
             ->where('distribution_company_id', $visitor->distribution_company_id)
             ->where('is_active', true)
-            ->whereHas('allocations', fn ($q) => $q->where('visitor_id', $visitor->id))
+            ->where(function ($q) use ($visitor) { $q->where('target_quantity', '>', 0)->orWhereHas('allocations', fn ($a) => $a->where('visitor_id', $visitor->id)); })
             ->orderBy('end_date')
             ->orderBy('title');
 
@@ -40,7 +40,7 @@ class VisitorPortalController extends Controller
         }
 
         return $query->get()->map(function ($target) {
-            $target->target_quantity = (float) ($target->allocations->first()?->target_quantity ?? 0);
+            $target->target_quantity = (float) ($target->allocations->first()?->target_quantity ?? $target->target_quantity);
             $target->achieved_quantity = $target->imports->sum(
                 fn ($import) => $import->sales->sum('quantity')
             );
@@ -184,7 +184,7 @@ class VisitorPortalController extends Controller
         $visitor = $this->visitor();
         abort_unless((int) $target->distribution_company_id === (int) $visitor->distribution_company_id && $target->is_active, 404);
 
-        abort_unless($target->allocations()->where('visitor_id', $visitor->id)->exists(), 404);
+        abort_unless($target->allocations()->where('visitor_id', $visitor->id)->exists() || (float) $target->target_quantity > 0, 404);
         $target->load(['product.brand', 'allocations' => fn ($q) => $q->where('visitor_id', $visitor->id), 'imports' => function ($imports) use ($visitor) {
             $imports->where('status', 'completed')->with(['sales' => fn ($sales) => $sales->where('visitor_id', $visitor->id)]);
         }]);
