@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\BrandController;
 use App\Http\Controllers\ProductTargetController;
 use App\Http\Controllers\ProductController;
@@ -28,7 +29,8 @@ Route::prefix('admin')->group(function () {
     Route::get('/login', [AuthController::class, 'adminLogin'])->name('admin.login');
     Route::post('/login', [AuthController::class, 'storeAdmin'])->middleware('throttle:5,1')->name('admin.login.store');
     Route::middleware(['auth', 'admin.access'])->group(function () {
-        Route::get('/', fn () => redirect()->route('product-targets.index'))->name('home');
+        Route::get('/', fn () => redirect()->route('admin.dashboard'))->name('home');
+        Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('admin.dashboard');
         Route::get('/product-targets', [ProductTargetController::class, 'index'])->name('product-targets.index');
         Route::get('/general-targets', [GeneralTargetController::class, 'index'])->name('general-targets.index');
         Route::post('/general-target-sales/import', [GeneralTargetSalesImportController::class, 'store'])->name('general-target-sales.import');
