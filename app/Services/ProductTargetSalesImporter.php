@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\ProductTarget;
 use App\Models\ProductTargetImport;
+use App\Models\ProductTargetVisitor;
 use App\Models\User;
 use App\Models\Visitor;
 use Illuminate\Support\Facades\DB;
@@ -38,7 +39,7 @@ class ProductTargetSalesImporter
             $rows
         ) {
             $target = ProductTarget::query()
-                ->with('product')
+                ->with(['product', 'allocations'])
                 ->lockForUpdate()
                 ->findOrFail($target->getKey());
 
@@ -46,6 +47,12 @@ class ProductTargetSalesImporter
             if (! $target->is_active || $today < $target->start_date->toDateString() || $today > $target->end_date->toDateString()) {
                 throw ValidationException::withMessages([
                     'target' => 'مهلت این تارگت به پایان رسیده یا هنوز شروع نشده است؛ امکان ثبت فروش وجود ندارد.',
+                ]);
+            }
+
+            if ($target->allocations->isEmpty()) {
+                throw ValidationException::withMessages([
+                    'target' => 'برای این تارگت هنوز فایل تخصیص اهداف ویزیتورها تأیید نشده است.',
                 ]);
             }
 
@@ -133,6 +140,15 @@ class ProductTargetSalesImporter
             if ($unknownCodes !== []) {
                 throw ValidationException::withMessages([
                     'visitors' => 'کد ویزیتورِ گزارش در شرکت پخش انتخاب‌شده یافت نشد: '.implode('، ', $unknownCodes),
+                ]);
+            }
+
+            $allocatedVisitorIds = $target->allocations->pluck('visitor_id')->map(fn ($id) => (int) $id)->all();
+            $unallocatedCodes = $visitors->filter(fn ($visitor) => ! in_array((int) $visitor->id, $allocatedVisitorIds, true))
+                ->keys()->all();
+            if ($unallocatedCodes !== []) {
+                throw ValidationException::withMessages([
+                    'visitors' => 'برای این ویزیتورها در فایل تخصیص هدف تعیین نشده است: '.implode('، ', $unallocatedCodes),
                 ]);
             }
 
