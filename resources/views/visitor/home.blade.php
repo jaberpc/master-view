@@ -25,6 +25,17 @@
 @empty
 <section class="card mv-empty"><strong>در حال حاضر تارگت فعالی ندارید</strong></section>
 @endforelse
+@if($expiredGeneralTargets->isNotEmpty())
+<h2 class="sec">سوابق تارگت‌های پایان‌یافته</h2>
+@foreach($expiredGeneralTargets as $target)
+<section class="card tc {{ $target->reward_earned ? 'done' : '' }}">
+@include('visitor.target-card',['target'=>$target,'brand'=>$target->brand])
+<div class="pill">@include('visitor.icon',['name'=>'cal','size'=>18])مهلت این تارگت به پایان رسیده است</div>
+@if($target->reward_earned)<div class="pill">@include('visitor.icon',['name'=>'gift','size'=>18])پاداش محقق‌شده: {{ number_format($target->reward_amount) }} تومان</div>
+@else<div class="pill">پاداش این تارگت محقق نشده است</div>@endif
+</section>
+@endforeach
+@endif
 @if($targets->isNotEmpty())
 <h2 class="sec">تارگت‌های محصولی</h2>
 @foreach($targets as $target)
