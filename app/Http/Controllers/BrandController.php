@@ -26,7 +26,7 @@ class BrandController extends Controller
     {
         $this->authorizeManagement();
         $data = $request->validate([
-            'code' => ['required', 'string', 'max:50', 'regex:/^[A-Za-z0-9._-]+$/', 'unique:brands,code'],
+            'code' => ['required', 'string', 'max:50', 'regex:/^[A-Za-z0-9._ -]+$/', 'unique:brands,code'],
             'persian_name' => ['required', 'string', 'max:150'],
             'english_name' => ['required', 'string', 'max:150', 'unique:brands,name'],
             'logo' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
@@ -34,7 +34,7 @@ class BrandController extends Controller
             'website_url' => ['nullable', 'url', 'max:255'],
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:65535'],
         ], [
-            'code.regex' => 'کد برند فقط می‌تواند شامل حروف انگلیسی، عدد، نقطه، خط تیره و زیرخط باشد.',
+            'code.regex' => 'کد برند فقط می‌تواند شامل حروف انگلیسی، عدد، فاصله، نقطه، خط تیره و زیرخط باشد.',
             'english_name.unique' => 'این نام انگلیسی قبلاً ثبت شده است.',
             'logo.required' => 'بارگذاری لوگوی برند الزامی است.',
             'logo.image' => 'فایل لوگو باید یک تصویر معتبر باشد.',
@@ -57,7 +57,7 @@ class BrandController extends Controller
     {
         $this->authorizeManagement();
         $data = $request->validate([
-            'code' => ['required', 'string', 'max:50', 'regex:/^[A-Za-z0-9._-]+$/', Rule::unique('brands', 'code')->ignore($brand->id)],
+            'code' => ['required', 'string', 'max:50', 'regex:/^[A-Za-z0-9._ -]+$/', Rule::unique('brands', 'code')->ignore($brand->id)],
             'persian_name' => ['required', 'string', 'max:150'],
             'english_name' => ['required', 'string', 'max:150', Rule::unique('brands', 'name')->ignore($brand->id)],
             'logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
@@ -65,7 +65,7 @@ class BrandController extends Controller
             'website_url' => ['nullable', 'url', 'max:255'],
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:65535'],
         ], [
-            'code.regex' => 'کد برند فقط می‌تواند شامل حروف انگلیسی، عدد، نقطه، خط تیره و زیرخط باشد.',
+            'code.regex' => 'کد برند فقط می‌تواند شامل حروف انگلیسی، عدد، فاصله، نقطه، خط تیره و زیرخط باشد.',
             'english_name.unique' => 'این نام انگلیسی قبلاً ثبت شده است.',
             'logo.image' => 'فایل لوگو باید یک تصویر معتبر باشد.',
             'logo.mimes' => 'فرمت لوگو باید JPG، PNG یا WebP باشد.',
