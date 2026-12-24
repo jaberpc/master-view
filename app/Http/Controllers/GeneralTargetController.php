@@ -36,7 +36,7 @@ class GeneralTargetController extends Controller
     public function index(Request $request)
     {
         $companies = $this->companies()->orderBy('name')->get();
-        $brands = Brand::query()->where('is_active', true)->orderBy('name')->get();
+        $brands = Brand::query()->where('is_active', true)->orderBy('name')->get();\n        $products = Product::query()->with('brand')->where('is_active', true)\n            ->whereIn('distribution_company_id', $this->companyIds())->orderBy('name')->get();
         $query = GeneralTarget::query()->with(['distributionCompany', 'brand', 'allocations.visitor', 'imports'])
             ->whereIn('distribution_company_id', $this->companyIds());
         if ($request->boolean('trash')) {
@@ -54,7 +54,7 @@ class GeneralTargetController extends Controller
             $query->where('distribution_company_id', (int) $request->input('distribution_company_id'));
         }
         $targets = $query->latest()->paginate(20)->withQueryString();
-        return view('general-targets.index', compact('companies', 'brands', 'targets'));
+        return view('general-targets.index', compact('companies', 'brands', 'products', 'targets'));
     }
 
     public function store(Request $request)
