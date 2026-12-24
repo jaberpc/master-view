@@ -32,12 +32,12 @@
 @if($errors->any())<div class="errors">@foreach($errors->all() as $error)<div>{{ $error }}</div>@endforeach</div>@endif
 <div class="grid">
 <section class="card"><h2>مدیریت محصولات</h2><p class="muted">ثبت و ویرایش محصولات در صفحه مستقل انجام می‌شود.</p><a class="btn" href="{{ route('products.index') }}">ورود به مدیریت محصولات</a></section>
-<section class="card anchor" id="targets"><h2>تعریف تارگت جدید</h2>
+<section class="card anchor" id="targets"><h2>تعریف تارگت تک‌محصولی</h2><p class="muted">هدف هر ویزیتور پس از ثبت تارگت از طریق فایل تخصیص تعیین می‌شود. برند از روی محصول انتخابی مشخص خواهد شد.</p>
 <form method="post" action="{{ route('product-targets.store') }}">@csrf
 <div class="fields"><div><label>شرکت پخش</label><select name="distribution_company_id" required><option value="">انتخاب شرکت</option>@foreach($companies as $company)<option value="{{ $company->id }}">{{ $company->name }}</option>@endforeach</select></div>
 <div><label>محصول</label><select name="product_id" required><option value="">انتخاب محصول</option>@foreach($products as $product)<option value="{{ $product->id }}" data-company-id="{{ $product->distribution_company_id }}">{{ $product->name }} — {{ $product->brand->persian_name }} ({{ $product->brand->english_name }})</option>@endforeach</select></div>
 <div class="full"><label>عنوان تارگت</label><input name="title" placeholder="مثلاً تارگت آکشن هفته اول" required></div>
-<div><label>هدف (کارتن)</label><input type="number" step="0.001" min="0.001" name="target_quantity" required></div>
+<div><label>پاداش هر ویزیتور (تومان)</label><input type="number" step="1" min="0" name="reward_amount" value="0" required></div>
 <div><label for="start_date_jalali">از تاریخ (شمسی)</label><input id="start_date_jalali" type="text" inputmode="numeric" autocomplete="off" placeholder="۱۴۰۵/۰۹/۲۸" data-jalali-picker required><input type="hidden" name="start_date" data-gregorian-value></div>
 <div><label for="end_date_jalali">تا تاریخ (شمسی)</label><input id="end_date_jalali" type="text" inputmode="numeric" autocomplete="off" placeholder="۱۴۰۵/۱۰/۳۰" data-jalali-picker required><input type="hidden" name="end_date" data-gregorian-value></div>
 <div class="full"><button type="submit">ثبت تارگت</button></div></div></form></section>
@@ -89,16 +89,16 @@
 <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h2 style="margin:0">تارگت‌های ثبت‌شده و بارگذاری فروش</h2><a class="btn secondary" href="{{ route('product-targets.import-sample') }}">دانلود فایل نمونه فروش (CSV)</a></div>
 <p class="small" style="margin:10px 0 16px">فایل نمونه را در Excel باز کنید و برای هر ویزیتور یک ردیف وارد کنید. کد ویزیتور باید در شرکت پخش همین تارگت ثبت و فعال باشد؛ کد کالا نیز در صورت درج باید با محصول تارگت یکسان باشد.</p>
 @if($targets->isEmpty())<p class="muted">هنوز تارگتی ثبت نشده است.</p>@else
-<div class="tablewrap"><table><thead><tr><th>عنوان / محصول</th><th>شرکت پخش</th><th>بازه</th><th>هدف</th><th>فروش تجمعی</th><th>درصد تحقق</th><th>بارگذاری روزانه</th></tr></thead><tbody>
+<div class="tablewrap"><table><thead><tr><th>عنوان / محصول</th><th>شرکت پخش</th><th>بازه</th><th>تخصیص ویزیتورها</th><th>پاداش هر نفر</th><th>فروش تجمعی</th><th>درصد تحقق</th><th>بارگذاری روزانه</th></tr></thead><tbody>
 @foreach($targets as $target)
 @php($percent = $target->target_quantity > 0 ? min(100, ($target->cumulative_sales / $target->target_quantity) * 100) : 0)
 @php($open = $target->is_active && now()->toDateString() >= $target->start_date->toDateString() && now()->toDateString() <= $target->end_date->toDateString())
 <tr><td><strong>{{ $target->title }}</strong><div class="small">{{ $target->product->name }} ({{ $target->product->code }})</div></td>
 <td>{{ $target->distributionCompany->name }}</td><td><time data-jalali-date datetime="{{ $target->start_date->format('Y-m-d') }}">{{ $target->start_date->format('Y/m/d') }}</time> تا <time data-jalali-date datetime="{{ $target->end_date->format('Y-m-d') }}">{{ $target->end_date->format('Y/m/d') }}</time></td>
-<td>{{ number_format((float)$target->target_quantity, 3) }}</td><td><strong>{{ number_format((float)$target->cumulative_sales, 3) }}</strong></td>
+<td>{{ number_format($target->allocations->count()) }} ویزیتور<br><span class="small">@if($target->is_active)تخصیص نهایی شده@elseدر انتظار فایل تخصیص@endif</span></td><td>{{ number_format((float)$target->reward_amount) }} تومان</td><td><strong>{{ number_format((float)$target->cumulative_sales, 3) }}</strong></td>
 <td>{{ number_format($percent, 1) }}%<div class="bar"><span style="width:{{ $percent }}%"></span></div></td>
-<td>@if($open)<span class="pill">فعال</span><form style="margin-top:8px" method="post" enctype="multipart/form-data" action="{{ route('product-targets.import',$target) }}">@csrf<input type="file" name="files[]" accept=".xlsx,.csv,.txt" multiple required style="font-size:11px;padding:6px"><div class="small" style="margin-top:4px">حداکثر ۵ فایل در هر نوبت؛ هر فایل جداگانه بررسی و ثبت می‌شود.</div><button style="margin-top:6px" type="submit">بارگذاری فایل‌ها</button></form>@else<span class="pill closed">بسته / خارج از بازه</span>@endif</td></tr>
-<tr><td colspan="7"><div class="history"><strong>سوابق بارگذاری:</strong>
+<td>@if(!$target->is_active)<a class="btn secondary" href="{{ route('product-targets.allocation-template',$target) }}">دریافت فایل تخصیص اهداف</a><form style="margin-top:8px" method="post" enctype="multipart/form-data" action="{{ route('product-targets.allocation-file',$target) }}">@csrf<input type="file" name="file" accept=".xlsx,.csv" required style="font-size:11px;padding:6px"><button style="margin-top:6px" type="submit">ثبت فایل تخصیص و فعال‌سازی</button></form>@elseif($open)<span class="pill">فعال</span><form style="margin-top:8px" method="post" enctype="multipart/form-data" action="{{ route('product-targets.import',$target) }}">@csrf<input type="file" name="files[]" accept=".xlsx,.csv,.txt" multiple required style="font-size:11px;padding:6px"><div class="small" style="margin-top:4px">حداکثر ۵ فایل در هر نوبت؛ هر فایل جداگانه بررسی و ثبت می‌شود.</div><button style="margin-top:6px" type="submit">بارگذاری فایل‌ها</button></form>@else<span class="pill closed">بسته / خارج از بازه</span>@endif</td></tr>
+<tr><td colspan="8"><div class="history"><strong>سوابق بارگذاری:</strong>
 @forelse($target->import_history as $import)
 <div>• {{ $import->original_filename }} — <time data-jalali-datetime datetime="{{ $import->imported_at?->format('Y-m-d\TH:i:s') }}">{{ $import->imported_at?->format('Y/m/d H:i') }}</time> — {{ number_format($import->sales->sum('quantity'),3) }} کارتن — وضعیت: {{ $import->status }}
 @if($import->status === 'completed' && (auth()->user()->isSystemAdmin() || auth()->user()->isCompanyAdmin()))
