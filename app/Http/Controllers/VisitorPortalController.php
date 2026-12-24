@@ -60,8 +60,7 @@ class VisitorPortalController extends Controller
             ->with(['brand', 'allocations' => fn ($q) => $q->where('visitor_id', $visitor->id)->where('is_active', true),
                 'imports' => fn ($q) => $q->where('status', 'completed')])
             ->where('distribution_company_id', $visitor->distribution_company_id)
-            ->where('status', 'active')->whereDate('start_date', '<=', now()->toDateString())
-            ->whereDate('end_date', '>=', now()->toDateString())
+            ->where('status', 'active')
             ->whereHas('allocations', fn (Builder $q) => $q->where('visitor_id', $visitor->id)->where('is_active', true))
             ->orderBy('end_date')->orderBy('title')->get();
 
@@ -94,6 +93,9 @@ class VisitorPortalController extends Controller
                 : 0.0;
             $target->last_sales_imported_at = $target->imports->max('imported_at');
             $target->progress_percent = $target->target_quantity > 0 ? min(100, (int) round(($target->achieved_quantity / $target->target_quantity) * 100)) : 0;
+            $today = now()->toDateString();
+            $target->is_current = $target->start_date->toDateString() <= $today && $target->end_date->toDateString() >= $today;
+            $target->is_expired = $target->end_date->toDateString() < $today;
             $target->remaining_days = max(0, now()->startOfDay()->diffInDays($target->end_date->copy()->startOfDay(), false));
             $target->reward_earned = $target->achieved_quantity >= $target->target_quantity && $target->target_quantity > 0;
             return $target;
@@ -112,14 +114,16 @@ class VisitorPortalController extends Controller
     {
         $visitor = $this->visitor();
         $targets = $this->targetsFor($visitor, true);
-        $generalTargets = $this->generalTargetsFor($visitor);
-        $reward = $this->earnedRewardSummary($generalTargets);
+        $allGeneralTargets = $this->generalTargetsFor($visitor);
+        $generalTargets = $allGeneralTargets->where('is_current')->values();
+        $expiredGeneralTargets = $allGeneralTargets->where('is_expired')->values();
+        $reward = $this->earnedRewardSummary($allGeneralTargets);
         $targetCount = $generalTargets->count();
         $totalTarget = $targets->sum('target_quantity');
         $totalAchieved = $targets->sum('achieved_quantity');
         $progress = $totalTarget > 0 ? min(100, (int) round(($totalAchieved / $totalTarget) * 100)) : 0;
 
-        return view('visitor.home', compact('visitor', 'targets', 'generalTargets', 'reward', 'targetCount', 'progress'));
+        return view('visitor.home', compact('visitor', 'targets', 'generalTargets', 'expiredGeneralTargets', 'reward', 'targetCount', 'progress'));
     }
 
     public function profile()
