@@ -41,6 +41,7 @@
 @foreach($targets as $target)
 <a class="card tc {{ $target->target_quantity > 0 && $target->achieved_quantity >= $target->target_quantity ? 'done' : '' }}" href="{{ route('visitor.targets.show',$target) }}">
 @include('visitor.target-card',['target'=>$target,'brand'=>$target->product?->brand])
+@if($target->reward_earned && $target->reward_amount > 0)<div class="pill">@include('visitor.icon',['name'=>'gift','size'=>18])پاداش محقق‌شده: {{ number_format($target->reward_amount) }} تومان</div>@endif
 <div class="pill blue">@include('visitor.icon',['name'=>'cal','size'=>18]){{ (int) $target->remaining_days }} روز باقی‌مانده</div>
 </a>
 @endforeach
