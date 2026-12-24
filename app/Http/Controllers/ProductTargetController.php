@@ -7,6 +7,8 @@ use App\Models\DistributionCompany;
 use App\Models\Product;
 use App\Models\ProductTarget;
 use App\Models\ProductTargetImport;
+use App\Models\ProductTargetVisitor;
+use App\Models\Visitor;
 use App\Models\GeneralTarget;
 use App\Services\ProductTargetSalesImporter;
 use App\Services\ProductTargetSpreadsheetParser;
