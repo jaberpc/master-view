@@ -1,15 +1,15 @@
 <?php
 
-namespace App\\Http\\Controllers;
+namespace App\Http\Controllers;
 
-use App\\Models\\Brand;
-use App\\Models\\DistributionCompany;
-use App\\Models\\GeneralTarget;
-use App\\Models\\GeneralTargetImport;
-use App\\Models\\Product;
-use App\\Models\\ProductTarget;
-use App\\Models\\ProductTargetImport;
-use App\\Models\\Visitor;
+use App\Models\Brand;
+use App\Models\DistributionCompany;
+use App\Models\GeneralTarget;
+use App\Models\GeneralTargetImport;
+use App\Models\Product;
+use App\Models\ProductTarget;
+use App\Models\ProductTargetImport;
+use App\Models\Visitor;
 
 class AdminDashboardController extends Controller
 {
