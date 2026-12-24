@@ -41,7 +41,6 @@ class VisitorPortalController extends Controller
 
         return $query->get()->map(function ($target) {
             $target->target_quantity = (float) ($target->allocations->first()?->target_quantity ?? 0);
-            $target->reward_earned = $target->target_quantity > 0 && $target->achieved_quantity >= $target->target_quantity;
             $target->achieved_quantity = $target->imports->sum(
                 fn ($import) => $import->sales->sum('quantity')
             );
@@ -185,10 +184,13 @@ class VisitorPortalController extends Controller
         $visitor = $this->visitor();
         abort_unless((int) $target->distribution_company_id === (int) $visitor->distribution_company_id && $target->is_active, 404);
 
-        $target->load(['product.brand', 'imports' => function ($imports) use ($visitor) {
+        abort_unless($target->allocations()->where('visitor_id', $visitor->id)->exists(), 404);
+        $target->load(['product.brand', 'allocations' => fn ($q) => $q->where('visitor_id', $visitor->id), 'imports' => function ($imports) use ($visitor) {
             $imports->where('status', 'completed')->with(['sales' => fn ($sales) => $sales->where('visitor_id', $visitor->id)]);
         }]);
+        $target->target_quantity = (float) ($target->allocations->first()?->target_quantity ?? 0);
         $target->achieved_quantity = $target->imports->sum(fn ($import) => $import->sales->sum('quantity'));
+        $target->reward_earned = $target->target_quantity > 0 && $target->achieved_quantity >= $target->target_quantity;
         $target->progress_percent = $target->target_quantity > 0
             ? min(100, (int) round(($target->achieved_quantity / $target->target_quantity) * 100))
             : 0;
