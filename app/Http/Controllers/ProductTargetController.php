@@ -49,6 +49,9 @@ class ProductTargetController extends Controller
             ->get();
 
         foreach ($targets as $target) {
+            if ($target->allocations->isNotEmpty()) {
+                $target->target_quantity = $target->allocations->sum('target_quantity');
+            }
             $target->cumulative_sales = $target->imports
                 ->where('status', 'completed')
                 ->sum(fn ($import) => $import->sales->sum('quantity'));
