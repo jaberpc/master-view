@@ -51,14 +51,14 @@
 </form>
 <form method="post" enctype="multipart/form-data" action="{{ route('general-target-sales.import') }}" class="card" style="background:#f8fafc">
 @csrf
-<p class="muted">فایل اکسل نهایی را انتخاب کنید. فقط ستون‌های «کد ویزیتور»، «برند» و «فروش کارتن خالص» خوانده می‌شوند؛ سایر ستون‌ها نادیده گرفته می‌شوند. تارگت فعال هر برند را انتخاب کنید.</p>
+<p class="muted">فایل اکسل نهایی را انتخاب کنید. ستون‌های «کد ویزیتور»، «برند»، «فروش کارتن خالص» و «پوشش ماه / پوشش مشتری» خوانده می‌شوند. برای هر برند، تارگت موردنظر را انتخاب کنید؛ اگر هر دو نوع را انتخاب کنید، هر شاخص جداگانه ثبت می‌شود.</p>
 <div style="margin:12px 0"><label>فایل فروش (XLSX یا CSV)</label><input type="file" name="file" accept=".xlsx,.csv" required></div>
 <strong>تارگت‌های فعال قابل انتخاب</strong>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px;margin:10px 0">
 @forelse($generalTargets as $generalTarget)
 <label style="display:flex;gap:8px;align-items:flex-start;border:1px solid #dbe3ee;border-radius:8px;padding:10px;background:white">
 <input type="checkbox" name="target_ids[]" value="{{ $generalTarget->id }}" style="width:auto;margin-top:4px">
-<span><strong>{{ $generalTarget->title }}</strong><br><span class="small">{{ $generalTarget->brand?->persian_name ?? $generalTarget->brand?->name }} — {{ $generalTarget->distributionCompany->name }}</span><br><span class="small">آخرین بروزرسانی فروش: {{ $generalTarget->last_sales_imported_at?->diffForHumans() ?? 'هنوز بارگذاری نشده' }}</span></span>
+<span><strong>{{ $generalTarget->title }}</strong><br><span class="small">{{ $generalTarget->brand?->persian_name ?? $generalTarget->brand?->name }} — {{ $generalTarget->target_type === 'coverage' ? 'پوشش مشتری' : 'کارتن' }} — {{ $generalTarget->distributionCompany->name }}</span><br><span class="small">آخرین بروزرسانی فروش: {{ $generalTarget->last_sales_imported_at?->diffForHumans() ?? 'هنوز بارگذاری نشده' }}</span></span>
 </label>
 @empty
 <p class="muted">تارگت فعال برندمحور برای این دسترسی پیدا نشد.</p>
@@ -69,7 +69,7 @@
 <h3 style="font-size:15px;margin-top:20px">سوابق بارگذاری تارگت‌های برندمحور</h3>
 <div class="tablewrap"><table><thead><tr><th>تارگت / برند</th><th>شرکت</th><th>آخرین بروزرسانی</th><th>سوابق فایل</th></tr></thead><tbody>
 @forelse($generalTargets as $generalTarget)
-<tr><td><strong>{{ $generalTarget->title }}</strong><div class="small">{{ $generalTarget->brand?->persian_name ?? $generalTarget->brand?->name }}</div></td>
+<tr><td><strong>{{ $generalTarget->title }}</strong><div class="small">{{ $generalTarget->brand?->persian_name ?? $generalTarget->brand?->name }} · {{ $generalTarget->target_type === 'coverage' ? 'پوشش مشتری' : 'کارتن' }}</div></td>
 <td>{{ $generalTarget->distributionCompany->name }}</td>
 <td>{{ $generalTarget->last_sales_imported_at?->diffForHumans() ?? 'هنوز بارگذاری نشده' }}</td>
 <td class="history">
