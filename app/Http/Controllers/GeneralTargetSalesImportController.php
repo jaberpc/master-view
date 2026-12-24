@@ -40,6 +40,16 @@ class GeneralTargetSalesImportController extends Controller
         $errors = [];
         if ($targets->count() !== count(array_unique($ids))) $errors[] = 'یکی از تارگت‌های انتخابی وجود ندارد، فعال نیست یا دسترسی به آن ندارید.';
 
+        // Sales snapshots are accepted only while the target's configured period is active.
+        $today = now()->toDateString();
+        foreach ($targets as $target) {
+            if ($target->start_date && $target->start_date->toDateString() > $today) {
+                $errors[] = "تارگت «{$target->title}» هنوز شروع نشده است؛ بارگذاری فروش از تاریخ شروع امکان‌پذیر است.";
+            } elseif ($target->end_date && $target->end_date->toDateString() < $today) {
+                $errors[] = "مهلت تارگت «{$target->title}» به پایان رسیده است؛ امکان ثبت گزارش فروش جدید وجود ندارد.";
+            }
+        }
+
         $brands = Brand::query()->where('is_active', true)->get();
         $brandMap = [];
         foreach ($brands as $b) foreach ([$b->name, $b->persian_name, $b->english_name, $b->code] as $n) {
