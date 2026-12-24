@@ -78,11 +78,14 @@ class VisitorPortalController extends Controller
                 })
                 ->first();
 
-            $latestImportIsInPeriod = $latestImport
+            $startDate = $target->start_date;
+            $endDate = $target->end_date;
+            $latestImportIsInPeriod = $startDate && $endDate
+                && $latestImport
                 && $latestImport->imported_at
                 && $latestImport->imported_at->between(
-                    $target->start_date->copy()->startOfDay(),
-                    $target->end_date->copy()->endOfDay()
+                    $startDate->copy()->startOfDay(),
+                    $endDate->copy()->endOfDay()
                 );
 
             $target->achieved_quantity = $latestImportIsInPeriod
@@ -94,9 +97,13 @@ class VisitorPortalController extends Controller
             $target->last_sales_imported_at = $target->imports->max('imported_at');
             $target->progress_percent = $target->target_quantity > 0 ? min(100, (int) round(($target->achieved_quantity / $target->target_quantity) * 100)) : 0;
             $today = now()->toDateString();
-            $target->is_current = $target->start_date->toDateString() <= $today && $target->end_date->toDateString() >= $today;
-            $target->is_expired = $target->end_date->toDateString() < $today;
-            $target->remaining_days = max(0, now()->startOfDay()->diffInDays($target->end_date->copy()->startOfDay(), false));
+            $target->is_current = $startDate && $endDate
+                && $startDate->toDateString() <= $today
+                && $endDate->toDateString() >= $today;
+            $target->is_expired = $endDate && $endDate->toDateString() < $today;
+            $target->remaining_days = $endDate
+                ? max(0, now()->startOfDay()->diffInDays($endDate->copy()->startOfDay(), false))
+                : 0;
             $target->reward_earned = $target->achieved_quantity >= $target->target_quantity && $target->target_quantity > 0;
             return $target;
         });
