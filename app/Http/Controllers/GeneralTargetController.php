@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Brand;
 use App\Models\Product;
+use App\Models\ProductTarget;
 use App\Models\DistributionCompany;
 use App\Models\GeneralTarget;
 use App\Models\GeneralTargetImport;
@@ -57,7 +58,15 @@ class GeneralTargetController extends Controller
             $query->where('distribution_company_id', (int) $request->input('distribution_company_id'));
         }
         $targets = $query->latest()->paginate(20)->withQueryString();
-        return view('general-targets.index', compact('companies', 'brands', 'products', 'targets'));
+        $productTargets = ProductTarget::query()->with(['product.brand', 'distributionCompany', 'allocations'])
+            ->whereIn('distribution_company_id', $this->companyIds())
+            ->when($request->filled('q'), function ($q) use ($request) {
+                $term = trim($request->string('q')->toString());
+                $q->where(fn ($x) => $x->where('title', 'like', "%{$term}%")
+                    ->orWhereHas('product', fn ($p) => $p->where('name', 'like', "%{$term}%"))
+                    ->orWhereHas('distributionCompany', fn ($d) => $d->where('name', 'like', "%{$term}%")));
+            })->latest()->get();
+        return view('general-targets.index', compact('companies', 'brands', 'products', 'targets', 'productTargets'));
     }
 
     public function store(Request $request)
