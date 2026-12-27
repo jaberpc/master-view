@@ -293,7 +293,8 @@ class VisitorController extends Controller
                 $visitor->user()->create([
                     'name' => trim($visitor->first_name.' '.$visitor->last_name),
                     'email' => null,
-                            'role' => User::ROLE_VISITOR,
+                    'password' => $visitor->national_id,
+                    'role' => User::ROLE_VISITOR,
                     'is_active' => true,
                 ]);
             }
@@ -350,7 +351,6 @@ class VisitorController extends Controller
         $attributes = [
             'name' => trim($visitor->first_name.' '.$visitor->last_name),
             'email' => null,
-            'password' => $visitor->national_id,
             'role' => User::ROLE_VISITOR,
             'is_active' => $active,
         ];
