@@ -82,7 +82,7 @@ class ProductTargetController extends Controller
             ->whereHas('user', fn ($q) => $q->where('is_active', true)->where('role', 'visitor'))
             ->with('province:id,name')->orderBy('visitor_code')
             ->get(['id', 'province_id', 'visitor_code', 'report_visitor_code', 'first_name', 'last_name']);
-        $csv = "\xEF\xBB\xBF"."شناسه ویزیتور,کد ویزیتور سامانه,کد ویزیتور گزارش,نام و نام خانوادگی,استان,تعداد کارتن\r\n";
+        $csv = "\xEF\xBB\xBF"."شناسه ویزیتور,کد پرسنلی ویزیتور,کد ویزیتور گزارش,نام و نام خانوادگی,استان,تعداد کارتن\r\n";
         foreach ($visitors as $visitor) {
             $fields = [$visitor->id, $visitor->visitor_code, $visitor->report_visitor_code,
                 trim($visitor->first_name.' '.$visitor->last_name), $visitor->province?->name ?? '', ''];
