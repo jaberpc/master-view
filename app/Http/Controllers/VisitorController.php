@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Str;
+use Illuminate\Support\Str;
 
 class VisitorController extends Controller
 {
@@ -403,8 +404,8 @@ class VisitorController extends Controller
         $this->ensureActiveProvince($data['province_id'] ?? null, $visitor);
 
         DB::transaction(function () use ($visitor, $data) {
-            $data['mobile_login_hash'] = VisitorLoginIdentity::hash($data['mobile_number']);
-            $data['national_id_login_hash'] = VisitorLoginIdentity::nationalIdHash($data['national_id']);
+            $data['mobile_login_hash'] = filled($data['mobile_number'] ?? null) ? VisitorLoginIdentity::hash($data['mobile_number']) : null;
+            $data['national_id_login_hash'] = filled($data['national_id'] ?? null) ? VisitorLoginIdentity::nationalIdHash($data['national_id']) : null;
             $visitor->update($data);
             $this->syncAccount($visitor->fresh());
         });
@@ -458,7 +459,7 @@ class VisitorController extends Controller
             return;
         }
 
-        $attributes['password'] = $visitor->national_id;
+        $attributes['password'] = Str::random(48);
         $visitor->user()->create($attributes);
     }
 
