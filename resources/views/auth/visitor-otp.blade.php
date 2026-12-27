@@ -50,7 +50,7 @@ body{margin:0;min-height:100vh;font-family:IRANSans,Tahoma,sans-serif;color:#101
 
     <section class="lg-card">
         <h2>تأیید شماره موبایل</h2>
-        <p class="lg-hint">کد یکبارمصرف به شماره ثبتشده شما ارسال شد. اعتبار کد ۲ دقیقه است.</p>
+        <p class="lg-hint">کد یکبارمصرف به شماره {{ $mobile }} ارسال شد. اعتبار کد ۲ دقیقه است.</p>
 
         @if(session('status'))<div class="lg-notice" role="status">{{ session('status') }}</div>@endif
         @if($errors->any())<div class="lg-error" role="alert">{{ $errors->first() }}</div>@endif
