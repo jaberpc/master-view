@@ -48,7 +48,8 @@ class VisitorManagementTest extends TestCase
         $this->assertDatabaseHas('visitors', ['id' => $visitor->id, 'visitor_code' => '370', 'province_id' => $province->id]);
         $this->assertNotSame('1234567890', $visitor->getRawOriginal('national_id'));
         $this->assertDatabaseHas('users', ['visitor_id' => $visitor->id, 'role' => User::ROLE_VISITOR, 'email' => null]);
-        $this->assertTrue(Hash::check('1234567890', $visitor->user->password));
+        $this->assertFalse(Hash::check('1234567890', $visitor->user->password));
+        $this->assertNotEmpty($visitor->user->password);
     }
 
     public function test_system_admin_can_create_visitor_without_national_id_or_mobile(): void
@@ -214,7 +215,8 @@ class VisitorManagementTest extends TestCase
         $this->assertSame('09123456789', $visitor->mobile_number);
         $this->assertSame('تهران', $visitor->province->name);
         $this->assertSame('453-نیما اصغری_r', $visitor->report_visitor_code);
-        $this->assertTrue(Hash::check('1234567890', $visitor->user->password));
+        $this->assertFalse(Hash::check('1234567890', $visitor->user->password));
+        $this->assertNotEmpty($visitor->user->password);
         $this->assertSame($company->id, $visitor->distribution_company_id);
     }
 
