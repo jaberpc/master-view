@@ -11,6 +11,7 @@ use App\Http\Controllers\ProvinceController;
 use App\Http\Controllers\VisitorController;
 use App\Http\Controllers\VisitorPortalController;
 use App\Http\Controllers\DistributionCompanyController;
+use App\Http\Controllers\SmsSettingsController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [AuthController::class, 'visitorLogin'])->name('visitor.login');
@@ -29,6 +30,8 @@ Route::prefix('admin')->group(function () {
     Route::get('/login', [AuthController::class, 'adminLogin'])->name('admin.login');
     Route::post('/login', [AuthController::class, 'storeAdmin'])->middleware('throttle:5,1')->name('admin.login.store');
     Route::middleware(['auth', 'admin.access'])->group(function () {
+        Route::get('/settings/sms', [SmsSettingsController::class, 'index'])->name('sms-settings.index');
+        Route::put('/settings/sms', [SmsSettingsController::class, 'update'])->name('sms-settings.update');
         Route::get('/', fn () => redirect()->route('admin.dashboard'))->name('home');
         Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('admin.dashboard');
         Route::get('/product-targets', [ProductTargetController::class, 'index'])->name('product-targets.index');
