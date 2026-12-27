@@ -225,7 +225,7 @@ class VisitorManagementTest extends TestCase
             ."کد شرکت پخش,نام استان,کد پرسنلی ویزیتور,کد ویزیتور در گزارش,نام,نام خانوادگی,کد ملی,شماره موبایل\r\n"
             ."DIST-OPTIONAL,,OPT-370,OPT-370,علی,رضایی,,\r\n";
 
-        $file = \\Illuminate\\Http\\UploadedFile::fake()->createWithContent('visitors.csv', $csv);
+        $file = \Illuminate\Http\UploadedFile::fake()->createWithContent('visitors.csv', $csv);
 
         $this->actingAs($this->admin())
             ->from(route('visitors.index'))
