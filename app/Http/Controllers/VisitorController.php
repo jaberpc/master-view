@@ -293,8 +293,7 @@ class VisitorController extends Controller
                 $visitor->user()->create([
                     'name' => trim($visitor->first_name.' '.$visitor->last_name),
                     'email' => null,
-                    'password' => $visitor->national_id,
-                    'role' => User::ROLE_VISITOR,
+                            'role' => User::ROLE_VISITOR,
                     'is_active' => true,
                 ]);
             }
@@ -311,7 +310,7 @@ class VisitorController extends Controller
         DB::transaction(function () use ($data) {
             $data['mobile_login_hash'] = VisitorLoginIdentity::hash($data['mobile_number']);
             $visitor = Visitor::create($data);
-            $this->syncAccount($visitor);
+            $this->syncAccount($visitor, true);
         });
 
         return back()->with('success', 'ویزیتور و حساب ورود او ایجاد شد.');
@@ -344,7 +343,7 @@ class VisitorController extends Controller
         return back()->with('success', $visitor->is_active ? 'ویزیتور فعال شد.' : 'ویزیتور غیرفعال شد؛ سوابق حفظ شدند.');
     }
 
-    private function syncAccount(Visitor $visitor): void
+    private function syncAccount(Visitor $visitor, bool $setInitialPassword = false): void
     {
         $active = $visitor->getRawOriginal('is_active');
         $active = $active === null ? true : (bool) $active;
@@ -357,7 +356,17 @@ class VisitorController extends Controller
         ];
 
         $user = $visitor->user()->first();
-        $user ? $user->update($attributes) : $visitor->user()->create($attributes);
+
+        if ($user) {
+            if ($setInitialPassword) {
+                $attributes['password'] = $visitor->national_id;
+            }
+            $user->update($attributes);
+            return;
+        }
+
+        $attributes['password'] = $visitor->national_id;
+        $visitor->user()->create($attributes);
     }
 
     private function validatedData(Request $request, Builder $companies, ?Visitor $visitor = null): array
