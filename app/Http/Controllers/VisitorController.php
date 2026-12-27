@@ -167,7 +167,7 @@ class VisitorController extends Controller
     public function downloadImportSample()
     {
         $headers = ['کد شرکت پخش', 'نام استان', 'کد پرسنلی ویزیتور', 'کد ویزیتور در گزارش', 'نام', 'نام خانوادگی', 'کد ملی', 'شماره موبایل'];
-        $sample = ['DIST001', 'تهران', '370', '662', 'علی', 'رضایی', '1234567890', '09123456789'];
+        $sample = ['DIST001', 'تهران', '370', '662', 'علی', 'رضایی', '', ''];
 
         if (! class_exists(\ZipArchive::class)) {
             $csv = "\xEF\xBB\xBF".implode(',', $headers)."\r\n".implode(',', $sample)."\r\n";
@@ -310,7 +310,7 @@ class VisitorController extends Controller
                 $seenReportCodes[$reportKey] = true;
             }
 
-            if (preg_match('/^[0-9]{10}$/', $nationalId)) {
+            if ($nationalId !== '' && preg_match('/^[0-9]{10}$/', $nationalId)) {
                 $nationalIdHash = VisitorLoginIdentity::nationalIdHash($nationalId);
                 if (isset($seenNationalIds[$nationalIdHash]) || Visitor::query()
                     ->where('national_id_login_hash', $nationalIdHash)
@@ -321,7 +321,7 @@ class VisitorController extends Controller
                 $seenNationalIds[$nationalIdHash] = true;
             }
 
-            if (preg_match('/^09[0-9]{9}$/', $mobile)) {
+            if ($mobile !== '' && preg_match('/^09[0-9]{9}$/', $mobile)) {
                 $mobileHash = VisitorLoginIdentity::hash($mobile);
                 if (isset($seenMobiles[$mobileHash]) || Visitor::query()
                     ->where('mobile_login_hash', $mobileHash)
@@ -370,7 +370,7 @@ class VisitorController extends Controller
                 $visitor->user()->create([
                     'name' => trim($visitor->first_name.' '.$visitor->last_name),
                     'email' => null,
-                    'password' => $visitor->national_id,
+                    'password' => Str::random(48),
                     'role' => User::ROLE_VISITOR,
                     'is_active' => true,
                 ]);
@@ -451,7 +451,7 @@ class VisitorController extends Controller
 
         if ($user) {
             if ($setInitialPassword) {
-                $attributes['password'] = $visitor->national_id;
+                $attributes['password'] = Str::random(48);
             }
             $user->update($attributes);
             return;
