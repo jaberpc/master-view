@@ -411,6 +411,19 @@ class VisitorController extends Controller
         return back()->with('success', 'اطلاعات و حساب ورود ویزیتور به‌روزرسانی شد.');
     }
 
+    public function destroy(Visitor $visitor)
+    {
+        $this->ensureVisitorAccess($visitor);
+
+        DB::transaction(function () use ($visitor) {
+            // Soft-delete the visitor and deactivate the associated account; retain sales records.
+            $visitor->user()->update(['is_active' => false]);
+            $visitor->forceFill(['is_active' => false, 'deleted_at' => now()])->save();
+        });
+
+        return back()->with('success', 'ویزیتور به‌صورت نرم حذف شد؛ حساب ورود غیرفعال و سوابق فروش حفظ شدند.');
+    }
+
     public function toggleStatus(Visitor $visitor)
     {
         $this->ensureVisitorAccess($visitor);
