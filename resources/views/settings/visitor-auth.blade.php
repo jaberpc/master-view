@@ -22,7 +22,7 @@
 <h1 style="font-size:23px;margin-bottom:6px">تنظیمات ورود ویزیتورها</h1>
 <p class="muted">مدیریت رمز پیش‌فرض و فعال‌سازی ورود اولیه ویزیتورها</p>
 <section class="settings-card">
-<p class="settings-hint">رمز پیش‌فرض فقط برای ورود اولیه با کد ویزیتور استفاده می‌شود. پس از تأیید پیامک، این مسیر برای حساب تکمیل‌شده بسته خواهد شد. رمز به‌صورت هش ذخیره می‌شود.</p>
+<p class="settings-hint">رمز پیش‌فرض فقط برای ورود اولیه با کد پرسنلی ویزیتور استفاده می‌شود. پس از تأیید پیامک، این مسیر برای حساب تکمیل‌شده بسته خواهد شد. رمز به‌صورت هش ذخیره می‌شود.</p>
 @if(session('success'))<div class="settings-success">{{ session('success') }}</div>@endif
 @if($errors->any())<div class="settings-errors">@foreach($errors->all() as $error)<div>{{ $error }}</div>@endforeach</div>@endif
 <form method="post" action="{{ route('visitor-auth-settings.update') }}">
