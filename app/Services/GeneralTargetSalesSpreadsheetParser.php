@@ -66,8 +66,8 @@ class GeneralTargetSalesSpreadsheetParser
         if ($zip->open($path) !== true) throw ValidationException::withMessages(['file' => 'فایل Excel معتبر نیست.']);
         $shared = [];
         if (($s = $zip->getFromName('xl/sharedStrings.xml')) !== false) {
-            $x = simplexml_load_string($s);
-            if ($x) foreach ($x->si as $item) {
+            $x = simplexml_load_string($s, 'SimpleXMLElement', LIBXML_NONET);
+            if ($x) foreach ($x->xpath('//*[local-name()="si"]') ?: [] as $item) {
                 $v = '';
                 foreach ($item->xpath('.//*[local-name()="t"]') ?: [] as $node) $v .= (string) $node;
                 $shared[] = $v;
@@ -76,22 +76,26 @@ class GeneralTargetSalesSpreadsheetParser
         $sheet = $zip->getFromName('xl/worksheets/sheet1.xml');
         $zip->close();
         if ($sheet === false) throw ValidationException::withMessages(['file' => 'برگه اول فایل Excel پیدا نشد.']);
-        $xml = simplexml_load_string($sheet);
+        $xml = simplexml_load_string($sheet, 'SimpleXMLElement', LIBXML_NONET);
         if (!$xml) throw ValidationException::withMessages(['file' => 'ساختار فایل Excel قابل خواندن نیست.']);
         $matrix = [];
-        foreach ($xml->sheetData->row ?? [] as $row) {
+        foreach ($xml->xpath('//*[local-name()="sheetData"]/*[local-name()="row"]') ?: [] as $row) {
             $line = (int) $row['r'];
             $values = [];
-            foreach ($row->c ?? [] as $cell) {
-                preg_match('/^[A-Z]+/', (string) $cell['r'], $m);
-                $col = $this->column($m[0] ?? 'A');
-                $value = (string) ($cell->v ?? '');
-                if ((string) $cell['t'] === 's') $value = $shared[(int) $value] ?? '';
-                elseif ((string) $cell['t'] === 'inlineStr') {
-                    $value = '';
-                    foreach ($cell->is->xpath('.//*[local-name()="t"]') ?: [] as $node) $value .= (string) $node;
+            foreach ($row->xpath('./*[local-name()="c"]') ?: [] as $cell) {
+                preg_match('/^[A-Z]+/', (string) $cell['r'], $match);
+                $column = $this->column($match[0] ?? 'A');
+                $type = (string) $cell['t'];
+                $valueNodes = $cell->xpath('./*[local-name()="v"]') ?: [];
+                $value = isset($valueNodes[0]) ? (string) $valueNodes[0] : '';
+
+                if ($type === 's') {
+                    $value = $shared[(int) $value] ?? '';
+                } elseif ($type === 'inlineStr') {
+                    $textNodes = $cell->xpath('.//*[local-name()="is"]//*[local-name()="t"]') ?: [];
+                    $value = implode('', array_map(static fn ($node) => (string) $node, $textNodes));
                 }
-                $values[$col] = $value;
+                $values[$column] = $value;
             }
             if ($values) {
                 $max = max(array_keys($values));
