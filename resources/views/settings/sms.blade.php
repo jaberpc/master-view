@@ -59,4 +59,18 @@ label{display:block;font-size:12px;color:#475569;margin-bottom:7px}input{width:1
 <button type="submit" onclick="return confirm('یک پیامک واقعی و احتمالاً هزینه‌دار ارسال شود؟')">ارسال پیامک آزمایشی</button>
 </form>
 </section>
+
+<section class="card"><h2 style="font-size:16px;margin:0 0 8px">تست خط پیامک اطلاع‌رسانی</h2>
+<p class="muted" style="line-height:2;margin:0 0 14px">این تست، پیامک نمونه فعال‌سازی را از شماره فرستنده {{ $settings->welcome_sender_number ?: 'تنظیم‌نشده' }} ارسال می‌کند؛ با تست OTP متفاوت است و ممکن است هزینه داشته باشد.</p>
+@if(session('welcome_sms_test_success'))<div class="success">{{ session('welcome_sms_test_success') }}</div>@endif
+@if(session('welcome_sms_test_error'))<div class="errors">{{ session('welcome_sms_test_error') }}</div>@endif
+<form method="post" action="{{ route('sms-settings.test-welcome') }}">
+@csrf
+<div style="max-width:480px;margin-bottom:14px">
+<label for="welcome_test_mobile">شماره موبایل مقصد</label>
+<input id="welcome_test_mobile" name="mobile" value="{{ old('mobile') }}" inputmode="numeric" dir="ltr" placeholder="09123456789" maxlength="11" required>
+</div>
+<button type="submit" onclick="return confirm('یک پیامک واقعی از خط اطلاع‌رسانی ارسال شود؟ ممکن است هزینه داشته باشد.')">تست ارسال پیامک اطلاع‌رسانی</button>
+</form>
+</section>
 </main></div></div></body></html>
