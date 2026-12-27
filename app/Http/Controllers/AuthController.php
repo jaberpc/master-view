@@ -38,10 +38,10 @@ class AuthController extends Controller
             $data = $request->validate(['visitor_code' => ['required','string','max:100'], 'password' => ['required','string','max:255']]);
             $settings = VisitorAuthSetting::current();
             if (!$settings->is_enabled || !$settings->default_password_hash || !Hash::check($data['password'], $settings->default_password_hash)) {
-                throw ValidationException::withMessages(['visitor_code' => 'کد ویزیتور یا رمز پیش‌فرض صحیح نیست یا ورود اولیه فعال نیست.']);
+                throw ValidationException::withMessages(['visitor_code' => 'کد پرسنلی ویزیتور یا رمز پیش‌فرض صحیح نیست یا ورود اولیه فعال نیست.']);
             }
             $matches = Visitor::query()->where('visitor_code', trim($data['visitor_code']))->where('is_active', true)->limit(2)->get();
-            if ($matches->count() !== 1) throw ValidationException::withMessages(['visitor_code' => 'کد ویزیتور نامعتبر یا بین چند شرکت مشترک است؛ با مدیر سامانه تماس بگیرید.']);
+            if ($matches->count() !== 1) throw ValidationException::withMessages(['visitor_code' => 'کد پرسنلی ویزیتور نامعتبر یا بین چند شرکت مشترک است؛ با مدیر سامانه تماس بگیرید.']);
             $visitor = $matches->first();
             $user = $visitor->user;
             if (!$user || !$user->isVisitor() || !$user->is_active || $user->first_login_completed_at) {
