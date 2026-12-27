@@ -23,6 +23,7 @@ Route::post('/visitor/otp', [AuthController::class, 'verifyVisitorOtp'])->middle
 Route::middleware('auth')->prefix('visitor')->name('visitor.')->group(function () {
     Route::get('/home', [VisitorPortalController::class, 'home'])->name('home');
     Route::get('/profile', [VisitorPortalController::class, 'profile'])->name('profile');
+    Route::post('/profile/complete', [VisitorPortalController::class, 'completeProfile'])->middleware('throttle:5,1')->name('profile.complete');
     Route::get('/reports', [VisitorPortalController::class, 'reports'])->name('reports');
     Route::get('/notifications', [VisitorPortalController::class, 'notifications'])->name('notifications');
     Route::get('/targets/{target}', [VisitorPortalController::class, 'target'])->name('targets.show');

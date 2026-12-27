@@ -142,7 +142,31 @@ class VisitorPortalController extends Controller
     public function profile()
     {
         $visitor = $this->visitor()->load(['distributionCompany', 'province']);
-        return view('visitor.profile', compact('visitor'));
+        $authProfileComplete = (bool) auth()->user()->first_login_completed_at;
+        return view('visitor.profile', compact('visitor', 'authProfileComplete'));
+    }
+
+    public function completeProfile(Request $request)
+    {
+        $visitor = $this->visitor();
+        $user = auth()->user();
+        abort_unless($user->mobile_verified_at && ! $user->first_login_completed_at, 403);
+        $data = $request->validate([
+            'first_name' => ['required', 'string', 'max:100'],
+            'last_name' => ['required', 'string', 'max:100'],
+            'national_id' => ['required', 'string', 'max:20'],
+        ]);
+        $nationalId = \\App\\Services\\VisitorLoginIdentity::digits($data['national_id']);
+        if (! preg_match('/^[0-9]{10}$/', $nationalId)) {
+            throw \\Illuminate\\Validation\\ValidationException::withMessages(['national_id' => 'کد ملی باید ۱۰ رقم باشد.']);
+        }
+        $hash = \\App\\Services\\VisitorLoginIdentity::nationalIdHash($nationalId);
+        if (Visitor::query()->where('national_id_login_hash', $hash)->where('id', '!=', $visitor->id)->exists()) {
+            throw \\Illuminate\\Validation\\ValidationException::withMessages(['national_id' => 'این کد ملی قبلاً برای ویزیتور دیگری ثبت شده است.']);
+        }
+        $visitor->forceFill(['first_name'=>trim($data['first_name']), 'last_name'=>trim($data['last_name']), 'national_id'=>$nationalId, 'national_id_login_hash'=>$hash])->save();
+        $user->forceFill(['name'=>trim($data['first_name'].' '.$data['last_name']), 'first_login_completed_at'=>now()])->save();
+        return redirect()->route('visitor.home')->with('success', 'پروفایل تکمیل شد. از این پس با شماره موبایل و کد ملی وارد شوید.');
     }
 
     public function reports(Request $request)
