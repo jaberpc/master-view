@@ -88,7 +88,7 @@
 <th><a href="{{ route('visitors.index', array_merge(request()->query(), ['sort'=>'visitor_code','direction'=>request('sort')==='visitor_code' && request('direction')!=='desc'?'desc':'asc','page'=>1])) }}">کد سامانه</a></th>
 <th><a href="{{ route('visitors.index', array_merge(request()->query(), ['sort'=>'report_visitor_code','direction'=>request('sort')==='report_visitor_code' && request('direction')!=='desc'?'desc':'asc','page'=>1])) }}">کد گزارش</a></th>
 <th><a href="{{ route('visitors.index', array_merge(request()->query(), ['sort'=>'name','direction'=>request('sort')==='name' && request('direction')!=='desc'?'desc':'asc','page'=>1])) }}">نام و نام خانوادگی</a></th>
-<th>شرکت پخش</th><th>استان</th><th>وضعیت</th><th>آخرین ورود</th><th>ویرایش</th><th>عملیات</th>
+<th>شرکت پخش</th><th>استان</th><th>وضعیت</th><th>آخرین ورود</th><th>ویرایش</th><th>وضعیت</th><th>حذف</th>
 </tr></thead><tbody>
 @foreach($visitors as $visitor)
 <tr>
@@ -113,12 +113,13 @@
 <div><label>شماره موبایل</label><input name="mobile_number" value="{{ $visitor->mobile_number }}" maxlength="13" inputmode="tel" required autocomplete="off"></div>
 </div><button type="submit">ذخیره تغییرات</button></form></div></details></td>
 <td><form method="post" action="{{ route('visitors.toggle-status',$visitor) }}" onsubmit="return confirm('وضعیت ویزیتور تغییر کند؟')">@csrf<button class="{{ $visitor->is_active ? 'danger' : 'secondary' }}">{{ $visitor->is_active ? 'غیرفعال‌سازی' : 'فعال‌سازی' }}</button></form></td>
+<td><form method="post" action="{{ route('visitors.destroy',$visitor) }}" onsubmit="return confirm('این ویزیتور به‌صورت نرم حذف و حساب ورودش غیرفعال شود؟ سوابق فروش حفظ می‌شوند.')">@csrf @method('delete')<button class="danger" type="submit">حذف ویزیتور</button></form></td>
 </tr>
 @endforeach
 </tbody></table></div>
 <div class="pagination">{{ $visitors->onEachSide(1)->links() }}</div>
 @endif
-<p class="small">برای کاهش نمایش اطلاعات حساس، کد ملی و شماره موبایل در جدول اصلی نمایش داده نمی‌شوند و فقط در فرم ویرایش در دسترس مدیر مجاز هستند. کد ملی و موبایل رمزنگاری می‌شوند؛ حساب ورود ویزیتور با این اطلاعات همگام است. ویزیتور حذف فیزیکی نمی‌شود تا سوابق فروش حفظ شوند.</p>
+<p class="small">برای کاهش نمایش اطلاعات حساس، کد ملی و شماره موبایل در جدول اصلی نمایش داده نمی‌شوند و فقط در فرم ویرایش در دسترس مدیر مجاز هستند. کد ملی و موبایل رمزنگاری می‌شوند؛ حساب ورود ویزیتور با این اطلاعات همگام است. حذف ویزیتور به‌صورت نرم انجام می‌شود؛ حساب ورود غیرفعال و سوابق فروش حفظ می‌شوند.</p>
 </section>
 </section>
 </main></div></div>@include('partials.jalali-date-picker')
