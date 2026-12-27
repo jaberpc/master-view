@@ -177,4 +177,44 @@ class VisitorManagementTest extends TestCase
         $this->assertDatabaseCount('visitors', 0);
         $this->assertDatabaseCount('users', 1);
     }
+
+    public function test_updating_visitor_profile_does_not_reset_a_changed_login_password(): void
+    {
+        $company = $this->company('VIS-PASSWORD');
+        $visitor = Visitor::create([
+            'distribution_company_id' => $company->id,
+            'visitor_code' => 'PASS-1',
+            'report_visitor_code' => 'PASS-1',
+            'first_name' => 'علی',
+            'last_name' => 'رضایی',
+            'national_id' => '1234567890',
+            'mobile_number' => '09123456789',
+            'mobile_login_hash' => \App\Services\VisitorLoginIdentity::hash('09123456789'),
+            'is_active' => true,
+        ]);
+        $user = $visitor->user()->create([
+            'name' => 'علی رضایی',
+            'email' => null,
+            'password' => 'changed-password',
+            'role' => User::ROLE_VISITOR,
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($this->admin())
+            ->put(route('visitors.update', $visitor), [
+                'distribution_company_id' => $company->id,
+                'visitor_code' => 'PASS-1',
+                'report_visitor_code' => 'PASS-1',
+                'first_name' => 'علی',
+                'last_name' => 'رضایی جدید',
+                'national_id' => '1234567890',
+                'mobile_number' => '09123456789',
+            ])
+            ->assertRedirect(route('visitors.index'))
+            ->assertSessionHas('success');
+
+        $this->assertTrue(\Illuminate\Support\Facades\Hash::check('changed-password', $user->fresh()->password));
+        $this->assertFalse(\Illuminate\Support\Facades\Hash::check('1234567890', $user->fresh()->password));
+    }
+
 }
