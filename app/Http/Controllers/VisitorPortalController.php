@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\VisitorLoginIdentity;
+use Illuminate\Validation\ValidationException;
+
 use App\Models\GeneralTarget;
 use App\Models\GeneralTargetSale;
 use App\Models\ProductTarget;
@@ -157,9 +160,9 @@ class VisitorPortalController extends Controller
             'last_name' => ['required', 'string', 'max:100'],
             'national_id' => ['required', 'string', 'max:20'],
         ]);
-        $nationalId = \\App\\Services\\VisitorLoginIdentity::digits($data['national_id']);
+        $nationalId = VisitorLoginIdentity::digits($data['national_id']);
         if (! preg_match('/^[0-9]{10}$/', $nationalId)) {
-            throw \\Illuminate\\Validation\\ValidationException::withMessages(['national_id' => 'کد ملی باید ۱۰ رقم باشد.']);
+            throw ValidationException::withMessages(['national_id' => 'کد ملی باید ۱۰ رقم باشد.']);
         }
         $hash = \\App\\Services\\VisitorLoginIdentity::nationalIdHash($nationalId);
         if (Visitor::query()->where('national_id_login_hash', $hash)->where('id', '!=', $visitor->id)->exists()) {

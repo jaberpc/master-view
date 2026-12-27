@@ -19,7 +19,7 @@ class VisitorMobileLoginTest extends TestCase
 
     private function visitor(string $code = 'V-1', bool $active = true): Visitor
     {
-        $company = DistributionCompany::create(['code' => 'LOGIN-'.uniqid(), 'name' => 'شرکت ورود']);
+        $company = DistributionCompany::create(['code' => 'LOGIN-'.uniqid(), 'name' => 'شرکت ورود '.$code]);
         $visitor = Visitor::create([
             'distribution_company_id' => $company->id,
             'visitor_code' => $code,
