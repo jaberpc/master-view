@@ -11,4 +11,5 @@
 <a href="{{ route('product-targets.index') }}#targets-list">▧ بارگذاری و سوابق فروش</a>
 <div class="nav-label">تنظیمات</div>
 <a class="{{ $active === 'sms-settings' ? 'active' : '' }}" href="{{ route('sms-settings.index') }}">✉ تنظیمات سامانه پیامک</a>
+<a class="{{ $active === 'visitor-auth-settings' ? 'active' : '' }}" href="{{ route('visitor-auth-settings.edit') }}">♙ رمز پیش‌فرض و ورود ویزیتورها</a>
 <span class="disabled">⚙ تنظیمات سامانه <small class="soon">در آینده</small></span>
