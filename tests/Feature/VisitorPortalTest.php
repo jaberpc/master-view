@@ -48,6 +48,7 @@ class VisitorPortalTest extends TestCase
             'role' => User::ROLE_VISITOR,
             'is_active' => true,
         ]);
+        $user->forceFill(['first_login_completed_at' => now(), 'mobile_verified_at' => now()])->save();
 
         return [$company, $visitor, $user];
     }
