@@ -125,7 +125,7 @@ class VisitorController extends Controller
         elseif ($request->input('status') === 'inactive') $query->where('is_active', false);
 
         $visitors = $query->orderBy('last_name')->orderBy('first_name')->get();
-        $headers = ['کد ویزیتور سامانه','کد ویزیتور گزارش','نام','نام خانوادگی','شرکت پخش','استان','شماره موبایل','وضعیت','آخرین ورود'];
+        $headers = ['کد پرسنلی ویزیتور','کد ویزیتور گزارش','نام','نام خانوادگی','شرکت پخش','استان','شماره موبایل','وضعیت','آخرین ورود'];
         $rows = $visitors->map(fn (Visitor $v) => [
             $v->visitor_code, $v->report_visitor_code, $v->first_name, $v->last_name,
             $v->distributionCompany?->name, $v->province?->name, $v->mobile_number,
@@ -166,7 +166,7 @@ class VisitorController extends Controller
 
     public function downloadImportSample()
     {
-        $headers = ['کد شرکت پخش', 'نام استان', 'کد ویزیتور سامانه', 'کد ویزیتور در گزارش', 'نام', 'نام خانوادگی', 'کد ملی', 'شماره موبایل'];
+        $headers = ['کد شرکت پخش', 'نام استان', 'کد پرسنلی ویزیتور', 'کد ویزیتور در گزارش', 'نام', 'نام خانوادگی', 'کد ملی', 'شماره موبایل'];
         $sample = ['DIST001', 'تهران', '370', '662', 'علی', 'رضایی', '1234567890', '09123456789'];
 
         if (! class_exists(\ZipArchive::class)) {
@@ -231,7 +231,7 @@ class VisitorController extends Controller
         );
 
         $header = array_map(fn ($value) => trim((string) $value), $matrix[0]);
-        $expected = ['کد شرکت پخش', 'نام استان', 'کد ویزیتور سامانه', 'کد ویزیتور در گزارش', 'نام', 'نام خانوادگی', 'کد ملی', 'شماره موبایل'];
+        $expected = ['کد شرکت پخش', 'نام استان', 'کد پرسنلی ویزیتور', 'کد ویزیتور در گزارش', 'نام', 'نام خانوادگی', 'کد ملی', 'شماره موبایل'];
         if ($header !== $expected) {
             throw ValidationException::withMessages([
                 'file' => 'ساختار ستون‌های فایل با قالب جدید مطابقت ندارد. لطفاً فایل نمونه جدید را دانلود کنید.',
@@ -272,7 +272,7 @@ class VisitorController extends Controller
                 $rowErrors[] = 'نام استان معتبر یا فعال نیست.';
             }
             if ($visitorCode === '' || ! preg_match('/^[A-Za-z0-9._-]{1,50}$/', $visitorCode)) {
-                $rowErrors[] = 'کد ویزیتور سامانه خالی یا نامعتبر است.';
+                $rowErrors[] = 'کد پرسنلی ویزیتور خالی یا نامعتبر است.';
             }
             if ($reportVisitorCode === '' || ! preg_match('/^[\\p{L}\\p{N}._ -]{1,50}$/u', $reportVisitorCode)) {
                 $rowErrors[] = 'کد ویزیتور در گزارش خالی یا نامعتبر است.';
@@ -296,7 +296,7 @@ class VisitorController extends Controller
                     ->where('distribution_company_id', $company->id)
                     ->where('visitor_code', $visitorCode)
                     ->exists()) {
-                    $rowErrors[] = 'کد ویزیتور سامانه در این شرکت پخش تکراری است.';
+                    $rowErrors[] = 'کد پرسنلی ویزیتور در این شرکت پخش تکراری است.';
                 }
                 $seenCodes[$codeKey] = true;
 
@@ -508,7 +508,7 @@ class VisitorController extends Controller
             ],
         ], [
             'distribution_company_id.in' => 'شرکت پخش در محدوده دسترسی نیست.',
-            'visitor_code.unique' => 'کد ویزیتور سامانه در این شرکت تکراری است.',
+            'visitor_code.unique' => 'کد پرسنلی ویزیتور در این شرکت تکراری است.',
             'report_visitor_code.unique' => 'کد ویزیتور گزارش در این شرکت تکراری است.',
             'national_id.regex' => 'کد ملی باید ۱۰ رقم باشد.',
             'mobile_number.regex' => 'شماره موبایل باید ۱۱ رقم و با 09 شروع شود.',
