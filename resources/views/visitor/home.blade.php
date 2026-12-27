@@ -13,6 +13,8 @@
 .upd{display:flex;align-items:center;gap:10px;background:#e3e8ff;border-radius:18px;padding:10px 14px;font-size:13px}
 .two .big{white-space:nowrap;font-size:19px}.big small{font-size:11px}
 </style>
+@if(session('success'))<div class="card" role="status" style="border:1px solid #bbf7d0;color:#166534">{{ session('success') }}</div>@endif
+@if(session('warning'))<div class="card" role="alert" style="border:1px solid #fed7aa;color:#9a3412">{{ session('warning') }}</div>@endif
 <header class="top"><h1>سلام {{ $visitor->first_name }} {{ $visitor->last_name }} 👋</h1><a class="bell" href="{{ route('visitor.notifications') }}" aria-label="اعلان‌ها">@include('visitor.icon',['name'=>'bell','size'=>28])<i></i></a></header>
 <section class="card two"><div><span class="g">@include('visitor.icon',['name'=>'gift','size'=>30])</span><span class="big g">{{ number_format($reward['amount']) }} <small>تومان</small></span><span class="m">میزان پاداش</span></div><div><span class="b">@include('visitor.icon',['name'=>'cal','size'=>30])</span><span class="big">{{ $targetCount }}</span><span class="m">تارگت فعال</span></div></section>
 <h2 class="sec"><span class="b">@include('visitor.icon',['name'=>'target','size'=>30])</span>تارگت‌های فعال</h2>
