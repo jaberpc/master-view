@@ -93,9 +93,9 @@ class ProductTargetSpreadsheetParser
         $shared = [];
         $sharedXml = $zip->getFromName('xl/sharedStrings.xml');
         if ($sharedXml !== false) {
-            $xml = simplexml_load_string($sharedXml);
+            $xml = simplexml_load_string($sharedXml, 'SimpleXMLElement', LIBXML_NONET);
             if ($xml !== false) {
-                foreach ($xml->si as $item) {
+                foreach ($xml->xpath('//*[local-name()="si"]') ?: [] as $item) {
                     $text = '';
                     foreach ($item->xpath('.//*[local-name()="t"]') ?: [] as $node) {
                         $text .= (string) $node;
@@ -111,32 +111,39 @@ class ProductTargetSpreadsheetParser
             throw ValidationException::withMessages(['file' => 'برگه اول فایل Excel پیدا نشد.']);
         }
 
-        $xml = simplexml_load_string($sheetXml);
+        $xml = simplexml_load_string($sheetXml, 'SimpleXMLElement', LIBXML_NONET);
         if ($xml === false) {
             throw ValidationException::withMessages(['file' => 'ساختار فایل Excel قابل خواندن نیست.']);
         }
 
         $matrix = [];
-        foreach ($xml->sheetData->row ?? [] as $row) {
+        foreach ($xml->xpath('//*[local-name()="sheetData"]/*[local-name()="row"]') ?: [] as $row) {
             $values = [];
-            foreach ($row->c ?? [] as $cell) {
-                $reference = (string) $cell['r'];
-                preg_match('/^[A-Z]+/', $reference, $match);
+            foreach ($row->xpath('./*[local-name()="c"]') ?: [] as $cell) {
+                preg_match('/^[A-Z]+/', (string) $cell['r'], $match);
                 $column = $this->columnIndex($match[0] ?? 'A');
                 $type = (string) $cell['t'];
-                $value = (string) ($cell->v ?? '');
+                $valueNodes = $cell->xpath('./*[local-name()="v"]') ?: [];
+                $value = isset($valueNodes[0]) ? (string) $valueNodes[0] : '';
+
                 if ($type === 's') {
                     $value = $shared[(int) $value] ?? '';
                 } elseif ($type === 'inlineStr') {
-                    $value = (string) ($cell->is->t ?? '');
+                    $textNodes = $cell->xpath('.//*[local-name()="is"]//*[local-name()="t"]') ?: [];
+                    $value = implode('', array_map(static fn ($node) => (string) $node, $textNodes));
                 }
-                while (count($values) <= $column) { $values[] = null; }
+
+                while (count($values) <= $column) {
+                    $values[] = null;
+                }
                 $values[$column] = $value;
             }
+
             if ($values !== []) {
                 $matrix[] = $values;
             }
         }
+
         return $matrix;
     }
 
