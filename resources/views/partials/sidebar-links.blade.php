@@ -10,5 +10,5 @@
 <a class="{{ $active === 'general-targets' ? 'active' : '' }}" href="{{ route('general-targets.index') }}">◎ تارگت</a>
 <a href="{{ route('product-targets.index') }}#targets-list">▧ بارگذاری و سوابق فروش</a>
 <div class="nav-label">تنظیمات</div>
-<span class="disabled">✉ تنظیمات پیامک <small class="soon">در آینده</small></span>
+<a class="{{ $active === 'sms-settings' ? 'active' : '' }}" href="{{ route('sms-settings.index') }}">✉ تنظیمات سامانه پیامک</a>
 <span class="disabled">⚙ تنظیمات سامانه <small class="soon">در آینده</small></span>
