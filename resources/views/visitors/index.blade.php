@@ -37,7 +37,7 @@
 <div class="fields">
 <div><label>شرکت پخش</label><select name="distribution_company_id" required><option value="">انتخاب شرکت</option>@foreach($companies as $company)<option value="{{ $company->id }}" @selected(old('distribution_company_id') == $company->id)>{{ $company->name }}{{ $company->is_active ? '' : ' (غیرفعال)' }}</option>@endforeach</select></div>
 <div><label>استان</label><select name="province_id"><option value="">انتخاب استان (اختیاری)</option>@foreach($provinces as $province)<option value="{{ $province->id }}" @selected(old('province_id') == $province->id)>{{ $province->name }}</option>@endforeach</select></div>
-<div><label>کد ویزیتور سامانه</label><input name="visitor_code" maxlength="50" required value="{{ old('visitor_code') }}" placeholder="مثلاً 370"></div>
+<div><label>کد پرسنلی ویزیتور</label><input name="visitor_code" maxlength="50" required value="{{ old('visitor_code') }}" placeholder="مثلاً 370"></div>
 <div><label>کد ویزیتور در گزارش</label><input name="report_visitor_code" maxlength="50" required value="{{ old('report_visitor_code') }}" placeholder="مثلاً 662"></div>
 <div><label>نام</label><input name="first_name" maxlength="100" required value="{{ old('first_name') }}"></div>
 <div><label>نام خانوادگی</label><input name="last_name" maxlength="100" required value="{{ old('last_name') }}"></div>
@@ -50,7 +50,7 @@
 <h2 style="font-size:16px;margin:0">ورود گروهی ویزیتورها</h2>
 <a class="btn secondary" href="{{ route('visitors.import-sample') }}">دانلود فایل نمونه Excel</a>
 </div>
-<p class="muted" style="line-height:2;margin:10px 0">فایل نمونه Excel را تکمیل و با فرمت XLSX یا CSV بارگذاری کنید. «کد ویزیتور سامانه» شناسه داخلی و «کد ویزیتور در گزارش» کدی است که خودتان از گزارش فروش وارد می‌کنید. کد شرکت پخش باید دقیقاً مطابق کد ثبت‌شده در سامانه باشد. نام استان اختیاری است.</p>
+<p class="muted" style="line-height:2;margin:10px 0">فایل نمونه Excel را تکمیل و با فرمت XLSX یا CSV بارگذاری کنید. «کد پرسنلی ویزیتور» شناسه داخلی و «کد ویزیتور در گزارش» کدی است که خودتان از گزارش فروش وارد می‌کنید. کد شرکت پخش باید دقیقاً مطابق کد ثبت‌شده در سامانه باشد. نام استان اختیاری است.</p>
 <form method="post" action="{{ route('visitors.import') }}" enctype="multipart/form-data" style="display:flex;gap:10px;align-items:end;flex-wrap:wrap">
 @csrf
 <div style="min-width:260px;flex:1"><label>فایل تکمیل‌شده ویزیتورها (XLSX یا CSV)</label><input type="file" name="file" accept=".xlsx,.csv,.txt" required></div>
@@ -85,7 +85,7 @@
 </div>
 @if($visitors->isEmpty())<p class="muted">موردی برای نمایش وجود ندارد.</p>@else
 <div class="tablewrap"><table><thead><tr>
-<th><a href="{{ route('visitors.index', array_merge(request()->query(), ['sort'=>'visitor_code','direction'=>request('sort')==='visitor_code' && request('direction')!=='desc'?'desc':'asc','page'=>1])) }}">کد سامانه</a></th>
+<th><a href="{{ route('visitors.index', array_merge(request()->query(), ['sort'=>'visitor_code','direction'=>request('sort')==='visitor_code' && request('direction')!=='desc'?'desc':'asc','page'=>1])) }}">کد پرسنلی ویزیتور</a></th>
 <th><a href="{{ route('visitors.index', array_merge(request()->query(), ['sort'=>'report_visitor_code','direction'=>request('sort')==='report_visitor_code' && request('direction')!=='desc'?'desc':'asc','page'=>1])) }}">کد گزارش</a></th>
 <th><a href="{{ route('visitors.index', array_merge(request()->query(), ['sort'=>'name','direction'=>request('sort')==='name' && request('direction')!=='desc'?'desc':'asc','page'=>1])) }}">نام و نام خانوادگی</a></th>
 <th>شرکت پخش</th><th>استان</th><th>وضعیت</th><th>آخرین ورود</th><th>ویرایش</th><th>وضعیت</th><th>حذف</th>
@@ -105,7 +105,7 @@
 <div><label>شرکت پخش</label><select name="distribution_company_id" required>@foreach($companies as $company)<option value="{{ $company->id }}" @selected($visitor->distribution_company_id == $company->id)>{{ $company->name }}</option>@endforeach</select></div>
 <div><label>استان</label><select name="province_id"><option value="">بدون استان</option>@foreach($provinces as $province)<option value="{{ $province->id }}" @selected($visitor->province_id == $province->id)>{{ $province->name }}</option>@endforeach
 @if($visitor->province && !$visitor->province->is_active)<option value="{{ $visitor->province_id }}" selected>{{ $visitor->province->name }} (غیرفعال فعلی)</option>@endif</select></div>
-<div><label>کد ویزیتور سامانه</label><input name="visitor_code" value="{{ $visitor->visitor_code }}" maxlength="50" required></div>
+<div><label>کد پرسنلی ویزیتور</label><input name="visitor_code" value="{{ $visitor->visitor_code }}" maxlength="50" required></div>
 <div><label>کد ویزیتور در گزارش</label><input name="report_visitor_code" value="{{ $visitor->report_visitor_code }}" maxlength="50" required></div>
 <div><label>نام</label><input name="first_name" value="{{ $visitor->first_name }}" maxlength="100" required></div>
 <div><label>نام خانوادگی</label><input name="last_name" value="{{ $visitor->last_name }}" maxlength="100" required></div>
