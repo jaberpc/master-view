@@ -49,7 +49,7 @@ class VisitorImportSpreadsheetParser
         if ($sharedXml !== false) {
             $xml = simplexml_load_string($sharedXml, 'SimpleXMLElement', LIBXML_NONET);
             if ($xml !== false) {
-                foreach ($xml->si as $item) {
+                foreach ($xml->xpath('//*[local-name()="si"]') ?: [] as $item) {
                     $value = '';
                     foreach ($item->xpath('.//*[local-name()="t"]') ?: [] as $node) {
                         $value .= (string) $node;
@@ -71,18 +71,23 @@ class VisitorImportSpreadsheetParser
         }
 
         $matrix = [];
-        foreach ($xml->sheetData->row ?? [] as $row) {
+        // XLSX worksheet elements use a default XML namespace. XPath local-name()
+        // keeps parsing compatible with both namespaced and namespace-free files.
+        foreach ($xml->xpath('//*[local-name()="sheetData"]/*[local-name()="row"]') ?: [] as $row) {
             $values = [];
-            foreach ($row->c ?? [] as $cell) {
+            foreach ($row->xpath('./*[local-name()="c"]') ?: [] as $cell) {
                 $reference = (string) $cell['r'];
                 preg_match('/^[A-Z]+/', $reference, $match);
                 $column = $this->columnIndex($match[0] ?? 'A');
                 $type = (string) $cell['t'];
-                $value = (string) ($cell->v ?? '');
+                $valueNodes = $cell->xpath('./*[local-name()="v"]') ?: [];
+                $value = isset($valueNodes[0]) ? (string) $valueNodes[0] : '';
+
                 if ($type === 's') {
                     $value = $shared[(int) $value] ?? '';
                 } elseif ($type === 'inlineStr') {
-                    $value = (string) ($cell->is->t ?? '');
+                    $textNodes = $cell->xpath('.//*[local-name()="is"]//*[local-name()="t"]') ?: [];
+                    $value = implode('', array_map(static fn ($node) => (string) $node, $textNodes));
                 }
 
                 while (count($values) <= $column) {
