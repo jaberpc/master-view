@@ -1,10 +1,10 @@
 <?php
 
-use App\\Models\\Visitor;
-use App\\Services\\VisitorLoginIdentity;
-use Illuminate\\Database\\Migrations\\Migration;
-use Illuminate\\Database\\Schema\\Blueprint;
-use Illuminate\\Support\\Facades\\Schema;
+use App\Models\Visitor;
+use App\Services\VisitorLoginIdentity;
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {

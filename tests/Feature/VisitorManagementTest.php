@@ -77,8 +77,8 @@ class VisitorManagementTest extends TestCase
             'last_name' => 'رضایی',
             'national_id' => '1234567890',
             'mobile_number' => '09123456789',
-            'mobile_login_hash' => \\App\\Services\\VisitorLoginIdentity::hash('09123456789'),
-            'national_id_login_hash' => \\App\\Services\\VisitorLoginIdentity::nationalIdHash('1234567890'),
+            'mobile_login_hash' => \App\Services\VisitorLoginIdentity::hash('09123456789'),
+            'national_id_login_hash' => \App\Services\VisitorLoginIdentity::nationalIdHash('1234567890'),
             'is_active' => true,
         ]);
 
