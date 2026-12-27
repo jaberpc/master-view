@@ -11,6 +11,8 @@ class SmsSetting extends Model
         'username',
         'api_key',
         'pattern_code',
+        'welcome_sender_number',
+        'welcome_message_template',
         'is_enabled',
     ];
 
