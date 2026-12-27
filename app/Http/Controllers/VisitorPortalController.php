@@ -164,9 +164,9 @@ class VisitorPortalController extends Controller
         if (! preg_match('/^[0-9]{10}$/', $nationalId)) {
             throw ValidationException::withMessages(['national_id' => 'کد ملی باید ۱۰ رقم باشد.']);
         }
-        $hash = \\App\\Services\\VisitorLoginIdentity::nationalIdHash($nationalId);
+        $hash = VisitorLoginIdentity::nationalIdHash($nationalId);
         if (Visitor::query()->where('national_id_login_hash', $hash)->where('id', '!=', $visitor->id)->exists()) {
-            throw \\Illuminate\\Validation\\ValidationException::withMessages(['national_id' => 'این کد ملی قبلاً برای ویزیتور دیگری ثبت شده است.']);
+            throw ValidationException::withMessages(['national_id' => 'این کد ملی قبلاً برای ویزیتور دیگری ثبت شده است.']);
         }
         $visitor->forceFill(['first_name'=>trim($data['first_name']), 'last_name'=>trim($data['last_name']), 'national_id'=>$nationalId, 'national_id_login_hash'=>$hash])->save();
         $user->forceFill(['name'=>trim($data['first_name'].' '.$data['last_name']), 'first_login_completed_at'=>now()])->save();
