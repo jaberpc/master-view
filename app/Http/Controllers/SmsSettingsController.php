@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\SmsSetting;
 use App\Services\VisitorOtpSender;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Validation\ValidationException;
 use Throwable;
 
@@ -63,7 +62,7 @@ class SmsSettingsController extends Controller
         return redirect()->route('sms-settings.index')->with('success', 'تنظیمات سامانه پیامک ذخیره شد.');
     }
 
-    public function test(Request $request)
+    public function test(Request $request, VisitorOtpSender $sms)
     {
         $this->authorizeSystemAdmin();
 
@@ -73,54 +72,14 @@ class SmsSettingsController extends Controller
             'mobile.regex' => 'شماره موبایل باید با فرمت 09123456789 وارد شود.',
         ]);
 
-        $settings = SmsSetting::current();
-
-        if (! $settings->is_enabled || ! $settings->hasCredentials()) {
-            return back()->withInput()->with('sms_test_error', 'ابتدا اطلاعات اتصال را کامل و ارسال پیامک را فعال کنید.');
-        }
-
         try {
-            $response = Http::asForm()
-                ->acceptJson()
-                ->timeout(15)
-                ->post('https://rest.payamak-panel.com/api/SendSMS/BaseServiceNumber', [
-                    'username' => $settings->username,
-                    'password' => $settings->api_key,
-                    'text' => '123456',
-                    'to' => $data['mobile'],
-                    'bodyId' => $settings->pattern_code,
-                ]);
+            $sms->send($data['mobile'], '123456');
 
-            if (! $response->successful()) {
-                return back()->withInput()->with('sms_test_error', 'ارتباط با سرویس‌دهنده ناموفق بود. کد HTTP: '.$response->status());
-            }
-
-            $rawResponse = trim($response->body());
-            $decoded = json_decode($rawResponse, true);
-
-            // The provider commonly wraps REST results in a JSON "Value" property.
-            // Keep compatibility with plain numeric responses and scalar JSON responses.
-            if (json_last_error() === JSON_ERROR_NONE) {
-                if (is_array($decoded) && array_key_exists('Value', $decoded)) {
-                    $providerResult = $decoded['Value'];
-                } elseif (is_scalar($decoded)) {
-                    $providerResult = $decoded;
-                } else {
-                    $providerResult = null;
-                }
-            } else {
-                $providerResult = $rawResponse;
-            }
-
-            if (! is_numeric($providerResult) || (float) $providerResult <= 0) {
-                return back()->withInput()->with('sms_test_error', 'سرویس پیامک ارسال را تأیید نکرد. پاسخ خام سرویس نمایش داده نمی‌شود.');
-            }
-
-            return back()->with('sms_test_success', 'درخواست ارسال توسط ملی پیامک پذیرفته شد. دریافت پیامک روی گوشی مقصد را بررسی کنید.');
+            return back()->with('sms_test_success', 'درخواست پیامک OTP توسط ملی پیامک پذیرفته شد؛ دریافت پیامک روی گوشی مقصد را بررسی کنید.');
         } catch (Throwable $exception) {
             report($exception);
 
-            return back()->withInput()->with('sms_test_error', 'ارتباط با سرویس پیامک برقرار نشد. تنظیمات شبکه و دسترسی HTTPS هاست بررسی شود.');
+            return back()->withInput()->with('sms_test_error', $exception->getMessage());
         }
     }
 
