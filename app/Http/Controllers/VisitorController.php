@@ -14,7 +14,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Str;
-use Illuminate\Support\Str;
 
 class VisitorController extends Controller
 {
@@ -346,8 +345,8 @@ class VisitorController extends Controller
                 'report_visitor_code' => $reportVisitorCode,
                 'first_name' => $firstName,
                 'last_name' => $lastName,
-                'national_id' => $nationalId,
-                'mobile_number' => $mobile,
+                'national_id' => $nationalId !== '' ? $nationalId : null,
+                'mobile_number' => $mobile !== '' ? $mobile : null,
                 'mobile_login_hash' => $mobile !== '' ? VisitorLoginIdentity::hash($mobile) : null,
                 'national_id_login_hash' => $nationalId !== '' ? VisitorLoginIdentity::nationalIdHash($nationalId) : null,
                 'is_active' => true,
