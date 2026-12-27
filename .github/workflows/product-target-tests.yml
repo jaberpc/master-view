@@ -4,9 +4,11 @@ on:
   push:
     branches:
       - feature/product-target-tracking
+      - feature/visitor-mobile-ui
   pull_request:
     branches:
       - feature/product-target-tracking
+      - feature/visitor-mobile-ui
 
 permissions:
   contents: read
