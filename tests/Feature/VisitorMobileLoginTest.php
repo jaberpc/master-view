@@ -51,19 +51,32 @@ class VisitorMobileLoginTest extends TestCase
         $this->assertAuthenticatedAs($visitor->user);
     }
 
-    public function test_first_login_uses_configured_default_password_and_sends_otp(): void
+    public function test_first_login_collects_identity_and_activates_directly_after_otp(): void
     {
         $visitor = $this->visitor();
         VisitorAuthSetting::create(['id' => 1, 'default_password_hash' => Hash::make('temporary-default'), 'is_enabled' => true]);
+        $plainCode = null;
         $sender = Mockery::mock(VisitorOtpSender::class);
-        $sender->shouldReceive('send')->once()->with('09123456789', Mockery::type('string'));
+        $sender->shouldReceive('send')->once()->with('09987654321', Mockery::type('string'))->andReturnUsing(function ($mobile, $code) use (&$plainCode) { $plainCode = $code; });
+        $sender->shouldReceive('sendWelcome')->once()->with('09987654321', $visitor->visitor_code, '1234567890');
         $this->app->instance(VisitorOtpSender::class, $sender);
 
         $this->post(route('login.store'), ['mode' => 'first', 'visitor_code' => $visitor->visitor_code, 'password' => 'temporary-default'])
-            ->assertRedirect(route('visitor.otp.form'))
-            ->assertSessionHas('visitor_otp_id', $visitor->id);
-        $this->assertDatabaseHas('visitor_login_otps', ['visitor_id' => $visitor->id, 'consumed_at' => null]);
+            ->assertRedirect(route('visitor.onboarding.form'))
+            ->assertSessionHas('visitor_onboarding_id', $visitor->id);
         $this->assertGuest();
+
+        $this->post(route('visitor.onboarding.send-otp'), ['mobile' => '09987654321', 'national_id' => '1234567890'])
+            ->assertRedirect(route('visitor.otp.form'));
+        $this->assertGuest();
+        $this->post(route('visitor.otp.verify'), ['code' => $plainCode])->assertRedirect(route('visitor.home'));
+        $this->assertAuthenticatedAs($visitor->user->fresh());
+        $this->assertDatabaseHas('visitors', [
+            'id' => $visitor->id,
+            'mobile_login_hash' => VisitorLoginIdentity::hash('09987654321'),
+            'national_id_login_hash' => VisitorLoginIdentity::nationalIdHash('1234567890'),
+        ]);
+        $this->assertNotNull($visitor->user->fresh()->first_login_completed_at);
     }
 
     public function test_ambiguous_visitor_code_is_rejected_for_first_login(): void
