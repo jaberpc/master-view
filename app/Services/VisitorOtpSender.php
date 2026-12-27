@@ -16,8 +16,10 @@ class VisitorOtpSender
             throw new RuntimeException('سامانه پیامک فعال یا اطلاعات اتصال آن کامل نیست.');
         }
 
+        $template = (string) ($settings->welcome_message_template ?: 'حساب ماستر ویو فعال شد. کد پرسنلی ویزیتور: {visitor_code} | موبایل ورود: {mobile}');
+        $template = str_replace('کد ویزیتور:', 'کد پرسنلی ویزیتور:', $template);
         $message = strtr(
-            (string) ($settings->welcome_message_template ?: 'حساب ماستر ویو فعال شد. کد پرسنلی ویزیتور: {visitor_code} | موبایل ورود: {mobile}'),
+            $template,
             ['{visitor_code}' => $visitorCode, '{mobile}' => $mobile, '{national_id}' => $nationalId]
         );
         $sender = trim((string) $settings->welcome_sender_number);
