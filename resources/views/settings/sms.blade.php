@@ -36,6 +36,7 @@ label{display:block;font-size:12px;color:#475569;margin-bottom:7px}input{width:1
 <div><label for="username">نام کاربری وب‌سرویس</label><input id="username" name="username" value="{{ old('username', $settings->username) }}" maxlength="150" required dir="ltr" autocomplete="off"></div>
 <div><label for="api_key">کلید API</label><input id="api_key" name="api_key" type="password" value="" maxlength="500" dir="ltr" autocomplete="new-password" placeholder="{{ $hasApiKey ? 'کلید ذخیره شده است؛ برای جایگزینی وارد کنید' : 'کلید API ملی پیامک' }}"><div class="help">{{ $hasApiKey ? 'کلید API ثبت شده است و برای امنیت نمایش داده نمی‌شود.' : 'هنوز کلید API ثبت نشده است.' }}</div></div>
 <div><label for="pattern_code">کد الگوی پیامک (Pattern ID)</label><input id="pattern_code" name="pattern_code" value="{{ old('pattern_code', $settings->pattern_code) }}" maxlength="100" required dir="ltr" autocomplete="off"></div>
+<div class="full"><div class="help">الگوی پیامک تأیید باید دقیقاً یک متغیر با شناسه <bdi dir="ltr">{0}</bdi> داشته باشد. هنگام ارسال OTP، کد یک‌بارمصرف به‌عنوان پارامتر اول الگو در این جایگاه قرار می‌گیرد؛ پارامتر اضافی ارسال نمی‌شود.</div></div>
 <div class="full">
 <label class="toggle"><input type="checkbox" name="is_enabled" value="1" @checked(old('is_enabled', $settings->is_enabled))> فعال‌سازی ارسال پیامک از طریق سامانه</label>
 <div class="help">فعال‌سازی فقط پس از تکمیل اطلاعات اتصال امکان‌پذیر است. ذخیره این تنظیمات به‌تنهایی هیچ پیامکی ارسال نمی‌کند.</div>
