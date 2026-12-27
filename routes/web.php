@@ -39,6 +39,7 @@ Route::prefix('admin')->group(function () {
         Route::get('/settings/sms', [SmsSettingsController::class, 'index'])->name('sms-settings.index');
         Route::put('/settings/sms', [SmsSettingsController::class, 'update'])->name('sms-settings.update');
         Route::post('/settings/sms/test', [SmsSettingsController::class, 'test'])->middleware('throttle:2,1')->name('sms-settings.test');
+        Route::post('/settings/sms/test-welcome', [SmsSettingsController::class, 'testWelcome'])->middleware('throttle:2,1')->name('sms-settings.test-welcome');
         Route::get('/settings/visitor-auth', [VisitorAuthSettingsController::class, 'edit'])->name('visitor-auth-settings.edit');
         Route::put('/settings/visitor-auth', [VisitorAuthSettingsController::class, 'update'])->name('visitor-auth-settings.update');
         Route::get('/', fn () => redirect()->route('admin.dashboard'))->name('home');
