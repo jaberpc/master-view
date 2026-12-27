@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Services\VisitorLoginIdentity;
+use App\Services\VisitorOtpSender;
 use Illuminate\Validation\ValidationException;
+use Throwable;
 
 use App\Models\GeneralTarget;
 use App\Models\GeneralTargetSale;
@@ -150,7 +152,7 @@ class VisitorPortalController extends Controller
         return view('visitor.profile', compact('visitor', 'authProfileComplete'));
     }
 
-    public function completeProfile(Request $request)
+    public function completeProfile(Request $request, VisitorOtpSender $sms)
     {
         $visitor = $this->visitor();
         $user = auth()->user();
@@ -170,7 +172,14 @@ class VisitorPortalController extends Controller
         }
         $visitor->forceFill(['first_name'=>trim($data['first_name']), 'last_name'=>trim($data['last_name']), 'national_id'=>$nationalId, 'national_id_login_hash'=>$hash])->save();
         $user->forceFill(['name'=>trim($data['first_name'].' '.$data['last_name']), 'first_login_completed_at'=>now()])->save();
-        return redirect()->route('visitor.home')->with('success', 'پروفایل تکمیل شد. از این پس با شماره موبایل و کد ملی وارد شوید.');
+
+        try {
+            $sms->sendWelcome((string) $visitor->mobile_number, (string) $visitor->visitor_code, $nationalId);
+            return redirect()->route('visitor.home')->with('success', 'پروفایل تکمیل شد و پیامک اطلاع‌رسانی ارسال شد. از این پس با شماره موبایل و کد ملی وارد شوید.');
+        } catch (Throwable $exception) {
+            report($exception);
+            return redirect()->route('visitor.home')->with('warning', 'پروفایل تکمیل شد، اما پیامک اطلاع‌رسانی ارسال نشد: '.$exception->getMessage());
+        }
     }
 
     public function reports(Request $request)
