@@ -201,6 +201,7 @@ class VisitorManagementTest extends TestCase
         ]);
 
         $this->actingAs($this->admin())
+            ->from(route('visitors.index'))
             ->put(route('visitors.update', $visitor), [
                 'distribution_company_id' => $company->id,
                 'visitor_code' => 'PASS-1',
