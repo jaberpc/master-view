@@ -32,6 +32,7 @@ Route::prefix('admin')->group(function () {
     Route::middleware(['auth', 'admin.access'])->group(function () {
         Route::get('/settings/sms', [SmsSettingsController::class, 'index'])->name('sms-settings.index');
         Route::put('/settings/sms', [SmsSettingsController::class, 'update'])->name('sms-settings.update');
+        Route::post('/settings/sms/test', [SmsSettingsController::class, 'test'])->middleware('throttle:2,1')->name('sms-settings.test');
         Route::get('/', fn () => redirect()->route('admin.dashboard'))->name('home');
         Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('admin.dashboard');
         Route::get('/product-targets', [ProductTargetController::class, 'index'])->name('product-targets.index');

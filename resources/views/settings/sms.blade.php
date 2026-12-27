@@ -45,6 +45,16 @@ label{display:block;font-size:12px;color:#475569;margin-bottom:7px}input{width:1
 </div></form>
 </section>
 <section class="card"><h2 style="font-size:16px;margin:0 0 8px">تست اتصال و ارسال آزمایشی</h2>
-<p class="muted" style="line-height:2;margin:0">این بخش در مرحله بعد، پس از نهایی‌کردن روش احراز هویت API ملی پیامک، اضافه می‌شود. تست نهایی یک پیامک واقعی ارسال می‌کند و ممکن است هزینه داشته باشد.</p>
+<p class="muted" style="line-height:2;margin:0 0 14px">با اجرای تست، یک پیامک واقعی با کد آزمایشی 123456 از طریق الگوی ثبت‌شده ارسال می‌شود و ممکن است هزینه داشته باشد.</p>
+@if(session('sms_test_success'))<div class="success">{{ session('sms_test_success') }}</div>@endif
+@if(session('sms_test_error'))<div class="errors">{{ session('sms_test_error') }}</div>@endif
+<form method="post" action="{{ route('sms-settings.test') }}">
+@csrf
+<div style="max-width:480px;margin-bottom:14px">
+<label for="test_mobile">شماره موبایل مقصد</label>
+<input id="test_mobile" name="mobile" value="{{ old('mobile') }}" inputmode="numeric" dir="ltr" placeholder="09123456789" maxlength="11" required>
+</div>
+<button type="submit" onclick="return confirm('یک پیامک واقعی و احتمالاً هزینه‌دار ارسال شود؟')">ارسال پیامک آزمایشی</button>
+</form>
 </section>
 </main></div></div></body></html>
