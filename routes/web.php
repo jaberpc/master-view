@@ -18,6 +18,8 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [AuthController::class, 'visitorLogin'])->name('visitor.login');
 Route::get('/login', fn () => redirect()->route('visitor.login'))->name('login');
 Route::post('/login', [AuthController::class, 'storeVisitor'])->middleware('throttle:5,1')->name('login.store');
+Route::get('/visitor/onboarding', [AuthController::class, 'onboardingForm'])->name('visitor.onboarding.form');
+Route::post('/visitor/onboarding', [AuthController::class, 'sendOnboardingOtp'])->middleware('throttle:5,1')->name('visitor.onboarding.send-otp');
 Route::get('/visitor/otp', [AuthController::class, 'otpForm'])->middleware('throttle:10,1')->name('visitor.otp.form');
 Route::post('/visitor/otp', [AuthController::class, 'verifyVisitorOtp'])->middleware('throttle:5,1')->name('visitor.otp.verify');
 Route::middleware('auth')->prefix('visitor')->name('visitor.')->group(function () {
