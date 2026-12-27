@@ -51,6 +51,33 @@ class VisitorManagementTest extends TestCase
         $this->assertTrue(Hash::check('1234567890', $visitor->user->password));
     }
 
+    public function test_system_admin_can_create_visitor_without_national_id_or_mobile(): void
+    {
+        $company = $this->company('VIS-OPTIONAL');
+
+        $this->actingAs($this->admin())
+            ->from(route('visitors.index'))
+            ->post(route('visitors.store'), [
+                'distribution_company_id' => $company->id,
+                'visitor_code' => 'OPTIONAL-1',
+                'report_visitor_code' => 'OPTIONAL-1',
+                'first_name' => 'مینا',
+                'last_name' => 'محمدی',
+                'national_id' => '',
+                'mobile_number' => '',
+            ])
+            ->assertRedirect(route('visitors.index'))
+            ->assertSessionHas('success');
+
+        $visitor = Visitor::where('visitor_code', 'OPTIONAL-1')->firstOrFail();
+        $this->assertNull($visitor->national_id);
+        $this->assertNull($visitor->mobile_number);
+        $this->assertNull($visitor->mobile_login_hash);
+        $this->assertNull($visitor->national_id_login_hash);
+        $this->assertNotEmpty($visitor->user->password);
+        $this->assertDatabaseHas('users', ['visitor_id' => $visitor->id, 'role' => User::ROLE_VISITOR]);
+    }
+
     public function test_visitor_code_must_be_unique_within_company_only(): void
     {
         $first = $this->company('VIS-B');
@@ -189,6 +216,28 @@ class VisitorManagementTest extends TestCase
         $this->assertSame('453-نیما اصغری_r', $visitor->report_visitor_code);
         $this->assertTrue(Hash::check('1234567890', $visitor->user->password));
         $this->assertSame($company->id, $visitor->distribution_company_id);
+    }
+
+    public function test_bulk_visitor_import_accepts_blank_national_id_and_mobile(): void
+    {
+        $this->company('DIST-OPTIONAL');
+        $csv = "\xEF\xBB\xBF"
+            ."کد شرکت پخش,نام استان,کد پرسنلی ویزیتور,کد ویزیتور در گزارش,نام,نام خانوادگی,کد ملی,شماره موبایل\r\n"
+            ."DIST-OPTIONAL,,OPT-370,OPT-370,علی,رضایی,,\r\n";
+
+        $file = \\Illuminate\\Http\\UploadedFile::fake()->createWithContent('visitors.csv', $csv);
+
+        $this->actingAs($this->admin())
+            ->from(route('visitors.index'))
+            ->post(route('visitors.import'), ['file' => $file])
+            ->assertRedirect(route('visitors.index'))
+            ->assertSessionHas('success', '1 ویزیتور با موفقیت ثبت شد و حساب ورود آن‌ها ایجاد شد.');
+
+        $visitor = Visitor::where('visitor_code', 'OPT-370')->firstOrFail();
+        $this->assertNull($visitor->national_id);
+        $this->assertNull($visitor->mobile_number);
+        $this->assertNull($visitor->mobile_login_hash);
+        $this->assertNull($visitor->national_id_login_hash);
     }
 
     public function test_bulk_visitor_import_is_all_or_nothing_when_a_row_is_invalid(): void
