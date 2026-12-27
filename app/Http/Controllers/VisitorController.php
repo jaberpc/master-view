@@ -243,6 +243,7 @@ class VisitorController extends Controller
         $seenCodes = [];
         $seenReportCodes = [];
         $seenMobiles = [];
+        $seenNationalIds = [];
 
         foreach (array_slice($matrix, 1) as $index => $values) {
             $line = $index + 2;
@@ -309,6 +310,17 @@ class VisitorController extends Controller
                 $seenReportCodes[$reportKey] = true;
             }
 
+            if (preg_match('/^[0-9]{10}$/', $nationalId)) {
+                $nationalIdHash = VisitorLoginIdentity::nationalIdHash($nationalId);
+                if (isset($seenNationalIds[$nationalIdHash]) || Visitor::query()
+                    ->where('national_id_login_hash', $nationalIdHash)
+                    ->whereNull('deleted_at')
+                    ->exists()) {
+                    $rowErrors[] = 'کد ملی قبلاً برای ویزیتور دیگری ثبت شده است.';
+                }
+                $seenNationalIds[$nationalIdHash] = true;
+            }
+
             if (preg_match('/^09[0-9]{9}$/', $mobile)) {
                 $mobileHash = VisitorLoginIdentity::hash($mobile);
                 if (isset($seenMobiles[$mobileHash]) || Visitor::query()
@@ -335,6 +347,7 @@ class VisitorController extends Controller
                 'national_id' => $nationalId,
                 'mobile_number' => $mobile,
                 'mobile_login_hash' => VisitorLoginIdentity::hash($mobile),
+                'national_id_login_hash' => VisitorLoginIdentity::nationalIdHash($nationalId),
                 'is_active' => true,
             ];
 
@@ -374,6 +387,7 @@ class VisitorController extends Controller
 
         DB::transaction(function () use ($data) {
             $data['mobile_login_hash'] = VisitorLoginIdentity::hash($data['mobile_number']);
+            $data['national_id_login_hash'] = VisitorLoginIdentity::nationalIdHash($data['national_id']);
             $visitor = Visitor::create($data);
             $this->syncAccount($visitor, true);
         });
@@ -389,6 +403,7 @@ class VisitorController extends Controller
 
         DB::transaction(function () use ($visitor, $data) {
             $data['mobile_login_hash'] = VisitorLoginIdentity::hash($data['mobile_number']);
+            $data['national_id_login_hash'] = VisitorLoginIdentity::nationalIdHash($data['national_id']);
             $visitor->update($data);
             $this->syncAccount($visitor->fresh());
         });
@@ -441,6 +456,7 @@ class VisitorController extends Controller
         ]);
         $request->merge([
             'mobile_login_hash' => VisitorLoginIdentity::hash((string) $request->input('mobile_number')),
+            'national_id_login_hash' => VisitorLoginIdentity::nationalIdHash(VisitorLoginIdentity::digits((string) $request->input('national_id'))),
             'report_visitor_code' => $this->normalizeReportVisitorCode((string) $request->input('report_visitor_code')),
         ]);
 
@@ -464,6 +480,12 @@ class VisitorController extends Controller
             'first_name' => ['required', 'string', 'max:100'],
             'last_name' => ['required', 'string', 'max:100'],
             'national_id' => ['required', 'string', 'regex:/^[0-9]{10}$/'],
+            'national_id_login_hash' => [
+                'required',
+                Rule::unique('visitors', 'national_id_login_hash')
+                    ->where(fn ($query) => $query->whereNull('deleted_at'))
+                    ->ignore($visitor?->id),
+            ],
             'mobile_number' => ['required', 'string', 'regex:/^09[0-9]{9}$/'],
             'mobile_login_hash' => [
                 'required',
@@ -478,6 +500,7 @@ class VisitorController extends Controller
             'national_id.regex' => 'کد ملی باید ۱۰ رقم باشد.',
             'mobile_number.regex' => 'شماره موبایل باید ۱۱ رقم و با 09 شروع شود.',
             'mobile_login_hash.unique' => 'این شماره موبایل قبلاً ثبت شده است.',
+            'national_id_login_hash.unique' => 'این کد ملی قبلاً برای ویزیتور دیگری ثبت شده است.',
         ]);
     }
 

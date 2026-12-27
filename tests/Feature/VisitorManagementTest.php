@@ -65,6 +65,39 @@ class VisitorManagementTest extends TestCase
         $this->actingAs(auth()->user())->post(route('visitors.store'), $payload)->assertSessionHas('success');
     }
 
+    public function test_national_id_must_be_unique_across_all_distribution_companies(): void
+    {
+        $first = $this->company('VIS-NID-A');
+        $second = $this->company('VIS-NID-B');
+        Visitor::create([
+            'distribution_company_id' => $first->id,
+            'visitor_code' => 'NID-1',
+            'report_visitor_code' => 'NID-1',
+            'first_name' => 'علی',
+            'last_name' => 'رضایی',
+            'national_id' => '1234567890',
+            'mobile_number' => '09123456789',
+            'mobile_login_hash' => \\App\\Services\\VisitorLoginIdentity::hash('09123456789'),
+            'national_id_login_hash' => \\App\\Services\\VisitorLoginIdentity::nationalIdHash('1234567890'),
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($this->admin())
+            ->from(route('visitors.index'))
+            ->post(route('visitors.store'), [
+                'distribution_company_id' => $second->id,
+                'visitor_code' => 'NID-2',
+                'report_visitor_code' => 'NID-2',
+                'first_name' => 'مینا',
+                'last_name' => 'محمدی',
+                'national_id' => '۱۲۳۴۵۶۷۸۹۰',
+                'mobile_number' => '09123456780',
+            ])
+            ->assertSessionHasErrors('national_id_login_hash');
+
+        $this->assertDatabaseCount('visitors', 1);
+    }
+
     public function test_company_admin_can_only_manage_linked_companies(): void
     {
         $allowed = $this->company('VIS-D');
