@@ -79,6 +79,28 @@ class VisitorMobileLoginTest extends TestCase
         $this->assertNotNull($visitor->user->fresh()->first_login_completed_at);
     }
 
+    public function test_legacy_profile_completion_sends_welcome_sms_after_saving_profile(): void
+    {
+        $visitor = $this->visitor('V-PROFILE');
+        $visitor->user->forceFill(['mobile_verified_at' => now()])->save();
+
+        $sender = Mockery::mock(VisitorOtpSender::class);
+        $sender->shouldReceive('sendWelcome')->once()->with('09123456789', 'V-PROFILE', '1234567890');
+        $this->app->instance(VisitorOtpSender::class, $sender);
+
+        $this->actingAs($visitor->user)
+            ->post(route('visitor.profile.complete'), [
+                'first_name' => 'علی',
+                'last_name' => 'رضایی تکمیل‌شده',
+                'national_id' => '1234567890',
+            ])
+            ->assertRedirect(route('visitor.home'))
+            ->assertSessionHas('success');
+
+        $this->assertSame('رضایی تکمیل‌شده', $visitor->fresh()->last_name);
+        $this->assertNotNull($visitor->user->fresh()->first_login_completed_at);
+    }
+
     public function test_ambiguous_visitor_code_is_rejected_for_first_login(): void
     {
         $visitor = $this->visitor('DUP-CODE');
