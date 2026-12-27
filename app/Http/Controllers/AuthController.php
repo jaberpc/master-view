@@ -134,7 +134,7 @@ class AuthController extends Controller
         $request->session()->forget(['visitor_otp_id','visitor_onboarding_id','visitor_pending_mobile','visitor_pending_national_id']);
         Auth::login($result['user']); $request->session()->regenerate();
         try { $sms->sendWelcome($mobile,(string)$result['visitor']->visitor_code,$nationalId); $notice=['success','حساب شما با موفقیت فعال شد.']; }
-        catch(Throwable $e) { report($e); $notice=['warning','حساب شما فعال شد، اما پیامک اطلاع‌رسانی ارسال نشد.']; }
+        catch(Throwable $e) { report($e); $notice=['warning','حساب شما فعال شد، اما پیامک اطلاع‌رسانی ارسال نشد: '.$e->getMessage()]; }
         return redirect()->route('visitor.home')->with($notice[0],$notice[1]);
     }
 
