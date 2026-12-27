@@ -16,6 +16,7 @@ class VisitorPortalController extends Controller
     {
         $user = auth()->user();
         abort_unless($user && $user->isVisitor() && $user->is_active, 403);
+        abort_unless($user->first_login_completed_at || request()->routeIs('visitor.profile') || request()->routeIs('visitor.profile.complete'), 403);
         $visitor = $user->visitor;
         abort_unless($visitor && $visitor->is_active, 403);
         return $visitor;
