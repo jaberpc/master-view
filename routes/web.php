@@ -71,6 +71,7 @@ Route::prefix('admin')->group(function () {
         Route::post('/visitors/import', [VisitorController::class, 'import'])->middleware('throttle:5,1')->name('visitors.import');
         Route::post('/visitors', [VisitorController::class, 'store'])->name('visitors.store');
         Route::put('/visitors/{visitor}', [VisitorController::class, 'update'])->name('visitors.update');
+        Route::delete('/visitors/{visitor}', [VisitorController::class, 'destroy'])->name('visitors.destroy');
         Route::post('/visitors/{visitor}/toggle-status', [VisitorController::class, 'toggleStatus'])->name('visitors.toggle-status');
         Route::get('/provinces', [ProvinceController::class, 'index'])->name('provinces.index');
         Route::post('/provinces', [ProvinceController::class, 'store'])->name('provinces.store');
