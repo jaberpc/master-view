@@ -41,8 +41,8 @@
 <div><label>کد ویزیتور در گزارش</label><input name="report_visitor_code" maxlength="50" required value="{{ old('report_visitor_code') }}" placeholder="مثلاً 662"></div>
 <div><label>نام</label><input name="first_name" maxlength="100" required value="{{ old('first_name') }}"></div>
 <div><label>نام خانوادگی</label><input name="last_name" maxlength="100" required value="{{ old('last_name') }}"></div>
-<div><label>کد ملی (رمز ورود)</label><input name="national_id" inputmode="numeric" maxlength="10" required value="{{ old('national_id') }}" autocomplete="off"></div>
-<div><label>شماره موبایل (نام کاربری)</label><input name="mobile_number" inputmode="tel" maxlength="13" required placeholder="09123456789" value="{{ old('mobile_number') }}" autocomplete="off"></div>
+<div><label>کد ملی (اختیاری)</label><input name="national_id" inputmode="numeric" maxlength="10" value="{{ old('national_id') }}" autocomplete="off" placeholder="در صورت دسترسی وارد کنید"></div>
+<div><label>شماره موبایل (اختیاری)</label><input name="mobile_number" inputmode="tel" maxlength="13" placeholder="09123456789" value="{{ old('mobile_number') }}" autocomplete="off"></div>
 <div style="align-self:end"><button type="submit">ثبت و ایجاد حساب ورود</button></div>
 </div></form></section>
 <section class="card">
@@ -50,13 +50,13 @@
 <h2 style="font-size:16px;margin:0">ورود گروهی ویزیتورها</h2>
 <a class="btn secondary" href="{{ route('visitors.import-sample') }}">دانلود فایل نمونه Excel</a>
 </div>
-<p class="muted" style="line-height:2;margin:10px 0">فایل نمونه Excel را تکمیل و با فرمت XLSX یا CSV بارگذاری کنید. «کد پرسنلی ویزیتور» شناسه داخلی و «کد ویزیتور در گزارش» کدی است که خودتان از گزارش فروش وارد می‌کنید. کد شرکت پخش باید دقیقاً مطابق کد ثبت‌شده در سامانه باشد. نام استان اختیاری است.</p>
+<p class="muted" style="line-height:2;margin:10px 0">فایل نمونه Excel را تکمیل و با فرمت XLSX یا CSV بارگذاری کنید. «کد پرسنلی ویزیتور» شناسه داخلی و «کد ویزیتور در گزارش» کدی است که خودتان از گزارش فروش وارد می‌کنید. کد شرکت پخش باید دقیقاً مطابق کد ثبت‌شده در سامانه باشد. نام استان، کد ملی و شماره موبایل اختیاری هستند. اطلاعات ورود ویزیتور در اولین فعال‌سازی تکمیل می‌شود.</p>
 <form method="post" action="{{ route('visitors.import') }}" enctype="multipart/form-data" style="display:flex;gap:10px;align-items:end;flex-wrap:wrap">
 @csrf
 <div style="min-width:260px;flex:1"><label>فایل تکمیل‌شده ویزیتورها (XLSX یا CSV)</label><input type="file" name="file" accept=".xlsx,.csv,.txt" required></div>
 <button type="submit" onclick="return confirm('اطلاعات فایل بررسی شود و در صورت معتبر بودن همه ردیف‌ها ثبت شوند؟')">بررسی و ثبت گروهی</button>
 </form>
-<p class="small" style="margin-bottom:0">حداکثر ۵۰۰۰ ردیف و حجم ۱۰ مگابایت. اگر حتی یک ردیف خطا داشته باشد، هیچ ردیفی ثبت نمی‌شود. برای جلوگیری از ایجاد حساب تکراری، کد ویزیتور در هر شرکت و شماره موبایل باید یکتا باشند.</p>
+<p class="small" style="margin-bottom:0">حداکثر ۵۰۰۰ ردیف و حجم ۱۰ مگابایت. اگر حتی یک ردیف خطا داشته باشد، هیچ ردیفی ثبت نمی‌شود. برای جلوگیری از ایجاد حساب تکراری، کد ویزیتور در هر شرکت یکتا است؛ کد ملی و شماره موبایل فقط در صورت ورود باید معتبر و یکتا باشند.</p>
 </section>
 <section class="card"><h2 style="font-size:16px;margin-top:0">جست‌وجو و فیلتر</h2>
 <form method="get" action="{{ route('visitors.index') }}" class="filters">
@@ -109,8 +109,8 @@
 <div><label>کد ویزیتور در گزارش</label><input name="report_visitor_code" value="{{ $visitor->report_visitor_code }}" maxlength="50" required></div>
 <div><label>نام</label><input name="first_name" value="{{ $visitor->first_name }}" maxlength="100" required></div>
 <div><label>نام خانوادگی</label><input name="last_name" value="{{ $visitor->last_name }}" maxlength="100" required></div>
-<div><label>کد ملی</label><input name="national_id" value="{{ $visitor->national_id }}" maxlength="10" inputmode="numeric" required autocomplete="off"></div>
-<div><label>شماره موبایل</label><input name="mobile_number" value="{{ $visitor->mobile_number }}" maxlength="13" inputmode="tel" required autocomplete="off"></div>
+<div><label>کد ملی (اختیاری)</label><input name="national_id" value="{{ $visitor->national_id }}" maxlength="10" inputmode="numeric" autocomplete="off"></div>
+<div><label>شماره موبایل (اختیاری)</label><input name="mobile_number" value="{{ $visitor->mobile_number }}" maxlength="13" inputmode="tel" autocomplete="off"></div>
 </div><button type="submit">ذخیره تغییرات</button></form></div></details></td>
 <td><form method="post" action="{{ route('visitors.toggle-status',$visitor) }}" onsubmit="return confirm('وضعیت ویزیتور تغییر کند؟')">@csrf<button class="{{ $visitor->is_active ? 'danger' : 'secondary' }}">{{ $visitor->is_active ? 'غیرفعال‌سازی' : 'فعال‌سازی' }}</button></form></td>
 <td><form method="post" action="{{ route('visitors.destroy',$visitor) }}" onsubmit="return confirm('این ویزیتور به‌صورت نرم حذف و حساب ورودش غیرفعال شود؟ سوابق فروش حفظ می‌شوند.')">@csrf @method('delete')<button class="danger" type="submit">حذف ویزیتور</button></form></td>
