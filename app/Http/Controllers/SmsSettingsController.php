@@ -1,11 +1,11 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\\Http\\Controllers;
 
-use App\Models\SmsSetting;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Http;
-use Illuminate\Validation\ValidationException;
+use App\\Models\\SmsSetting;
+use Illuminate\\Http\\Request;
+use Illuminate\\Support\\Facades\\Http;
+use Illuminate\\Validation\\ValidationException;
 use Throwable;
 
 class SmsSettingsController extends Controller
@@ -90,9 +90,22 @@ class SmsSettingsController extends Controller
                 return back()->withInput()->with('sms_test_error', 'ارتباط با سرویس‌دهنده ناموفق بود. کد HTTP: '.$response->status());
             }
 
-            $result = trim($response->body());
-            $decoded = json_decode($result, true);
-            $providerResult = is_scalar($decoded) ? (string) $decoded : $result;
+            $rawResponse = trim($response->body());
+            $decoded = json_decode($rawResponse, true);
+
+            // The provider commonly wraps REST results in a JSON "Value" property.
+            // Keep compatibility with plain numeric responses and scalar JSON responses.
+            if (json_last_error() === JSON_ERROR_NONE) {
+                if (is_array($decoded) && array_key_exists('Value', $decoded)) {
+                    $providerResult = $decoded['Value'];
+                } elseif (is_scalar($decoded)) {
+                    $providerResult = $decoded;
+                } else {
+                    $providerResult = null;
+                }
+            } else {
+                $providerResult = $rawResponse;
+            }
 
             if (! is_numeric($providerResult) || (float) $providerResult <= 0) {
                 return back()->withInput()->with('sms_test_error', 'سرویس پیامک ارسال را تأیید نکرد. پاسخ خام سرویس نمایش داده نمی‌شود.');
