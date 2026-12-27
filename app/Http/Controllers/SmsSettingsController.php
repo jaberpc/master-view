@@ -34,12 +34,16 @@ class SmsSettingsController extends Controller
             'username' => ['required', 'string', 'max:150'],
             'api_key' => ['nullable', 'string', 'max:500'],
             'pattern_code' => ['required', 'string', 'max:100'],
+            'welcome_sender_number' => ['required', 'string', 'max:30'],
+            'welcome_message_template' => ['required', 'string', 'max:1000'],
             'is_enabled' => ['nullable', 'boolean'],
         ]);
 
         $settings = SmsSetting::current();
         $settings->username = trim($data['username']);
         $settings->pattern_code = trim($data['pattern_code']);
+        $settings->welcome_sender_number = trim($data['welcome_sender_number']);
+        $settings->welcome_message_template = trim($data['welcome_message_template']);
 
         if (filled($data['api_key'] ?? null)) {
             $settings->api_key = $data['api_key'];
