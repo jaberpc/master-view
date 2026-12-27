@@ -13,6 +13,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
+use Illuminate\Support\Str;
 
 class VisitorController extends Controller
 {
@@ -283,11 +284,11 @@ class VisitorController extends Controller
             if ($lastName === '' || mb_strlen($lastName) > 100) {
                 $rowErrors[] = 'نام خانوادگی الزامی است و حداکثر ۱۰۰ نویسه دارد.';
             }
-            if (! preg_match('/^[0-9]{10}$/', $nationalId)) {
-                $rowErrors[] = 'کد ملی باید ۱۰ رقم باشد.';
+            if ($nationalId !== '' && ! preg_match('/^[0-9]{10}$/', $nationalId)) {
+                $rowErrors[] = 'در صورت ورود کد ملی، باید ۱۰ رقم باشد.';
             }
-            if (! preg_match('/^09[0-9]{9}$/', $mobile)) {
-                $rowErrors[] = 'شماره موبایل باید ۱۱ رقم و با 09 شروع شود.';
+            if ($mobile !== '' && ! preg_match('/^09[0-9]{9}$/', $mobile)) {
+                $rowErrors[] = 'در صورت ورود شماره موبایل، باید ۱۱ رقم و با 09 شروع شود.';
             }
 
             if ($company) {
@@ -346,8 +347,8 @@ class VisitorController extends Controller
                 'last_name' => $lastName,
                 'national_id' => $nationalId,
                 'mobile_number' => $mobile,
-                'mobile_login_hash' => VisitorLoginIdentity::hash($mobile),
-                'national_id_login_hash' => VisitorLoginIdentity::nationalIdHash($nationalId),
+                'mobile_login_hash' => $mobile !== '' ? VisitorLoginIdentity::hash($mobile) : null,
+                'national_id_login_hash' => $nationalId !== '' ? VisitorLoginIdentity::nationalIdHash($nationalId) : null,
                 'is_active' => true,
             ];
 
@@ -386,8 +387,8 @@ class VisitorController extends Controller
         $this->ensureActiveProvince($data['province_id'] ?? null);
 
         DB::transaction(function () use ($data) {
-            $data['mobile_login_hash'] = VisitorLoginIdentity::hash($data['mobile_number']);
-            $data['national_id_login_hash'] = VisitorLoginIdentity::nationalIdHash($data['national_id']);
+            $data['mobile_login_hash'] = filled($data['mobile_number'] ?? null) ? VisitorLoginIdentity::hash($data['mobile_number']) : null;
+            $data['national_id_login_hash'] = filled($data['national_id'] ?? null) ? VisitorLoginIdentity::nationalIdHash($data['national_id']) : null;
             $visitor = Visitor::create($data);
             $this->syncAccount($visitor, true);
         });
@@ -463,13 +464,21 @@ class VisitorController extends Controller
 
     private function validatedData(Request $request, Builder $companies, ?Visitor $visitor = null): array
     {
+        $nationalIdInput = trim((string) $request->input('national_id', ''));
+        $mobileInput = trim((string) $request->input('mobile_number', ''));
+        if ($visitor) {
+            $nationalIdInput = $nationalIdInput !== '' ? $nationalIdInput : (string) ($visitor->national_id ?? '');
+            $mobileInput = $mobileInput !== '' ? $mobileInput : (string) ($visitor->mobile_number ?? '');
+        }
+        $nationalId = $nationalIdInput !== '' ? VisitorLoginIdentity::digits($nationalIdInput) : null;
+        $mobile = $mobileInput !== '' ? VisitorLoginIdentity::mobile($mobileInput) : null;
         $request->merge([
-            'national_id' => VisitorLoginIdentity::digits((string) $request->input('national_id')),
-            'mobile_number' => VisitorLoginIdentity::mobile((string) $request->input('mobile_number')),
+            'national_id' => $nationalId,
+            'mobile_number' => $mobile,
         ]);
         $request->merge([
-            'mobile_login_hash' => VisitorLoginIdentity::hash((string) $request->input('mobile_number')),
-            'national_id_login_hash' => VisitorLoginIdentity::nationalIdHash(VisitorLoginIdentity::digits((string) $request->input('national_id'))),
+            'mobile_login_hash' => $mobile ? VisitorLoginIdentity::hash($mobile) : null,
+            'national_id_login_hash' => $nationalId ? VisitorLoginIdentity::nationalIdHash($nationalId) : null,
             'report_visitor_code' => $this->normalizeReportVisitorCode((string) $request->input('report_visitor_code')),
         ]);
 
@@ -492,16 +501,16 @@ class VisitorController extends Controller
             ],
             'first_name' => ['required', 'string', 'max:100'],
             'last_name' => ['required', 'string', 'max:100'],
-            'national_id' => ['required', 'string', 'regex:/^[0-9]{10}$/'],
+            'national_id' => ['nullable', 'string', 'regex:/^[0-9]{10}$/'],
             'national_id_login_hash' => [
-                'required',
+                'nullable',
                 Rule::unique('visitors', 'national_id_login_hash')
                     ->where(fn ($query) => $query->whereNull('deleted_at'))
                     ->ignore($visitor?->id),
             ],
-            'mobile_number' => ['required', 'string', 'regex:/^09[0-9]{9}$/'],
+            'mobile_number' => ['nullable', 'string', 'regex:/^09[0-9]{9}$/'],
             'mobile_login_hash' => [
-                'required',
+                'nullable',
                 Rule::unique('visitors', 'mobile_login_hash')
                     ->where(fn ($query) => $query->whereNull('deleted_at'))
                     ->ignore($visitor?->id),
