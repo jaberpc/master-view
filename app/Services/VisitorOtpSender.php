@@ -12,7 +12,7 @@ class VisitorOtpSender
     {
         $settings=SmsSetting::current();
         if(!$settings->is_enabled || !$settings->hasCredentials()) throw new RuntimeException('سامانه پیامک فعال یا کامل پیکربندی نشده است.');
-        $message=strtr((string)$settings->welcome_message_template,['{visitor_code}'=>$visitorCode,'{mobile}'=>$mobile,'{national_id}'=>$nationalId]);
+        $message=strtr((string)($settings->welcome_message_template ?: 'حساب ماستر ویو فعال شد. کد ویزیتور: {visitor_code} | موبایل ورود: {mobile}'),['{visitor_code}'=>$visitorCode,'{mobile}'=>$mobile,'{national_id}'=>$nationalId]);
         $sender=trim((string)$settings->welcome_sender_number);
         if($sender==='' || $message==='') throw new RuntimeException('تنظیمات پیامک اطلاع‌رسانی کامل نیست.');
         $response=Http::asForm()->acceptJson()->timeout(15)->post('https://rest.payamak-panel.com/api/SendSMS/SendSMS',[
