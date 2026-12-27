@@ -12,11 +12,14 @@ use App\Http\Controllers\VisitorController;
 use App\Http\Controllers\VisitorPortalController;
 use App\Http\Controllers\DistributionCompanyController;
 use App\Http\Controllers\SmsSettingsController;
+use App\Http\Controllers\VisitorAuthSettingsController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [AuthController::class, 'visitorLogin'])->name('visitor.login');
 Route::get('/login', fn () => redirect()->route('visitor.login'))->name('login');
 Route::post('/login', [AuthController::class, 'storeVisitor'])->middleware('throttle:5,1')->name('login.store');
+Route::get('/visitor/otp', [AuthController::class, 'otpForm'])->middleware('throttle:10,1')->name('visitor.otp.form');
+Route::post('/visitor/otp', [AuthController::class, 'verifyVisitorOtp'])->middleware('throttle:5,1')->name('visitor.otp.verify');
 Route::middleware('auth')->prefix('visitor')->name('visitor.')->group(function () {
     Route::get('/home', [VisitorPortalController::class, 'home'])->name('home');
     Route::get('/profile', [VisitorPortalController::class, 'profile'])->name('profile');
@@ -33,6 +36,8 @@ Route::prefix('admin')->group(function () {
         Route::get('/settings/sms', [SmsSettingsController::class, 'index'])->name('sms-settings.index');
         Route::put('/settings/sms', [SmsSettingsController::class, 'update'])->name('sms-settings.update');
         Route::post('/settings/sms/test', [SmsSettingsController::class, 'test'])->middleware('throttle:2,1')->name('sms-settings.test');
+        Route::get('/settings/visitor-auth', [VisitorAuthSettingsController::class, 'edit'])->name('visitor-auth-settings.edit');
+        Route::put('/settings/visitor-auth', [VisitorAuthSettingsController::class, 'update'])->name('visitor-auth-settings.update');
         Route::get('/', fn () => redirect()->route('admin.dashboard'))->name('home');
         Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('admin.dashboard');
         Route::get('/product-targets', [ProductTargetController::class, 'index'])->name('product-targets.index');
