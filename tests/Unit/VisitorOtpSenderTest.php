@@ -1,13 +1,13 @@
 <?php
 
-namespace Tests\\Unit;
+namespace Tests\Unit;
 
-use App\\Models\\SmsSetting;
-use App\\Services\\VisitorOtpSender;
-use Illuminate\\Foundation\\Testing\\RefreshDatabase;
-use Illuminate\\Support\\Facades\\Http;
+use App\Models\SmsSetting;
+use App\Services\VisitorOtpSender;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 use RuntimeException;
-use Tests\\TestCase;
+use Tests\TestCase;
 
 class VisitorOtpSenderTest extends TestCase
 {

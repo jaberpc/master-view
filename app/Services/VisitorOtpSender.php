@@ -1,10 +1,10 @@
 <?php
 
-namespace App\\Services;
+namespace App\Services;
 
-use App\\Models\\SmsSetting;
-use Illuminate\\Support\\Facades\\Http;
-use Illuminate\\Http\\Client\\Response;
+use App\Models\SmsSetting;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Http\Client\Response;
 use RuntimeException;
 
 class VisitorOtpSender
