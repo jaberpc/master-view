@@ -97,7 +97,7 @@ body{margin:0;min-height:100vh;font-family:IRANSans,Tahoma,sans-serif;color:#101
             @csrf
             <input type="hidden" name="mode" value="first">
             <label class="lg-field">
-                <input id="visitor_code" name="visitor_code" value="{{ $mode === 'first' ? old('visitor_code') : '' }}" autocomplete="username" placeholder="کد ویزیتور" aria-label="کد ویزیتور" required>
+                <input id="visitor_code" name="visitor_code" value="{{ $mode === 'first' ? old('visitor_code') : '' }}" autocomplete="username" placeholder="کد پرسنلی ویزیتور" aria-label="کد پرسنلی ویزیتور" required>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h10M4 17h7"/></svg>
             </label>
             <label class="lg-field">
