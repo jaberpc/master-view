@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Services;
+namespace App\\Services;
 
-use App\Models\SmsSetting;
-use Illuminate\Support\Facades\Http;
-use Illuminate\Http\Client\Response;
+use App\\Models\\SmsSetting;
+use Illuminate\\Support\\Facades\\Http;
+use Illuminate\\Http\\Client\\Response;
 use RuntimeException;
 
 class VisitorOtpSender
@@ -22,7 +22,8 @@ class VisitorOtpSender
             $template,
             ['{visitor_code}' => $visitorCode, '{mobile}' => $mobile, '{national_id}' => $nationalId]
         );
-        $sender = trim((string) $settings->welcome_sender_number);
+        // Keep the service fallback consistent with the sender displayed in the settings UI.
+        $sender = trim((string) ($settings->welcome_sender_number ?: '2143995000'));
         if ($sender === '' || $message === '') {
             throw new RuntimeException('شماره فرستنده یا متن پیامک اطلاع‌رسانی تنظیم نشده است.');
         }
