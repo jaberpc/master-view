@@ -33,7 +33,7 @@ class VisitorController extends Controller
     private function visitorQuery(): Builder
     {
         return Visitor::query()
-            ->with(['distributionCompany:id,name', 'province:id,name'])
+            ->with(['distributionCompany:id,name', 'province:id,name', 'user:id,visitor_id,last_login_at'])
             ->when(
                 auth()->user()->isCompanyAdmin(),
                 fn (Builder $query) => $query->whereIn(
@@ -98,6 +98,70 @@ class VisitorController extends Controller
         $provinces = Province::where('is_active', true)->orderBy('sort_order')->orderBy('name')->get(['id', 'name']);
 
         return view('visitors.index', compact('visitors', 'companies', 'provinces'));
+    }
+
+
+    public function export(Request $request)
+    {
+        $query = $this->visitorQuery()->with('user:id,visitor_id,last_login_at');
+        if ($request->filled('q')) {
+            $term = trim($request->string('q')->toString());
+            $query->where(function (Builder $builder) use ($term) {
+                $builder->where('visitor_code', 'like', "%{$term}%")
+                    ->orWhere('report_visitor_code', 'like', "%{$term}%")
+                    ->orWhere('first_name', 'like', "%{$term}%")
+                    ->orWhere('last_name', 'like', "%{$term}%")
+                    ->orWhereHas('distributionCompany', fn (Builder $company) => $company->where('name', 'like', "%{$term}%"))
+                    ->orWhereHas('province', fn (Builder $province) => $province->where('name', 'like', "%{$term}%"));
+            });
+        }
+        if ($request->filled('distribution_company_id')) {
+            $id = (int) $request->input('distribution_company_id');
+            abort_unless($this->allowedCompanies()->whereKey($id)->exists(), 403);
+            $query->where('distribution_company_id', $id);
+        }
+        if ($request->filled('province_id')) $query->where('province_id', (int) $request->input('province_id'));
+        if ($request->input('status') === 'active') $query->where('is_active', true);
+        elseif ($request->input('status') === 'inactive') $query->where('is_active', false);
+
+        $visitors = $query->orderBy('last_name')->orderBy('first_name')->get();
+        $headers = ['کد ویزیتور سامانه','کد ویزیتور گزارش','نام','نام خانوادگی','شرکت پخش','استان','شماره موبایل','وضعیت','آخرین ورود'];
+        $rows = $visitors->map(fn (Visitor $v) => [
+            $v->visitor_code, $v->report_visitor_code, $v->first_name, $v->last_name,
+            $v->distributionCompany?->name, $v->province?->name, $v->mobile_number,
+            $v->is_active ? 'فعال' : 'غیرفعال',
+            $v->user?->last_login_at?->format('Y-m-d H:i:s') ?? 'هرگز وارد نشده',
+        ])->all();
+
+        if (!class_exists(\\ZipArchive::class)) {
+            $csv = "\xEF\xBB\xBF";
+            foreach (array_merge([$headers], $rows) as $row) {
+                $csv .= implode(',', array_map(fn ($value) => '"' . str_replace('"', '""', (string) ($value ?? '')) . '"', $row)) . "\r\n";
+            }
+            return response()->streamDownload(static fn () => print($csv), 'visitors.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+        }
+
+        $path = tempnam(sys_get_temp_dir(), 'visitors-export-');
+        $zip = new \\ZipArchive();
+        $zip->open($path, \\ZipArchive::OVERWRITE);
+        $zip->addFromString('[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>');
+        $zip->addFromString('_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>');
+        $zip->addFromString('xl/workbook.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="فهرست ویزیتورها" sheetId="1" r:id="rId1"/></sheets></workbook>');
+        $zip->addFromString('xl/_rels/workbook.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>');
+        $xmlRows = '';
+        foreach (array_merge([$headers], $rows) as $ri => $row) {
+            $cells = '';
+            foreach ($row as $ci => $value) {
+                $n = $ci + 1; $col = '';
+                while ($n > 0) { $rem = ($n - 1) % 26; $col = chr(65 + $rem) . $col; $n = intdiv($n - 1, 26); }
+                $safe = htmlspecialchars((string) ($value ?? ''), ENT_XML1 | ENT_QUOTES, 'UTF-8');
+                $cells .= '<c r="' . $col . ($ri + 1) . '" t="inlineStr"><is><t>' . $safe . '</t></is></c>';
+            }
+            $xmlRows .= '<row r="' . ($ri + 1) . '">' . $cells . '</row>';
+        }
+        $zip->addFromString('xl/worksheets/sheet1.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetData>' . $xmlRows . '</sheetData></worksheet>');
+        $zip->close();
+        return response()->download($path, 'visitors.xlsx', ['Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'])->deleteFileAfterSend(true);
     }
 
     public function downloadImportSample()

@@ -69,7 +69,7 @@
 <input type="hidden" name="sort" value="{{ request('sort', 'name') }}">
 <input type="hidden" name="direction" value="{{ request('direction', 'asc') }}">
 </form></section>
-<section class="card"><h2 style="font-size:16px;margin-top:0">فهرست ویزیتورها ({{ number_format($visitors->total()) }})</h2>
+<section class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h2 style="font-size:16px;margin:0">فهرست ویزیتورها ({{ number_format($visitors->total()) }})</h2><a class="btn secondary" href="{{ route('visitors.export', request()->query()) }}">خروجی اکسل</a></div>
 <div class="table-tools">
 <span class="muted">نمایش {{ number_format($visitors->firstItem() ?? 0) }} تا {{ number_format($visitors->lastItem() ?? 0) }} از {{ number_format($visitors->total()) }} ویزیتور</span>
 <form method="get" action="{{ route('visitors.index') }}">
@@ -88,7 +88,7 @@
 <th><a href="{{ route('visitors.index', array_merge(request()->query(), ['sort'=>'visitor_code','direction'=>request('sort')==='visitor_code' && request('direction')!=='desc'?'desc':'asc','page'=>1])) }}">کد سامانه</a></th>
 <th><a href="{{ route('visitors.index', array_merge(request()->query(), ['sort'=>'report_visitor_code','direction'=>request('sort')==='report_visitor_code' && request('direction')!=='desc'?'desc':'asc','page'=>1])) }}">کد گزارش</a></th>
 <th><a href="{{ route('visitors.index', array_merge(request()->query(), ['sort'=>'name','direction'=>request('sort')==='name' && request('direction')!=='desc'?'desc':'asc','page'=>1])) }}">نام و نام خانوادگی</a></th>
-<th>شرکت پخش</th><th>استان</th><th>وضعیت</th><th>ویرایش</th><th>عملیات</th>
+<th>شرکت پخش</th><th>استان</th><th>وضعیت</th><th>آخرین ورود</th><th>ویرایش</th><th>عملیات</th>
 </tr></thead><tbody>
 @foreach($visitors as $visitor)
 <tr>
@@ -98,6 +98,7 @@
 <td>{{ $visitor->distributionCompany?->name }}</td>
 <td>{{ $visitor->province?->name ?? '—' }}</td>
 <td><span class="pill {{ $visitor->is_active ? '' : 'off' }}">{{ $visitor->is_active ? 'فعال' : 'غیرفعال' }}</span></td>
+<td>{{ $visitor->user?->last_login_at?->format('Y/m/d H:i') ?? 'هرگز وارد نشده' }}</td>
 <td><details class="edit-details"><summary>ویرایش اطلاعات</summary><div class="edit-panel">
 <form method="post" action="{{ route('visitors.update',$visitor) }}">@csrf @method('put')
 <div class="edit-grid">

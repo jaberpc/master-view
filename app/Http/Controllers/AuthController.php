@@ -51,6 +51,7 @@ class AuthController extends Controller
         if (!$ok) {
             throw ValidationException::withMessages(['identifier' => 'شماره موبایل یا کد ملی صحیح نیست یا حساب غیرفعال است.']);
         }
+        $user->forceFill(['last_login_at' => now()])->save();
         $request->session()->regenerate();
         return redirect()->intended(route('visitor.home'));
     }
@@ -67,6 +68,7 @@ class AuthController extends Controller
         if (!$ok) {
             throw ValidationException::withMessages(['email' => 'ایمیل یا رمز عبور صحیح نیست یا حساب غیرفعال است.']);
         }
+        $user->forceFill(['last_login_at' => now()])->save();
         $request->session()->regenerate();
         return redirect()->intended(route('product-targets.index'));
     }

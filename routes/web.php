@@ -59,6 +59,7 @@ Route::prefix('admin')->group(function () {
         Route::post('/distribution-companies/{distributionCompany}/toggle-status', [DistributionCompanyController::class, 'toggleStatus'])->name('distribution-companies.toggle-status');
         Route::get('/visitors', [VisitorController::class, 'index'])->name('visitors.index');
         Route::get('/visitors/import-sample', [VisitorController::class, 'downloadImportSample'])->name('visitors.import-sample');
+        Route::get('/visitors/export', [VisitorController::class, 'export'])->name('visitors.export');
         Route::post('/visitors/import', [VisitorController::class, 'import'])->middleware('throttle:5,1')->name('visitors.import');
         Route::post('/visitors', [VisitorController::class, 'store'])->name('visitors.store');
         Route::put('/visitors/{visitor}', [VisitorController::class, 'update'])->name('visitors.update');
