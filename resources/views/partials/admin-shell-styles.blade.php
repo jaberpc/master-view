@@ -23,7 +23,18 @@ input,select,textarea,button,.btn{font-size:13px!important;line-height:1.7}
 .sidebar .nav .disabled{color:#94a3b8!important;cursor:not-allowed!important}.sidebar .nav .soon{font-size:10px!important;color:#94a3b8!important;margin-right:auto}
 .main{flex:1 1 auto!important;min-width:0!important}.wrap{width:100%;max-width:1280px!important;margin:24px auto!important;padding:0 22px!important}
 .card{border-radius:12px!important}
-button,.btn{min-height:38px;border-radius:8px!important;font-weight:700!important}
+/* Button system: every admin action uses .btn + one variant (+ optional size) */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 16px;border:1px solid transparent;border-radius:8px;background:#1d4ed8;color:#fff;font:inherit;font-size:13px;font-weight:700;line-height:1;cursor:pointer;text-decoration:none;white-space:nowrap;transition:background .15s,border-color .15s,color .15s,box-shadow .15s}
+.btn:hover{background:#1e40af}
+.btn:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(29,78,216,.25)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-secondary{background:#fff;color:#475569;border-color:#cbd5e1}.btn-secondary:hover{background:#f8fafc;border-color:#94a3b8}
+.btn-ghost{background:transparent;color:#1d4ed8}.btn-ghost:hover{background:#eaf0ff}
+.btn-danger{background:#b91c1c;color:#fff}.btn-danger:hover{background:#991b1b}
+.btn-danger-soft{background:#fef2f2;color:#b91c1c;border-color:#fecaca}.btn-danger-soft:hover{background:#fee2e2}
+.btn-success-soft{background:#ecfdf5;color:#15803d;border-color:#bbf7d0}.btn-success-soft:hover{background:#d1fae5}
+.btn-sm{height:32px;padding:0 12px;font-size:12px}
+.btn-lg{height:46px;padding:0 22px;font-size:14px}
 table{font-size:13px!important}th,td{line-height:1.8!important}
 .muted,.small{line-height:1.8!important}
 @media(max-width:850px){.layout{display:block!important}.sidebar{position:relative!important;top:auto!important;width:100%!important;min-width:0!important;max-width:none!important;height:auto!important;max-height:300px!important;overflow-y:auto!important;border-left:0!important;border-bottom:1px solid #e2e8f0!important}.sidebar .nav{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:2px!important}.sidebar .nav-label{grid-column:1/-1!important}.wrap{margin:16px auto!important;padding:0 14px!important}}

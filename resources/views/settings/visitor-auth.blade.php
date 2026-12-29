@@ -30,7 +30,7 @@
 <label for="default_password">رمز پیش‌فرض جدید (برای تغییر، مقدار وارد کنید)</label>
 <input id="default_password" name="default_password" type="password" minlength="4" maxlength="100" autocomplete="new-password">
 <label style="display:flex;align-items:center;gap:9px"><input style="width:auto" type="checkbox" name="is_enabled" value="1" @checked(old('is_enabled', $settings->is_enabled))> فعال‌سازی ورود اولیه ویزیتورها</label>
-<button type="submit">ذخیره تنظیمات</button>
+<button class="btn btn-primary" type="submit">ذخیره تنظیمات</button>
 </form>
 </section>
 </main></div></div>

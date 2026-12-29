@@ -11,7 +11,7 @@
 .sidebar{position:sticky;top:0;align-self:flex-start;width:252px;flex:0 0 252px;height:calc(100vh - 60px);overflow-y:auto;background:#fff;border-left:1px solid #e2e8f0;padding:20px 14px}
 .sidebar .brand{font-weight:700;padding:8px 12px 20px}.nav a,.nav .disabled{display:flex;align-items:center;gap:6px;padding:11px 12px;margin:3px 0;border-radius:8px;text-decoration:none}.nav a{color:#334155}.nav a:hover,.nav a.active{background:#eaf0ff;color:#1d4ed8}.nav-label{display:block;font-size:11px;color:#94a3b8;margin:18px 12px 7px;font-weight:700}.main{flex:1;min-width:0}.wrap{max-width:1000px;margin:28px auto;padding:0 20px}
 .card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:22px;margin-bottom:18px}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-label{display:block;font-size:12px;color:#475569;margin-bottom:7px}input{width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:11px;background:white;font:inherit}button,.btn{border:0;border-radius:8px;padding:11px 18px;background:#1d4ed8;color:white;font:inherit;cursor:pointer}
+label{display:block;font-size:12px;color:#475569;margin-bottom:7px}input{width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:11px;background:white;font:inherit}
 .muted,.help{color:#64748b;font-size:12px}.help{margin-top:6px;line-height:1.9}.success,.errors{padding:12px;border-radius:9px;margin-bottom:16px}.success{background:#ecfdf5;color:#166534;border:1px solid #bbf7d0}.errors{background:#fef2f2;color:#991b1b;border:1px solid #fecaca}
 .full{grid-column:1/-1}.toggle{display:flex;align-items:center;gap:10px}.toggle input{width:18px;height:18px}
 .status{display:inline-block;padding:5px 10px;border-radius:20px;background:#f1f5f9;color:#475569;font-size:11px}
@@ -43,7 +43,7 @@ label{display:block;font-size:12px;color:#475569;margin-bottom:7px}input{width:1
 <label class="toggle"><input type="checkbox" name="is_enabled" value="1" @checked(old('is_enabled', $settings->is_enabled))> فعال‌سازی ارسال پیامک از طریق سامانه</label>
 <div class="help">فعال‌سازی فقط پس از تکمیل اطلاعات اتصال امکان‌پذیر است. ذخیره این تنظیمات به‌تنهایی هیچ پیامکی ارسال نمی‌کند.</div>
 </div>
-<div class="full"><button type="submit">ذخیره تنظیمات</button></div>
+<div class="full"><button class="btn btn-primary" type="submit">ذخیره تنظیمات</button></div>
 </div></form>
 </section>
 <section class="card"><h2 style="font-size:16px;margin:0 0 8px">تست اتصال و ارسال آزمایشی</h2>
@@ -56,7 +56,7 @@ label{display:block;font-size:12px;color:#475569;margin-bottom:7px}input{width:1
 <label for="test_mobile">شماره موبایل مقصد</label>
 <input id="test_mobile" name="mobile" value="{{ old('mobile') }}" inputmode="numeric" dir="ltr" placeholder="09123456789" maxlength="11" required>
 </div>
-<button type="submit" onclick="return confirm('یک پیامک واقعی و احتمالاً هزینه‌دار ارسال شود؟')">ارسال پیامک آزمایشی</button>
+<button class="btn btn-primary" type="submit" onclick="return confirm('یک پیامک واقعی و احتمالاً هزینه‌دار ارسال شود؟')">ارسال پیامک آزمایشی</button>
 </form>
 </section>
 
@@ -70,7 +70,7 @@ label{display:block;font-size:12px;color:#475569;margin-bottom:7px}input{width:1
 <label for="welcome_test_mobile">شماره موبایل مقصد</label>
 <input id="welcome_test_mobile" name="mobile" value="{{ old('mobile') }}" inputmode="numeric" dir="ltr" placeholder="09123456789" maxlength="11" required>
 </div>
-<button type="submit" onclick="return confirm('یک پیامک واقعی از خط اطلاع‌رسانی ارسال شود؟ ممکن است هزینه داشته باشد.')">تست ارسال پیامک اطلاع‌رسانی</button>
+<button class="btn btn-primary" type="submit" onclick="return confirm('یک پیامک واقعی از خط اطلاع‌رسانی ارسال شود؟ ممکن است هزینه داشته باشد.')">تست ارسال پیامک اطلاع‌رسانی</button>
 </form>
 </section>
 </main></div></div></body></html>
