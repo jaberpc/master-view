@@ -176,7 +176,12 @@ class ProductTargetSalesImporter
                 ]);
             }
 
-            // Only after the new import and all its sales rows are saved, supersede prior active imports.\n            ProductTargetImport::query()\n                ->whereIn('id', $previousImports->pluck('id'))\n                ->update(['status' => 'superseded', 'replaced_at' => now()]);\n\n            return $import->load('sales');
+            // Only after the new import and all its sales rows are saved, supersede prior active imports.
+            ProductTargetImport::query()
+                ->whereIn('id', $previousImports->pluck('id'))
+                ->update(['status' => 'superseded', 'replaced_at' => now()]);
+
+            return $import->load('sales');
         }, 3);
     }
     private function normalizeVisitorCode(string $value): string
