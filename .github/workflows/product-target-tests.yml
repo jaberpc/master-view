@@ -29,7 +29,7 @@ jobs:
         with:
           php-version: '8.3'
           tools: composer:v2
-          extensions: mbstring, pdo_sqlite, sqlite3, xml, ctype, fileinfo
+          extensions: intl, mbstring, pdo_sqlite, sqlite3, xml, ctype, fileinfo
           coverage: none
 
       - name: Install dependencies

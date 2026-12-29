@@ -132,11 +132,7 @@ class VisitorController extends Controller
                 return 'هرگز وارد نشده';
             }
 
-            if (! class_exists(\IntlDateFormatter::class)) {
-                return $date->copy()->setTimezone('Asia/Tehran')->format('Y-m-d H:i:s');
-            }
-
-            $formatter = new \IntlDateFormatter(
+                        $formatter = new \IntlDateFormatter(
                 'fa_IR@calendar=persian',
                 \IntlDateFormatter::NONE,
                 \IntlDateFormatter::NONE,
