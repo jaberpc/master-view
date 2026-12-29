@@ -181,7 +181,28 @@ class ProductTargetController extends Controller
         ProductTargetSpreadsheetParser $parser,
         ProductTargetSalesImporter $importer
     ) {
-        abort_unless($this->companies()->whereKey($target->distribution_company_id)->exists(), 403);
+        // Temporary, privacy-minimal diagnostics for the recurring upload 403.
+        // If this entry is absent from laravel.log, the request was blocked before reaching this action.
+        Log::info('product_target_sales_import.request_received', [
+            'user_id' => auth()->id(),
+            'target_id' => $target->getKey(),
+            'company_id' => $target->distribution_company_id,
+            'request_id' => $request->headers->get('X-Request-ID'),
+        ]);
+
+        $companyAllowed = $this->companies()
+            ->whereKey($target->distribution_company_id)
+            ->exists();
+
+        Log::info('product_target_sales_import.authorization_checked', [
+            'user_id' => auth()->id(),
+            'target_id' => $target->getKey(),
+            'company_id' => $target->distribution_company_id,
+            'allowed' => $companyAllowed,
+        ]);
+
+        abort_unless($companyAllowed, 403, 'PRODUCT_TARGET_IMPORT_ACCESS_DENIED');
+
         $request->validate([
             'files' => ['required', 'array', 'min:1', 'max:5'],
             'files.*' => ['required', 'file', 'max:20480', 'extensions:xlsx,csv'],
