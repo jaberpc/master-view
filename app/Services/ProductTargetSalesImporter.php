@@ -152,7 +152,14 @@ class ProductTargetSalesImporter
                 ]);
             }
 
-            // Keep the previous snapshot intact until the new file has passed every validation.\n            $previousImports = ProductTargetImport::query()\n                ->where('product_target_id', $target->id)\n                ->where('status', 'completed')\n                ->lockForUpdate()\n                ->get();\n\n            $import = ProductTargetImport::create([
+            // Keep the previous snapshot intact until the new file has passed every validation.
+            $previousImports = ProductTargetImport::query()
+                ->where('product_target_id', $target->id)
+                ->where('status', 'completed')
+                ->lockForUpdate()
+                ->get();
+
+            $import = ProductTargetImport::create([
                 'product_target_id' => $target->id,
                 'uploaded_by' => $uploader?->id,
                 'original_filename' => mb_substr($originalFilename, 0, 255),
