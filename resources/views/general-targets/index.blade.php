@@ -32,7 +32,7 @@ input,select{width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:10px;
 .pill.active{background:#dcfce7;color:#166534}.pill.inactive{background:#e2e8f0;color:#475569}
 .filters{display:grid;grid-template-columns:minmax(220px,2fr) minmax(150px,1fr) minmax(150px,1fr) auto;gap:10px;align-items:end}
 .filter-actions{display:flex;align-items:center;gap:8px;white-space:nowrap}
-.target-actions{display:flex;direction:ltr;justify-content:flex-start;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px}
+.target-actions{display:flex;justify-content:flex-start;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px}
 .target-actions form{margin:0}.target-actions button{min-width:120px}
 
 .jalali-date{text-align:right;direction:ltr}
@@ -81,15 +81,15 @@ input,select{width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:10px;
 <form method="get" class="filters">@if(request()->boolean('trash'))<input type="hidden" name="trash" value="1">@endif<div><label>جستجو</label><input name="q" value="{{ request('q') }}" placeholder="نام تارگت یا شرکت پخش"></div>
 <div><label>شرکت پخش</label><select name="distribution_company_id"><option value="">همه شرکت‌ها</option>@foreach($companies as $company)<option value="{{ $company->id }}" @selected(request('distribution_company_id') == $company->id)>{{ $company->name }}</option>@endforeach</select></div>
 <div><label>وضعیت</label><select name="status"><option value="">همه وضعیت‌ها</option><option value="awaiting_file" @selected(request('status')==='awaiting_file')>منتظر فایل نهایی</option><option value="active" @selected(request('status')==='active')>فعال</option><option value="inactive" @selected(request('status')==='inactive')>غیرفعال</option></select></div>
-<div class="filter-actions"><button class="btn btn-primary" type="submit">جستجو</button>@if(auth()->user()->isSystemAdmin())<a class="btn btn-secondary" href="{{ route('general-targets.index', request()->boolean('trash') ? [] : ['trash' => 1]) }}">{{ request()->boolean('trash') ? 'بازگشت به تارگت‌ها' : 'زباله‌دان' }}</a>@endif</div></form>
+<div class="filter-actions"><button class="btn btn-primary-soft" type="submit">جستجو</button>@if(auth()->user()->isSystemAdmin())<a class="btn {{ request()->boolean('trash') ? 'btn-secondary' : 'btn-danger-soft' }}" href="{{ route('general-targets.index', request()->boolean('trash') ? [] : ['trash' => 1]) }}">{{ request()->boolean('trash') ? 'بازگشت به تارگت‌ها' : 'زباله‌دان' }}</a>@endif</div></form>
 @forelse($targets as $target)
 <div class="target">
 <div class="row"><div><strong>{{ $target->title }}</strong><div class="small">{{ $target->distributionCompany->name }} · نوع: {{ $target->target_type === "coverage" ? "پوشش مشتری" : ($target->target_type === "carton" ? "کارتن" : $target->target_type) }}@if($target->brand) · برند: {{ $target->brand->name }}@endif · شروع: <time data-jalali-date datetime="{{ $target->start_date?->format('Y-m-d') }}">{{ $target->start_date?->format('Y/m/d') }}</time> · پایان: <time data-jalali-date datetime="{{ $target->end_date?->format('Y-m-d') }}">{{ $target->end_date?->format('Y/m/d') }}</time> · پاداش هر نفر: {{ number_format((float)$target->reward_amount, 0) }} تومان</div></div>
 <span class="pill {{ $target->status==='active' && $target->end_date && $target->end_date->lt(now()->startOfDay()) ? 'inactive' : ($target->status==='active'?'active':($target->status==='inactive'?'inactive':'')) }}">{{ $target->status==='awaiting_file'?'منتظر فایل نهایی':($target->status==='active' && $target->end_date && $target->end_date->lt(now()->startOfDay())?'پایان‌یافته':($target->status==='active'?'فعال':($target->status==='inactive'?'غیرفعال':'پیش‌نویس'))) }}</span></div>
 @if($target->trashed())
 <div class="target-actions">
-<form method="post" action="{{ route('general-targets.restore',$target->id) }}">@csrf<button class="btn btn-primary" type="submit">بازیابی تارگت</button></form>
-<form method="post" action="{{ route('general-targets.force-destroy',$target->id) }}" onsubmit="return confirm('حذف دائمی و غیرقابل‌بازگشت این تارگت و تمام تخصیص‌ها و سوابق واردسازی آن انجام شود؟')">@csrf @method('DELETE')<button class="btn btn-danger" type="submit">حذف کامل و دائمی</button></form>
+<form method="post" action="{{ route('general-targets.restore',$target->id) }}">@csrf<button class="btn btn-sm btn-primary" type="submit">بازیابی تارگت</button></form>
+<form method="post" action="{{ route('general-targets.force-destroy',$target->id) }}" onsubmit="return confirm('حذف دائمی و غیرقابل‌بازگشت این تارگت و تمام تخصیص‌ها و سوابق واردسازی آن انجام شود؟')">@csrf @method('DELETE')<button class="btn btn-sm btn-danger" type="submit">حذف کامل و دائمی</button></form>
 </div>
 @elseif($target->status==='awaiting_file')
 <div class="row" style="margin-top:14px"><div class="small">تعداد ویزیتورهای فعال فعلی شرکت: {{ \App\Models\Visitor::where('distribution_company_id',$target->distribution_company_id)->where('is_active',true)->whereNull('deleted_at')->count() }}</div><a class="btn btn-primary" href="{{ route('general-targets.template',$target) }}">دانلود فایل اکسل ویزیتورها</a></div>
@@ -102,7 +102,7 @@ input,select{width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:10px;
 @if(in_array($target->status, ['active','inactive'], true))
 <form method="post" action="{{ route('general-targets.toggle-status',$target) }}" onsubmit="return confirm('وضعیت تارگت تغییر کند؟')">@csrf<button class="btn btn-sm {{ $target->status==='active'?'btn-danger-soft':'btn-success-soft' }}" type="submit">{{ $target->status==='active'?'غیرفعال‌سازی':'فعال‌سازی' }}</button></form>
 @endif
-<form method="post" action="{{ route('general-targets.destroy',$target) }}" onsubmit="return confirm('تارگت به زباله‌دان منتقل شود؟ اطلاعات و تخصیص‌ها حفظ می‌شوند.')">@csrf @method('DELETE')<button class="btn btn-danger" type="submit">انتقال به زباله‌دان</button></form>
+<form method="post" action="{{ route('general-targets.destroy',$target) }}" onsubmit="return confirm('تارگت به زباله‌دان منتقل شود؟ اطلاعات و تخصیص‌ها حفظ می‌شوند.')">@csrf @method('DELETE')<button class="btn btn-sm btn-danger-soft" type="submit">انتقال به زباله‌دان</button></form>
 </div>
 @endif
 </div>

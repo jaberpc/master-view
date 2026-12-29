@@ -25,7 +25,7 @@
 <body>
 @include('partials.top-header')
 <div class="layout">
-<aside class="sidebar"><div class="brand">مدیریت سامانه</div><nav class="nav">@include('partials.sidebar-links', ['active' => 'dashboard'])</nav></aside><div class="main">
+<aside class="sidebar"><div class="brand">مدیریت سامانه</div><nav class="nav">@include('partials.sidebar-links', ['active' => 'product-targets'])</nav></aside><div class="main">
 <main class="wrap" id="dashboard">
 <div class="head"><div><h1 style="font-size:23px;margin:0 0 6px">مدیریت تارگت محصول</h1><div class="muted">تعریف بازه، ثبت هدف، بارگذاری فروش روزانه و مشاهده عملکرد تجمعی</div></div></div>
 @if(session('success'))<div class="success">{{ session('success') }}</div>@endif
@@ -37,7 +37,7 @@
 <h2>مرکز بارگذاری و سوابق فروش تارگت‌های برندمحور</h2>
 <form method="get" action="{{ route('product-targets.index') }}" style="display:flex;gap:8px;margin:12px 0">
 <input name="q" value="{{ request('q') }}" placeholder="جستجو بر اساس عنوان تارگت، برند یا شرکت پخش">
-<button class="btn btn-primary" type="submit">جستجو</button>
+<button class="btn btn-primary-soft" type="submit">جستجو</button>
 <a class="btn btn-secondary" href="{{ route('product-targets.index') }}">پاک‌کردن</a>
 </form>
 <form method="post" enctype="multipart/form-data" action="{{ route('general-target-sales.import') }}" class="card" style="background:#f8fafc">
@@ -67,7 +67,7 @@
 @forelse($generalTarget->imports->sortByDesc('id') as $salesImport)
 <div>• {{ $salesImport->original_filename }} — {{ $salesImport->row_count }} ردیف — {{ $salesImport->imported_at?->diffForHumans() }} — {{ ['completed' => 'فعال در محاسبه', 'voided' => 'باطل‌شده', 'superseded' => 'جایگزین‌شده'][$salesImport->status] ?? $salesImport->status }}
 @if($salesImport->status === 'completed')
-<form method="post" action="{{ route('general-target-sales.imports.void', $salesImport) }}" onsubmit="return confirm('این بارگذاری از محاسبه فروش خارج شود؟')">@csrf<input name="reason" required minlength="5" maxlength="500" placeholder="دلیل ابطال" style="width:160px;padding:5px;font-size:11px"><button class="btn btn-danger" type="submit">ابطال</button></form>
+<form method="post" action="{{ route('general-target-sales.imports.void', $salesImport) }}" onsubmit="return confirm('این بارگذاری از محاسبه فروش خارج شود؟')">@csrf<input class="input-inline" name="reason" required minlength="5" maxlength="500" placeholder="دلیل ابطال"><button class="btn btn-sm btn-danger-soft" type="submit">ابطال</button></form>
 @endif
 @if($salesImport->void_reason)<div class="small">علت ابطال: {{ $salesImport->void_reason }}</div>@endif
 </div>
@@ -93,7 +93,7 @@
 @forelse($target->import_history as $import)
 <div>• {{ $import->original_filename }} — <time data-jalali-datetime datetime="{{ $import->imported_at?->format('Y-m-d\TH:i:s') }}">{{ $import->imported_at?->format('Y/m/d H:i') }}</time> — {{ number_format($import->sales->sum('quantity'),3) }} کارتن — وضعیت: {{ $import->status }}
 @if($import->status === 'completed' && (auth()->user()->isSystemAdmin() || auth()->user()->isCompanyAdmin()))
-<form method="post" action="{{ route('product-target-imports.void',$import) }}" onsubmit="return confirm('این بارگذاری از محاسبه فروش خارج شود؟')">@csrf<input type="text" name="reason" required minlength="5" maxlength="500" placeholder="دلیل ابطال (اجباری)" style="width:220px;padding:6px;font-size:11px"><button class="btn btn-danger" type="submit">ابطال</button></form>
+<form method="post" action="{{ route('product-target-imports.void',$import) }}" onsubmit="return confirm('این بارگذاری از محاسبه فروش خارج شود؟')">@csrf<input class="input-inline" type="text" name="reason" required minlength="5" maxlength="500" placeholder="دلیل ابطال (اجباری)"><button class="btn btn-sm btn-danger-soft" type="submit">ابطال</button></form>
 @endif
 @if($import->void_reason)<div class="small">علت ابطال: {{ $import->void_reason }}</div>@endif
 </div>

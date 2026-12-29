@@ -57,7 +57,7 @@
 <div><label>شرکت پخش</label><select name="distribution_company_id"><option value="">همه شرکت‌های مجاز</option>@foreach($companies as $company)<option value="{{ $company->id }}" @selected(request('distribution_company_id') == $company->id)>{{ $company->name }}</option>@endforeach</select></div>
 <div><label>وضعیت</label><select name="status"><option value="">همه</option><option value="active" @selected(request('status') === 'active')>فعال</option><option value="inactive" @selected(request('status') === 'inactive')>غیرفعال</option></select></div>
 <div><label>تعداد در صفحه</label><select name="per_page">@foreach([25,50,100,200] as $size)<option value="{{ $size }}" @selected((int)request('per_page',25) === $size)>{{ $size }}</option>@endforeach</select></div>
-<div><button class="btn btn-primary" type="submit">اعمال فیلتر</button> <a class="btn btn-secondary" href="{{ route('products.index') }}">پاک‌کردن</a></div>
+<div><button class="btn btn-primary-soft" type="submit">اعمال فیلتر</button> <a class="btn btn-secondary" href="{{ route('products.index') }}">پاک‌کردن</a></div>
 </form>
 <div class="tablewrap" style="margin-top:16px"><table><thead><tr>
 <th><a href="{{ route('products.index', array_merge(request()->query(), ['sort'=>'code','direction'=>request('direction')==='asc'?'desc':'asc'])) }}">کد کالا</a></th>
