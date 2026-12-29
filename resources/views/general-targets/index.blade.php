@@ -44,7 +44,7 @@ input,select{width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:10px;
 @include('partials.top-header')
 <div class="layout"><aside class="sidebar"><div class="brand">مدیریت سامانه</div><nav class="nav">@include('partials.sidebar-links', ['active' => 'general-targets'])</nav></aside>
 <div class="main"><main class="wrap">
-<div class="row" style="margin-bottom:18px"><div><h1 style="font-size:23px;margin:0 0 6px">تارگت</h1><div class="muted">تعریف و مدیریت تارگت‌های عمومی و تک‌محصولی و عملیات فروش</div></div><a class="btn btn-primary" href="{{ route('product-targets.index') }}">بارگذاری و بروزرسانی فروش</a></div>
+<div class="row" style="margin-bottom:18px"><div><h1 style="font-size:23px;margin:0 0 6px">تارگت</h1><div class="muted">تعریف و مدیریت تارگت‌های عمومی و تک‌محصولی و عملیات فروش</div></div></div>
 @if(session('success'))<div class="success">{{ session('success') }}</div>@endif
 @if($errors->any())<div class="errors">@foreach($errors->all() as $error)<div>{{ $error }}</div>@endforeach</div>@endif
 <section class="card"><h2 style="margin-top:0;font-size:17px">تعریف تارگت جدید</h2>
