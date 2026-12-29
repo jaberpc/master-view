@@ -96,7 +96,10 @@ class ProductTargetController extends Controller
     {
         abort_unless(in_array((int) $target->distribution_company_id, $this->allowedCompanyIds(), true), 403);
         abort_unless(! $target->is_active, 409, 'تخصیص این تارگت قبلاً نهایی شده است.');
-        $request->validate(['file' => ['required', 'file', 'max:10240', 'mimes:xlsx,csv']]);
+        $request->validate(['file' => ['required', 'file', 'max:10240', 'extensions:xlsx,csv']], [
+            'file.extensions' => 'فرمت فایل باید XLSX یا CSV باشد. فایل نمونه تخصیص تولیدشده توسط سامانه را بارگذاری کنید.',
+            'file.max' => 'حجم فایل نباید بیشتر از ۱۰ مگابایت باشد.',
+        ]);
         $file = $request->file('file');
         $rows = $parser->parse($file->getRealPath(), strtolower($file->getClientOriginalExtension()), 'carton');
         $validated = []; $errors = [];
