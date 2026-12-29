@@ -127,11 +127,31 @@ class VisitorController extends Controller
 
         $visitors = $query->orderBy('last_name')->orderBy('first_name')->get();
         $headers = ['کد پرسنلی ویزیتور','کد ویزیتور گزارش','نام','نام خانوادگی','شرکت پخش','استان','شماره موبایل','وضعیت','آخرین ورود'];
+        $formatJalaliDateTime = static function ($date): string {
+            if (! $date) {
+                return 'هرگز وارد نشده';
+            }
+
+            if (! class_exists(\\IntlDateFormatter::class)) {
+                return $date->copy()->setTimezone('Asia/Tehran')->format('Y-m-d H:i:s');
+            }
+
+            $formatter = new \\IntlDateFormatter(
+                'fa_IR@calendar=persian',
+                \\IntlDateFormatter::NONE,
+                \\IntlDateFormatter::NONE,
+                'Asia/Tehran',
+                \\IntlDateFormatter::TRADITIONAL,
+                'yyyy/MM/dd HH:mm:ss'
+            );
+
+            return $formatter->format($date->copy()->setTimezone('Asia/Tehran')->toDateTime()) ?: '—';
+        };
         $rows = $visitors->map(fn (Visitor $v) => [
             $v->visitor_code, $v->report_visitor_code, $v->first_name, $v->last_name,
             $v->distributionCompany?->name, $v->province?->name, $v->mobile_number,
             $v->is_active ? 'فعال' : 'غیرفعال',
-            $v->user?->last_login_at?->format('Y-m-d H:i:s') ?? 'هرگز وارد نشده',
+            $formatJalaliDateTime($v->user?->last_login_at),
         ])->all();
 
         if (!class_exists(\ZipArchive::class)) {
