@@ -64,7 +64,7 @@
 <div><label>شرکت پخش</label><select name="distribution_company_id"><option value="">همه شرکت‌ها</option>@foreach($companies as $company)<option value="{{ $company->id }}" @selected(request('distribution_company_id') == $company->id)>{{ $company->name }}</option>@endforeach</select></div>
 <div><label>استان</label><select name="province_id"><option value="">همه استان‌ها</option>@foreach($provinces as $province)<option value="{{ $province->id }}" @selected(request('province_id') == $province->id)>{{ $province->name }}</option>@endforeach</select></div>
 <div><label>وضعیت</label><select name="status"><option value="">همه</option><option value="active" @selected(request('status') === 'active')>فعال</option><option value="inactive" @selected(request('status') === 'inactive')>غیرفعال</option></select></div>
-<div class="actions"><button class="btn btn-primary" type="submit">اعمال فیلتر</button><a class="btn btn-secondary" href="{{ route('visitors.index') }}">پاک‌کردن</a></div>
+<div class="actions"><button class="btn btn-primary-soft" type="submit">اعمال فیلتر</button><a class="btn btn-secondary" href="{{ route('visitors.index') }}">پاک‌کردن</a></div>
 <input type="hidden" name="per_page" value="{{ request('per_page', 25) }}">
 <input type="hidden" name="sort" value="{{ request('sort', 'name') }}">
 <input type="hidden" name="direction" value="{{ request('direction', 'asc') }}">
@@ -113,7 +113,7 @@
 <div><label>شماره موبایل (اختیاری)</label><input name="mobile_number" value="{{ $visitor->mobile_number }}" maxlength="13" inputmode="tel" autocomplete="off"></div>
 </div><button class="btn btn-primary" type="submit">ذخیره تغییرات</button></form></div></details></td>
 <td><form method="post" action="{{ route('visitors.toggle-status',$visitor) }}" onsubmit="return confirm('وضعیت ویزیتور تغییر کند؟')">@csrf<button class="btn btn-sm {{ $visitor->is_active ? 'btn-danger-soft' : 'btn-success-soft' }}">{{ $visitor->is_active ? 'غیرفعال‌سازی' : 'فعال‌سازی' }}</button></form></td>
-<td><form method="post" action="{{ route('visitors.destroy',$visitor) }}" onsubmit="return confirm('این ویزیتور به‌صورت نرم حذف و حساب ورودش غیرفعال شود؟ سوابق فروش حفظ می‌شوند.')">@csrf @method('delete')<button class="btn btn-danger" type="submit">حذف ویزیتور</button></form></td>
+<td><form method="post" action="{{ route('visitors.destroy',$visitor) }}" onsubmit="return confirm('این ویزیتور به‌صورت نرم حذف و حساب ورودش غیرفعال شود؟ سوابق فروش حفظ می‌شوند.')">@csrf @method('delete')<button class="btn btn-sm btn-danger-soft" type="submit">حذف ویزیتور</button></form></td>
 </tr>
 @endforeach
 </tbody></table></div>
