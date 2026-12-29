@@ -176,4 +176,83 @@ class VisitorMobileLoginTest extends TestCase
             ->assertRedirect(route('product-targets.index'));
         $this->assertAuthenticatedAs($admin);
     }
+
+
+    public function test_expired_otp_is_rejected_without_consuming_an_attempt(): void
+    {
+        $visitor = $this->visitor('V-OTP-EXPIRED');
+        $otp = VisitorLoginOtp::create([
+            'visitor_id' => $visitor->id,
+            'code_hash' => hash_hmac('sha256', '654321', (string) config('app.key')),
+            'expires_at' => now()->addMinutes(2),
+        ]);
+
+        $this->travel(3)->minutes();
+
+        $this->withSession([
+            'visitor_otp_id' => $visitor->id,
+            'visitor_pending_mobile' => '09987654321',
+            'visitor_pending_national_id' => '1234567890',
+        ])->from(route('visitor.otp.form'))
+            ->post(route('visitor.otp.verify'), ['code' => '654321'])
+            ->assertSessionHasErrors('code');
+
+        $this->assertSame(0, $otp->fresh()->attempts);
+        $this->assertNull($otp->fresh()->consumed_at);
+        $this->assertNull($visitor->user->fresh()->first_login_completed_at);
+    }
+
+    public function test_successfully_verified_otp_cannot_be_reused(): void
+    {
+        $visitor = $this->visitor('V-OTP-ONCE');
+        $otp = VisitorLoginOtp::create([
+            'visitor_id' => $visitor->id,
+            'code_hash' => hash_hmac('sha256', '654321', (string) config('app.key')),
+            'expires_at' => now()->addMinutes(2),
+        ]);
+        $sender = Mockery::mock(VisitorOtpSender::class);
+        $sender->shouldReceive('sendWelcome')->once()->with('09987654321', $visitor->visitor_code, '1234567890');
+        $this->app->instance(VisitorOtpSender::class, $sender);
+
+        $session = [
+            'visitor_otp_id' => $visitor->id,
+            'visitor_pending_mobile' => '09987654321',
+            'visitor_pending_national_id' => '1234567890',
+        ];
+
+        $this->withSession($session)
+            ->post(route('visitor.otp.verify'), ['code' => '654321'])
+            ->assertRedirect(route('visitor.home'));
+
+        $this->assertNotNull($otp->fresh()->consumed_at);
+        $this->assertAuthenticatedAs($visitor->user->fresh());
+
+        $this->withSession($session)
+            ->from(route('visitor.otp.form'))
+            ->post(route('visitor.otp.verify'), ['code' => '654321'])
+            ->assertSessionHasErrors('code');
+    }
+
+    public function test_onboarding_otp_cannot_be_requested_again_within_sixty_seconds(): void
+    {
+        $visitor = $this->visitor('V-OTP-RESEND');
+        $sender = Mockery::mock(VisitorOtpSender::class);
+        $sender->shouldReceive('send')->once()->with('09987654321', Mockery::type('string'));
+        $this->app->instance(VisitorOtpSender::class, $sender);
+
+        $session = ['visitor_onboarding_id' => $visitor->id];
+        $payload = ['mobile' => '09987654321', 'national_id' => '1234567890'];
+
+        $this->withSession($session)
+            ->post(route('visitor.onboarding.send-otp'), $payload)
+            ->assertRedirect(route('visitor.otp.form'));
+
+        $this->withSession($session)
+            ->from(route('visitor.onboarding.form'))
+            ->post(route('visitor.onboarding.send-otp'), $payload)
+            ->assertSessionHasErrors('mobile');
+
+        $this->assertSame(1, VisitorLoginOtp::where('visitor_id', $visitor->id)->count());
+    }
+
 }
