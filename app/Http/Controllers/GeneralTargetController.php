@@ -58,7 +58,7 @@ class GeneralTargetController extends Controller
             $query->where('distribution_company_id', (int) $request->input('distribution_company_id'));
         }
         $targets = $query->latest()->paginate(20)->withQueryString();
-        $productTargets = ProductTarget::query()->with(['product.brand', 'distributionCompany', 'allocations'])
+        $productTargets = ProductTarget::query()->with(['product.brand', 'distributionCompany', 'allocations', 'imports.sales'])
             ->whereIn('distribution_company_id', $this->companyIds())
             ->when($request->filled('q'), function ($q) use ($request) {
                 $term = trim($request->string('q')->toString());
@@ -66,6 +66,14 @@ class GeneralTargetController extends Controller
                     ->orWhereHas('product', fn ($p) => $p->where('name', 'like', "%{$term}%"))
                     ->orWhereHas('distributionCompany', fn ($d) => $d->where('name', 'like', "%{$term}%")));
             })->latest()->get();
+
+        foreach ($productTargets as $productTarget) {
+            $productTarget->target_quantity = $productTarget->allocations->sum('target_quantity');
+            $productTarget->cumulative_sales = $productTarget->imports
+                ->where('status', 'completed')
+                ->sum(fn ($import) => $import->sales->sum('quantity'));
+            $productTarget->import_history = $productTarget->imports->sortByDesc('id');
+        }
         return view('general-targets.index', compact('companies', 'brands', 'products', 'targets', 'productTargets'));
     }
 
