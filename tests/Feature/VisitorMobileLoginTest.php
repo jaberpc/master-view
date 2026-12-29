@@ -6,6 +6,7 @@ use App\Models\DistributionCompany;
 use App\Models\User;
 use App\Models\Visitor;
 use App\Models\VisitorAuthSetting;
+use App\Models\VisitorLoginOtp;
 use App\Services\VisitorLoginIdentity;
 use App\Services\VisitorOtpSender;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -77,6 +78,49 @@ class VisitorMobileLoginTest extends TestCase
             'national_id_login_hash' => VisitorLoginIdentity::nationalIdHash('1234567890'),
         ]);
         $this->assertNotNull($visitor->user->fresh()->first_login_completed_at);
+    }
+
+    public function test_otp_requires_six_digits_and_locks_after_five_invalid_attempts(): void
+    {
+        $visitor = $this->visitor('V-OTP-LOCK');
+        $mobile = '09987654321';
+        $nationalId = '1234567890';
+        $otp = VisitorLoginOtp::create([
+            'visitor_id' => $visitor->id,
+            'code_hash' => hash_hmac('sha256', '654321', (string) config('app.key')),
+            'expires_at' => now()->addMinutes(2),
+        ]);
+
+        $session = [
+            'visitor_otp_id' => $visitor->id,
+            'visitor_pending_mobile' => $mobile,
+            'visitor_pending_national_id' => $nationalId,
+        ];
+
+        $this->withSession($session)
+            ->from(route('visitor.otp.form'))
+            ->post(route('visitor.otp.verify'), ['code' => '123'])
+            ->assertSessionHasErrors('code');
+
+        $this->assertSame(0, $otp->fresh()->attempts);
+
+        for ($attempt = 1; $attempt <= 5; $attempt++) {
+            $this->withSession($session)
+                ->from(route('visitor.otp.form'))
+                ->post(route('visitor.otp.verify'), ['code' => '111111'])
+                ->assertSessionHasErrors('code');
+        }
+
+        $this->assertSame(5, $otp->fresh()->attempts);
+
+        $this->withSession($session)
+            ->from(route('visitor.otp.form'))
+            ->post(route('visitor.otp.verify'), ['code' => '654321'])
+            ->assertSessionHasErrors('code');
+
+        $this->assertSame(5, $otp->fresh()->attempts);
+        $this->assertNull($otp->fresh()->consumed_at);
+        $this->assertNull($visitor->user->fresh()->first_login_completed_at);
     }
 
     public function test_legacy_profile_completion_sends_welcome_sms_after_saving_profile(): void

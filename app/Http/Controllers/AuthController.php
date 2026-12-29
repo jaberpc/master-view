@@ -108,34 +108,115 @@ class AuthController extends Controller
 
     public function verifyVisitorOtp(Request $request, VisitorOtpSender $sms)
     {
-        $id=$request->session()->get('visitor_otp_id');
-        $mobile=$request->session()->get('visitor_pending_mobile');
-        $nationalId=$request->session()->get('visitor_pending_national_id');
-        abort_unless($id && $mobile && $nationalId,403);
-        $data=$request->validate(['code'=>['required','string','max:6']]);
-        $code=VisitorLoginIdentity::digits($data['code']);
-        $otp=VisitorLoginOtp::where('visitor_id',$id)->whereNull('consumed_at')->latest('id')->first();
-        if(!$otp || $otp->expires_at->isPast() || $otp->attempts>=5) throw ValidationException::withMessages(['code'=>'کد تأیید منقضی شده است؛ فعال‌سازی را دوباره آغاز کنید.']);
-        $otp->increment('attempts');
-        if(!hash_equals($otp->code_hash,hash_hmac('sha256',$code,(string)config('app.key')))) throw ValidationException::withMessages(['code'=>'کد تأیید صحیح نیست.']);
-        $result=DB::transaction(function() use($id,$mobile,$nationalId,$otp) {
-            $lockedOtp=VisitorLoginOtp::whereKey($otp->id)->whereNull('consumed_at')->lockForUpdate()->first();
-            if(!$lockedOtp || $lockedOtp->expires_at->isPast()) throw ValidationException::withMessages(['code'=>'کد تأیید منقضی شده است؛ فعال‌سازی را دوباره آغاز کنید.']);
-            $visitor=Visitor::lockForUpdate()->findOrFail($id); $user=$visitor->user;
-            abort_unless($visitor->is_active && $user && $user->isVisitor() && $user->is_active && !$user->first_login_completed_at,403);
-            $mh=VisitorLoginIdentity::hash($mobile); $nh=VisitorLoginIdentity::nationalIdHash($nationalId);
-            if(Visitor::where('mobile_login_hash',$mh)->where('id','!=',$id)->exists()) throw ValidationException::withMessages(['mobile'=>'این شماره موبایل هم‌زمان برای حساب دیگری ثبت شده است.']);
-            if(Visitor::where('national_id_login_hash',$nh)->where('id','!=',$id)->exists()) throw ValidationException::withMessages(['national_id'=>'این کد ملی هم‌زمان برای حساب دیگری ثبت شده است.']);
-            $visitor->forceFill(['mobile_number'=>$mobile,'mobile_login_hash'=>$mh,'national_id'=>$nationalId,'national_id_login_hash'=>$nh])->save();
-            $lockedOtp->forceFill(['consumed_at'=>now()])->save();
-            $user->forceFill(['mobile_verified_at'=>now(),'first_login_completed_at'=>now(),'last_login_at'=>now()])->save();
-            return ['visitor'=>$visitor->fresh(),'user'=>$user->fresh()];
+        $id = $request->session()->get('visitor_otp_id');
+        $mobile = $request->session()->get('visitor_pending_mobile');
+        $nationalId = $request->session()->get('visitor_pending_national_id');
+        abort_unless($id && $mobile && $nationalId, 403);
+
+        $data = $request->validate([
+            'code' => ['required', 'string', 'regex:/^[0-9۰-۹٠-٩]{6}$/'],
+        ]);
+        $code = VisitorLoginIdentity::digits($data['code']);
+        $codeHash = hash_hmac('sha256', $code, (string) config('app.key'));
+
+        // Lock and count attempts in the same transaction as OTP consumption.
+        // This prevents concurrent requests from bypassing the five-attempt limit
+        // or consuming the same OTP more than once.
+        $result = DB::transaction(function () use ($id, $mobile, $nationalId, $codeHash) {
+            $otp = VisitorLoginOtp::where('visitor_id', $id)
+                ->whereNull('consumed_at')
+                ->latest('id')
+                ->lockForUpdate()
+                ->first();
+
+            if (! $otp || $otp->expires_at->isPast()) {
+                return ['status' => 'expired'];
+            }
+
+            if ($otp->attempts >= 5) {
+                return ['status' => 'locked'];
+            }
+
+            $otp->attempts = $otp->attempts + 1;
+            $otp->save();
+
+            if (! hash_equals($otp->code_hash, $codeHash)) {
+                return ['status' => 'invalid'];
+            }
+
+            $visitor = Visitor::lockForUpdate()->findOrFail($id);
+            $user = $visitor->user;
+
+            abort_unless(
+                $visitor->is_active
+                && $user
+                && $user->isVisitor()
+                && $user->is_active
+                && ! $user->first_login_completed_at,
+                403
+            );
+
+            $mobileHash = VisitorLoginIdentity::hash($mobile);
+            $nationalHash = VisitorLoginIdentity::nationalIdHash($nationalId);
+
+            if (Visitor::where('mobile_login_hash', $mobileHash)->where('id', '!=', $id)->exists()) {
+                throw ValidationException::withMessages(['mobile' => 'این شماره موبایل هم‌زمان برای حساب دیگری ثبت شده است.']);
+            }
+
+            if (Visitor::where('national_id_login_hash', $nationalHash)->where('id', '!=', $id)->exists()) {
+                throw ValidationException::withMessages(['national_id' => 'این کد ملی هم‌زمان برای حساب دیگری ثبت شده است.']);
+            }
+
+            $visitor->forceFill([
+                'mobile_number' => $mobile,
+                'mobile_login_hash' => $mobileHash,
+                'national_id' => $nationalId,
+                'national_id_login_hash' => $nationalHash,
+            ])->save();
+
+            $otp->forceFill(['consumed_at' => now()])->save();
+            $user->forceFill([
+                'mobile_verified_at' => now(),
+                'first_login_completed_at' => now(),
+                'last_login_at' => now(),
+            ])->save();
+
+            return [
+                'status' => 'success',
+                'visitor' => $visitor->fresh(),
+                'user' => $user->fresh(),
+            ];
         });
-        $request->session()->forget(['visitor_otp_id','visitor_onboarding_id','visitor_pending_mobile','visitor_pending_national_id']);
-        Auth::login($result['user']); $request->session()->regenerate();
-        try { $sms->sendWelcome($mobile,(string)$result['visitor']->visitor_code,$nationalId); $notice=['success','حساب شما با موفقیت فعال شد.']; }
-        catch(Throwable $e) { report($e); $notice=['warning','حساب شما فعال شد، اما پیامک اطلاع‌رسانی ارسال نشد: '.$e->getMessage()]; }
-        return redirect()->route('visitor.home')->with($notice[0],$notice[1]);
+
+        if ($result['status'] !== 'success') {
+            $message = match ($result['status']) {
+                'invalid' => 'کد تأیید صحیح نیست.',
+                'locked' => 'حداکثر تعداد تلاش مجاز انجام شده است؛ فعال‌سازی را دوباره آغاز کنید.',
+                default => 'کد تأیید منقضی شده است؛ فعال‌سازی را دوباره آغاز کنید.',
+            };
+
+            throw ValidationException::withMessages(['code' => $message]);
+        }
+
+        $request->session()->forget([
+            'visitor_otp_id',
+            'visitor_onboarding_id',
+            'visitor_pending_mobile',
+            'visitor_pending_national_id',
+        ]);
+
+        Auth::login($result['user']);
+        $request->session()->regenerate();
+
+        try {
+            $sms->sendWelcome($mobile, (string) $result['visitor']->visitor_code, $nationalId);
+            $notice = ['success', 'حساب شما با موفقیت فعال شد.'];
+        } catch (Throwable $e) {
+            report($e);
+            $notice = ['warning', 'حساب شما فعال شد، اما پیامک اطلاع‌رسانی ارسال نشد.'];
+        }
+
+        return redirect()->route('visitor.home')->with($notice[0], $notice[1]);
     }
 
     public function storeAdmin(Request $request)
