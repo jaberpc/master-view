@@ -145,7 +145,7 @@ class VisitorController extends Controller
                 'yyyy/MM/dd HH:mm:ss'
             );
 
-            return $formatter->format($date->copy()->setTimezone('Asia/Tehran')->toDateTime()) ?: '—';
+            return $formatter->format($date->copy()->setTimezone('Asia/Tehran')) ?: '—';
         };
         $rows = $visitors->map(fn (Visitor $v) => [
             $v->visitor_code, $v->report_visitor_code, $v->first_name, $v->last_name,
