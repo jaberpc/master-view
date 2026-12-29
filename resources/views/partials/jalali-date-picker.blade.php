@@ -61,6 +61,22 @@
   document.addEventListener('click',e=>{if(!wrap.contains(e.target))pop.hidden=true;});
  }
  document.querySelectorAll('input[type="date"],[data-jalali-picker],[data-jalali-input]').forEach(init);
- document.querySelectorAll('[data-jalali-date],[data-jalali-datetime]').forEach(el=>{const d=parseIso((el.getAttribute('datetime')||'').slice(0,10));if(!d)return;const p=jalali(d),date=[p.y,String(p.m).padStart(2,'0'),String(p.d).padStart(2,'0')].join('/');el.textContent=el.hasAttribute('data-jalali-datetime')?date+' '+(el.textContent.split(' ').pop()||''):date;});
+ document.querySelectorAll('[data-jalali-datetime]').forEach(el=>{
+  const instant=new Date(el.getAttribute('datetime')||'');
+  if(Number.isNaN(instant.getTime()))return;
+  const formatter=new Intl.DateTimeFormat('en-u-ca-persian',{
+   year:'numeric',month:'2-digit',day:'2-digit',
+   hour:'2-digit',minute:'2-digit',hourCycle:'h23',
+   timeZone:'Asia/Tehran'
+  });
+  const p=Object.fromEntries(formatter.formatToParts(instant).map(x=>[x.type,x.value]));
+  el.textContent=p.year+'/'+p.month+'/'+p.day+' '+p.hour+':'+p.minute;
+ });
+ document.querySelectorAll('[data-jalali-date]').forEach(el=>{
+  const d=parseIso((el.getAttribute('datetime')||'').slice(0,10));
+  if(!d)return;
+  const p=jalali(d);
+  el.textContent=[p.y,String(p.m).padStart(2,'0'),String(p.d).padStart(2,'0')].join('/');
+ });
 })();
 </script>

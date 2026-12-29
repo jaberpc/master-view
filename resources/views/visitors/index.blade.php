@@ -98,7 +98,7 @@
 <td>{{ $visitor->distributionCompany?->name }}</td>
 <td>{{ $visitor->province?->name ?? '—' }}</td>
 <td><span class="pill {{ $visitor->is_active ? '' : 'off' }}">{{ $visitor->is_active ? 'فعال' : 'غیرفعال' }}</span></td>
-<td>{{ $visitor->user?->last_login_at?->format('Y/m/d H:i') ?? 'هرگز وارد نشده' }}</td>
+<td>@if($visitor->user?->last_login_at)<time datetime="{{ $visitor->user->last_login_at->copy()->utc()->toIso8601String() }}" data-jalali-datetime>{{ $visitor->user->last_login_at->copy()->utc()->format('Y-m-d H:i:s') }}</time>@else هرگز وارد نشده @endif</td>
 <td><details class="edit-details"><summary>ویرایش اطلاعات</summary><div class="edit-panel">
 <form method="post" action="{{ route('visitors.update',$visitor) }}">@csrf @method('put')
 <div class="edit-grid">
