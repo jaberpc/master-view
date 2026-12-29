@@ -14,6 +14,7 @@ use App\Services\ProductTargetSalesImporter;
 use App\Services\ProductTargetSpreadsheetParser;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Validation\Rule;
 
