@@ -10,7 +10,7 @@ h2{font-size:17px!important;line-height:1.6!important;font-weight:700}
 h3{font-size:15px!important;line-height:1.6!important;font-weight:700}
 p,div,span,label,button,input,select,textarea,table,th,td,a{font-family:'IranSans',Tahoma,Arial,sans-serif}
 label,th{font-size:12px!important;font-weight:700}
-input,select,textarea,button,.btn{font-size:13px!important;line-height:1.7}
+input,select,textarea{font-size:13px!important;line-height:1.7}button{font-size:13px;line-height:1.7}
 .top{min-height:64px;background:#15243b!important;color:#fff!important;padding:14px 24px!important;display:flex!important;justify-content:space-between!important;align-items:center!important;gap:12px}
 .top strong{font-size:17px!important}.top-account{display:flex;align-items:center;gap:12px}.top-user{font-size:12px;color:#cbd5e1}.top-account form{margin:0}.top-logout{padding:7px 14px;min-width:64px}
 .layout{display:flex!important;min-height:calc(100vh - 64px)}
