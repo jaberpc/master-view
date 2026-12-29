@@ -6,7 +6,6 @@ on:
       - feature/product-target-tracking
       - feature/visitor-mobile-ui
       - fix/restore-full-targets-and-hosting-zip
-      - fix/restore-full-targets-and-hosting-zip
   pull_request:
     branches:
       - feature/product-target-tracking
