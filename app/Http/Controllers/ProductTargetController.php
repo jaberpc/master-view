@@ -106,7 +106,19 @@ class ProductTargetController extends Controller
         abort_unless(in_array($target->distribution_company_id, $this->allowedCompanyIds(), true), 403);
         $request->validate([
             'files' => ['required', 'array', 'min:1', 'max:5'],
-            'files.*' => ['required', 'file', 'max:20480', 'mimes:xlsx,csv,txt'],
+            // Validate the uploaded filename extension here instead of Laravel's MIME-based
+            // mimes rule. Excel-generated CSV files are commonly reported as text/plain or
+            // application/octet-stream by browsers/hosting environments.
+            'files.*' => ['required', 'file', 'max:20480', 'extensions:xlsx,csv'],
+        ], [
+            'files.required' => 'حداقل یک فایل برای بارگذاری انتخاب کنید.',
+            'files.array' => 'ساختار فایل‌های ارسالی معتبر نیست.',
+            'files.min' => 'حداقل یک فایل برای بارگذاری انتخاب کنید.',
+            'files.max' => 'در هر نوبت حداکثر ۵ فایل قابل بارگذاری است.',
+            'files.*.required' => 'انتخاب فایل الزامی است.',
+            'files.*.file' => 'فایل ارسالی معتبر نیست.',
+            'files.*.max' => 'حجم هر فایل نباید بیشتر از ۲۰ مگابایت باشد.',
+            'files.*.extensions' => 'فرمت فایل باید XLSX یا CSV باشد. فایل نمونه تولیدشده توسط سامانه را بدون تغییر ساختار بارگذاری کنید.',
         ]);
 
         $importedCount = 0;
@@ -116,7 +128,7 @@ class ProductTargetController extends Controller
             $filename = $file->getClientOriginalName();
             try {
                 $extension = strtolower($file->getClientOriginalExtension());
-                if (! in_array($extension, ['xlsx', 'csv', 'txt'], true)) {
+                if (! in_array($extension, ['xlsx', 'csv'], true)) {
                     throw ValidationException::withMessages([
                         'file' => 'فقط فایل XLSX یا CSV مجاز است.',
                     ]);
@@ -124,7 +136,7 @@ class ProductTargetController extends Controller
 
                 $rows = $parser->parse(
                     $file->getRealPath(),
-                    $extension === 'txt' ? 'csv' : $extension
+                    $extension
                 );
 
                 $importer->append(
