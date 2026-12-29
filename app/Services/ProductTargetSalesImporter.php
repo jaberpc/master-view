@@ -13,7 +13,7 @@ use Illuminate\Validation\ValidationException;
 class ProductTargetSalesImporter
 {
     /**
-     * Append one daily sales upload to the cumulative sales for this target.
+     * Replace the previous sales snapshot with the latest valid upload for this target.
      *
      * Rows must already be parsed from the uploaded spreadsheet and contain:
      * product_code, visitor_code and quantity.
@@ -152,7 +152,7 @@ class ProductTargetSalesImporter
                 ]);
             }
 
-            $import = ProductTargetImport::create([
+            // Keep the previous snapshot intact until the new file has passed every validation.\n            $previousImports = ProductTargetImport::query()\n                ->where('product_target_id', $target->id)\n                ->where('status', 'completed')\n                ->lockForUpdate()\n                ->get();\n\n            $import = ProductTargetImport::create([
                 'product_target_id' => $target->id,
                 'uploaded_by' => $uploader?->id,
                 'original_filename' => mb_substr($originalFilename, 0, 255),
@@ -169,7 +169,7 @@ class ProductTargetSalesImporter
                 ]);
             }
 
-            return $import->load('sales');
+            // Only after the new import and all its sales rows are saved, supersede prior active imports.\n            ProductTargetImport::query()\n                ->whereIn('id', $previousImports->pluck('id'))\n                ->update(['status' => 'superseded', 'replaced_at' => now()]);\n\n            return $import->load('sales');
         }, 3);
     }
     private function normalizeVisitorCode(string $value): string
