@@ -25,10 +25,15 @@ class ProductTargetController extends Controller
         if ($user->isSystemAdmin()) {
             return DistributionCompany::query()->where('is_active', true);
         }
-        if ($user->isCompanyAdmin()) {
-            return $user->distributionCompanies()->where('distribution_companies.is_active', true);
+        if (! $user || $user->isVisitor()) {
+            abort(403, 'حساب ویزیتور اجازه مدیریت تارگت را ندارد.');
         }
-        abort(403, 'دسترسی به مدیریت تارگت محصول مجاز نیست.');
+
+        // System administrators can access all active companies.
+        // Every other non-visitor account is restricted to companies explicitly
+        // assigned through distribution_company_user, including legacy admin roles.
+        return $user->distributionCompanies()
+            ->where('distribution_companies.is_active', true);
     }
 
     private function allowedCompanyIds(): array
@@ -75,7 +80,7 @@ class ProductTargetController extends Controller
 
     public function downloadAllocationTemplate(ProductTarget $target)
     {
-        abort_unless(in_array((int) $target->distribution_company_id, $this->allowedCompanyIds(), true), 403);
+        abort_unless($this->companies()->where('distribution_companies.id', (int) $target->distribution_company_id)->exists(), 403, 'این تارگت به شرکت پخش مجاز حساب شما متصل نیست.');
         abort_unless(! $target->is_active, 409, 'تخصیص این تارگت قبلاً نهایی شده است.');
         $visitors = Visitor::query()->where('distribution_company_id', $target->distribution_company_id)
             ->where('is_active', true)->whereNull('deleted_at')
@@ -94,7 +99,7 @@ class ProductTargetController extends Controller
 
     public function uploadAllocationFile(Request $request, ProductTarget $target, ProductTargetSpreadsheetParser $parser)
     {
-        abort_unless(in_array((int) $target->distribution_company_id, $this->allowedCompanyIds(), true), 403);
+        abort_unless($this->companies()->where('distribution_companies.id', (int) $target->distribution_company_id)->exists(), 403, 'این تارگت به شرکت پخش مجاز حساب شما متصل نیست.');
         abort_unless(! $target->is_active, 409, 'تخصیص این تارگت قبلاً نهایی شده است.');
         $request->validate(['file' => ['required', 'file', 'max:10240', 'extensions:xlsx,csv']], [
             'file.extensions' => 'فرمت فایل باید XLSX یا CSV باشد. فایل نمونه تخصیص تولیدشده توسط سامانه را بارگذاری کنید.',
@@ -244,7 +249,6 @@ class ProductTargetController extends Controller
 
     public function voidImport(Request $request, ProductTargetImport $import)
     {
-        abort_unless(auth()->user()->isSystemAdmin() || auth()->user()->isCompanyAdmin(), 403);
         abort_unless($this->companies()->whereKey($import->target->distribution_company_id)->exists(), 403);
         $data = $request->validate(['reason' => ['required', 'string', 'min:5', 'max:500']]);
 
