@@ -176,7 +176,7 @@ class ProductTargetController extends Controller
         ProductTargetSpreadsheetParser $parser,
         ProductTargetSalesImporter $importer
     ) {
-        abort_unless(in_array($target->distribution_company_id, $this->allowedCompanyIds(), true), 403);
+        abort_unless(in_array((int) $target->distribution_company_id, array_map('intval', $this->allowedCompanyIds()), true), 403);
         $request->validate([
             'files' => ['required', 'array', 'min:1', 'max:5'],
             'files.*' => ['required', 'file', 'max:20480', 'extensions:xlsx,csv'],
@@ -245,7 +245,7 @@ class ProductTargetController extends Controller
     public function voidImport(Request $request, ProductTargetImport $import)
     {
         abort_unless(auth()->user()->isSystemAdmin() || auth()->user()->isCompanyAdmin(), 403);
-        abort_unless(in_array($import->target->distribution_company_id, $this->allowedCompanyIds(), true), 403);
+        abort_unless(in_array((int) $import->target->distribution_company_id, array_map('intval', $this->allowedCompanyIds()), true), 403);
         $data = $request->validate(['reason' => ['required', 'string', 'min:5', 'max:500']]);
 
         DB::transaction(function () use ($import, $data) {
