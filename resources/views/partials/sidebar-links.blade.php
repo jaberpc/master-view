@@ -8,6 +8,7 @@
 <span class="disabled">♙ کاربران و دسترسی‌ها <small class="soon">در آینده</small></span>
 <div class="nav-label">مدیریت فروش</div>
 <a class="{{ $active === 'general-targets' ? 'active' : '' }}" href="{{ route('general-targets.index') }}">◎ مدیریت تارگت</a>
+<a class="{{ $active === 'product-targets' ? 'active' : '' }}" href="{{ route('product-targets.index') }}">⇧ بارگذاری فروش و سوابق تارگت</a>
 <div class="nav-label">تنظیمات</div>
 <a class="{{ $active === 'sms-settings' ? 'active' : '' }}" href="{{ route('sms-settings.index') }}">✉ تنظیمات سامانه پیامک</a>
 <a class="{{ $active === 'visitor-auth-settings' ? 'active' : '' }}" href="{{ route('visitor-auth-settings.edit') }}">♙ رمز پیش‌فرض و ورود ویزیتورها</a>
