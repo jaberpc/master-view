@@ -189,4 +189,54 @@ class VisitorPortalTest extends TestCase
             ->assertOk()
             ->assertSee('240,000');
     }
+
+    public function test_visitor_reports_include_general_coverage_and_carton_targets_as_separate_metrics(): void
+    {
+        [$company, $visitor, $user] = $this->visitorFixture('VIS-GENERAL-REPORT');
+        $brand = Brand::create(['code' => 'BR-GENERAL-REPORT', 'name' => 'برند گزارش']);
+        foreach ([
+            ['title' => 'گزارش پوشش مشتری', 'type' => 'coverage', 'target' => 80, 'actual' => 60],
+            ['title' => 'گزارش فروش کارتن', 'type' => 'carton', 'target' => 120, 'actual' => 90],
+        ] as $index => $fixture) {
+            $target = GeneralTarget::create([
+                'title' => $fixture['title'],
+                'distribution_company_id' => $company->id,
+                'brand_id' => $brand->id,
+                'target_type' => $fixture['type'],
+                'start_date' => now()->startOfMonth()->toDateString(),
+                'end_date' => now()->endOfMonth()->toDateString(),
+                'reward_amount' => 100000,
+                'status' => 'active',
+            ]);
+            GeneralTargetVisitor::create([
+                'general_target_id' => $target->id,
+                'visitor_id' => $visitor->id,
+                'target_cartons' => $fixture['target'],
+                'is_active' => true,
+            ]);
+            $import = GeneralTargetImport::create([
+                'general_target_id' => $target->id,
+                'original_filename' => 'report-'.$index.'.csv',
+                'file_sha256' => hash('sha256', 'general-report-'.$index),
+                'status' => 'completed',
+                'row_count' => 1,
+                'imported_at' => now(),
+            ]);
+            GeneralTargetSale::create([
+                'general_target_import_id' => $import->id,
+                'visitor_id' => $visitor->id,
+                'quantity' => $fixture['actual'],
+            ]);
+        }
+
+        $this->actingAs($user)->get(route('visitor.reports'))
+            ->assertOk()
+            ->assertSee('گزارش پوشش مشتری')
+            ->assertSee('گزارش فروش کارتن')
+            ->assertSee('60')
+            ->assertSee('90')
+            ->assertSee('مشتری')
+            ->assertSee('کارتن');
+    }
+
 }

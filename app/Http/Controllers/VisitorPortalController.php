@@ -186,6 +186,15 @@ class VisitorPortalController extends Controller
     {
         $visitor = $this->visitor();
         $targets = $this->targetsFor($visitor);
+        // General targets contain both carton and customer-coverage metrics.
+        // generalTargetsFor uses only the latest completed snapshot per target.
+        $generalTargets = $this->generalTargetsFor($visitor);
+        $coverageTargets = $generalTargets->where('target_type', 'coverage')->values();
+        $cartonTargets = $generalTargets->where('target_type', 'carton')->values();
+        $coverageTargetTotal = $coverageTargets->sum('target_quantity');
+        $coverageAchievedTotal = $coverageTargets->sum('achieved_quantity');
+        $generalCartonTargetTotal = $cartonTargets->sum('target_quantity');
+        $generalCartonAchievedTotal = $cartonTargets->sum('achieved_quantity');
         $period = in_array($request->query('period'), ['month', 'season', 'year'], true) ? $request->query('period') : 'month';
         $start = match ($period) {
             'season' => now()->subMonths(2)->startOfMonth(),
@@ -210,7 +219,16 @@ class VisitorPortalController extends Controller
         $targetTotal = $targets->sum('target_quantity');
         $achievedTotal = $targets->sum('achieved_quantity');
 
-        return view('visitor.reports', compact('visitor', 'targets', 'daily', 'totalSales', 'targetTotal', 'achievedTotal', 'period'));
+        $combinedTargetCount = $targets->count() + $generalTargets->count();
+        $completedTargetCount = $targets->where('progress_percent', 100)->count()
+            + $generalTargets->where('progress_percent', 100)->count();
+
+        return view('visitor.reports', compact(
+            'visitor', 'targets', 'generalTargets', 'coverageTargets', 'cartonTargets',
+            'coverageTargetTotal', 'coverageAchievedTotal', 'generalCartonTargetTotal',
+            'generalCartonAchievedTotal', 'combinedTargetCount', 'completedTargetCount',
+            'daily', 'totalSales', 'targetTotal', 'achievedTotal', 'period'
+        ));
     }
 
     public function notifications()
