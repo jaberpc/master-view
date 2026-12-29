@@ -25,7 +25,7 @@
 <body>
 @include('partials.top-header')
 <div class="layout">
-<aside class="sidebar"><div class="brand">مدیریت سامانه</div><nav class="nav">@include('partials.sidebar-links', ['active' => 'product-targets'])</nav></aside><div class="main">
+<aside class="sidebar"><div class="brand">مدیریت سامانه</div><nav class="nav">@include('partials.sidebar-links', ['active' => 'general-targets'])</nav></aside><div class="main">
 <main class="wrap" id="dashboard">
 <div class="head"><div><h1 style="font-size:23px;margin:0 0 6px">مدیریت تارگت محصول</h1><div class="muted">تعریف بازه، ثبت هدف، بارگذاری فروش روزانه و مشاهده عملکرد تجمعی</div></div></div>
 @if(session('success'))<div class="success">{{ session('success') }}</div>@endif
