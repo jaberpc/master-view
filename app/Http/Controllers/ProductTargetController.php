@@ -205,16 +205,16 @@ class ProductTargetController extends Controller
         abort_unless($companyAllowed, 403, 'PRODUCT_TARGET_IMPORT_ACCESS_DENIED');
 
         $request->validate([
-            'files' => ['required', 'array', 'min:1', 'max:5'],
+            'files' => ['required', 'array', 'min:1', 'max:1'],
             'files.*' => ['required', 'file', 'max:20480', 'extensions:xlsx,csv'],
         ], [
             'files.required' => 'حداقل یک فایل برای بارگذاری انتخاب کنید.',
             'files.array' => 'ساختار فایل‌های ارسالی معتبر نیست.',
             'files.min' => 'حداقل یک فایل برای بارگذاری انتخاب کنید.',
-            'files.max' => 'در هر نوبت حداکثر ۵ فایل قابل بارگذاری است.',
+            'files.max' => 'برای هر تارگت فقط یک فایل در هر نوبت مجاز است؛ فایل جدید جایگزین فایل قبلی می‌شود.',
             'files.*.required' => 'انتخاب فایل الزامی است.',
             'files.*.file' => 'فایل ارسالی معتبر نیست.',
-            'files.*.max' => 'حجم هر فایل نباید بیشتر از ۲۰ مگابایت باشد.',
+            'files.*.max' => 'حجم فایل نباید بیشتر از ۲۰ مگابایت باشد.',
             'files.*.extensions' => 'فرمت فایل باید XLSX یا CSV باشد. فایل نمونه تولیدشده توسط سامانه را بدون تغییر ساختار بارگذاری کنید.',
         ]);
 
