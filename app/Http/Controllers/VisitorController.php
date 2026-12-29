@@ -132,16 +132,16 @@ class VisitorController extends Controller
                 return 'هرگز وارد نشده';
             }
 
-            if (! class_exists(\\IntlDateFormatter::class)) {
+            if (! class_exists(\IntlDateFormatter::class)) {
                 return $date->copy()->setTimezone('Asia/Tehran')->format('Y-m-d H:i:s');
             }
 
-            $formatter = new \\IntlDateFormatter(
+            $formatter = new \IntlDateFormatter(
                 'fa_IR@calendar=persian',
-                \\IntlDateFormatter::NONE,
-                \\IntlDateFormatter::NONE,
+                \IntlDateFormatter::NONE,
+                \IntlDateFormatter::NONE,
                 'Asia/Tehran',
-                \\IntlDateFormatter::TRADITIONAL,
+                \IntlDateFormatter::TRADITIONAL,
                 'yyyy/MM/dd HH:mm:ss'
             );
 
@@ -295,7 +295,7 @@ class VisitorController extends Controller
             if ($visitorCode === '' || ! preg_match('/^[A-Za-z0-9._-]{1,50}$/', $visitorCode)) {
                 $rowErrors[] = 'کد پرسنلی ویزیتور خالی یا نامعتبر است.';
             }
-            if ($reportVisitorCode === '' || ! preg_match('/^[\\p{L}\\p{N}._ -]{1,50}$/u', $reportVisitorCode)) {
+            if ($reportVisitorCode === '' || ! preg_match('/^[\p{L}\p{N}._ -]{1,50}$/u', $reportVisitorCode)) {
                 $rowErrors[] = 'کد ویزیتور در گزارش خالی یا نامعتبر است.';
             }
             if ($firstName === '' || mb_strlen($firstName) > 100) {
@@ -508,7 +508,7 @@ class VisitorController extends Controller
             'distribution_company_id' => ['required', 'integer', Rule::in($companyIds)],
             'province_id' => ['nullable', 'integer', 'exists:provinces,id'],
             'report_visitor_code' => [
-                'required', 'string', 'max:50', 'regex:/^[\\p{L}\\p{N}._ -]+$/u',
+                'required', 'string', 'max:50', 'regex:/^[\p{L}\p{N}._ -]+$/u',
                 Rule::unique('visitors', 'report_visitor_code')
                     ->where(fn ($query) => $query->where('distribution_company_id', $request->input('distribution_company_id')))
                     ->ignore($visitor?->id),
@@ -549,7 +549,7 @@ class VisitorController extends Controller
     private function normalizeReportVisitorCode(string $value): string
     {
         $value = str_replace(['ي', 'ك', '‌', 'ـ'], ['ی', 'ک', '', ''], mb_strtolower(trim($value)));
-        return preg_replace('/\\s+/u', ' ', $value) ?? $value;
+        return preg_replace('/\s+/u', ' ', $value) ?? $value;
     }
 
     private function ensureActiveProvince(?int $id, ?Visitor $visitor = null): void
