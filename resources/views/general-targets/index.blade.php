@@ -118,12 +118,53 @@ input,select{width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:10px;
  <div class="small">شروع: <time data-jalali-date datetime="{{ $productTarget->start_date?->format('Y-m-d') }}">{{ $productTarget->start_date?->format('Y/m/d') }}</time> · پایان: <time data-jalali-date datetime="{{ $productTarget->end_date?->format('Y-m-d') }}">{{ $productTarget->end_date?->format('Y/m/d') }}</time> · پاداش هر ویزیتور: {{ number_format((float)$productTarget->reward_amount,0) }} تومان</div>
  </div><span class="pill {{ $productTarget->is_active ? 'active' : 'inactive' }}">{{ $productTarget->is_active ? 'فعال' : 'منتظر فایل تخصیص' }}</span></div>
  <div class="small" style="margin-top:8px">تخصیص‌یافته به {{ $productTarget->allocations->count() }} ویزیتور</div>
- @if(!$productTarget->is_active)
- <div class="target-actions"><a class="btn btn-primary" href="{{ route('product-targets.allocation-template',$productTarget) }}">دانلود فایل اکسل تخصیص ویزیتورها</a>
- <a class="btn btn-secondary" href="{{ route('product-targets.index') }}#targets-list">مشاهده بخش بارگذاری و سوابق فروش</a></div>
- @else
- <div class="target-actions"><a class="btn btn-secondary" href="{{ route('product-targets.index') }}#targets-list">مدیریت بارگذاری فروش و سوابق</a></div>
- @endif
+ <details class="product-target-sales" style="margin-top:14px;border:1px solid #dbe3ee;border-radius:10px;padding:12px;background:#f8fafc">
+  <summary style="cursor:pointer;font-weight:700;color:#1d4ed8;padding:4px">مشاهده بارگذاری و سوابق فروش همین تارگت</summary>
+  <div style="margin-top:14px">
+   @if(!$productTarget->is_active)
+    <p class="small">ابتدا فایل تخصیص ویزیتورها را دریافت و تکمیل کنید؛ سپس آن را همین‌جا بارگذاری کنید تا تارگت فعال شود.</p>
+    <div class="target-actions">
+     <a class="btn btn-primary" href="{{ route('product-targets.allocation-template',$productTarget) }}">دانلود فایل اکسل تخصیص ویزیتورها</a>
+     <form method="post" enctype="multipart/form-data" action="{{ route('product-targets.allocation-file',$productTarget) }}">
+      @csrf
+      <input type="file" name="file" accept=".xlsx,.csv" required style="max-width:320px">
+      <button class="btn btn-primary" type="submit">ثبت فایل تخصیص و فعال‌سازی</button>
+     </form>
+    </div>
+   @else
+    @php($productTargetOpen = now()->toDateString() >= $productTarget->start_date->toDateString() && now()->toDateString() <= $productTarget->end_date->toDateString())
+    <div class="row"><div class="small">مجموع هدف: {{ number_format((float)$productTarget->target_quantity,3) }} کارتن · فروش ثبت‌شده: {{ number_format((float)$productTarget->cumulative_sales,3) }} کارتن</div><a class="btn btn-secondary" href="{{ route('product-targets.import-sample') }}">دانلود فایل نمونه فروش (CSV)</a></div>
+    @if($productTargetOpen)
+     <form method="post" enctype="multipart/form-data" action="{{ route('product-targets.import',$productTarget) }}" style="margin-top:12px">
+      @csrf
+      <label>بارگذاری فایل فروش (XLSX یا CSV؛ حداکثر ۵ فایل)</label>
+      <input type="file" name="files[]" accept=".xlsx,.csv" multiple required style="max-width:440px">
+      <button class="btn btn-primary" style="margin-top:8px" type="submit">بارگذاری و بروزرسانی فروش</button>
+     </form>
+    @else
+     <p class="small" style="margin-top:10px">این تارگت در حال حاضر خارج از بازه زمانی مجاز بارگذاری فروش است.</p>
+    @endif
+    <h3 style="font-size:14px;margin:18px 0 8px">سوابق بارگذاری این تارگت</h3>
+    <div class="history">
+     @forelse($productTarget->import_history as $salesImport)
+      <div style="padding:8px 0;border-bottom:1px solid #e2e8f0">
+       • {{ $salesImport->original_filename }} — <time data-jalali-datetime datetime="{{ $salesImport->imported_at?->format('Y-m-d\\TH:i:s') }}">{{ $salesImport->imported_at?->format('Y/m/d H:i') }}</time> — {{ number_format((float)$salesImport->sales->sum('quantity'),3) }} کارتن — وضعیت: {{ $salesImport->status }}
+       @if($salesImport->status === 'completed' && (auth()->user()->isSystemAdmin() || auth()->user()->isCompanyAdmin()))
+        <form method="post" action="{{ route('product-target-imports.void',$salesImport) }}" onsubmit="return confirm('این بارگذاری از محاسبه فروش خارج شود؟')">
+         @csrf
+         <input class="input-inline" type="text" name="reason" required minlength="5" maxlength="500" placeholder="دلیل ابطال (اجباری)">
+         <button class="btn btn-sm btn-danger-soft" type="submit">ابطال</button>
+        </form>
+       @endif
+       @if($salesImport->void_reason)<div class="small">علت ابطال: {{ $salesImport->void_reason }}</div>@endif
+      </div>
+     @empty
+      <span class="small">هنوز فایلی برای این تارگت بارگذاری نشده است.</span>
+     @endforelse
+    </div>
+   @endif
+  </div>
+ </details>
 </div>
 @empty
 <div class="muted" style="padding:12px 0">هنوز تارگت تک‌محصولی ثبت نشده است.</div>
