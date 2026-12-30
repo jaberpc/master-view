@@ -8,12 +8,14 @@ use App\Models\Product;
 use App\Models\ProductTarget;
 use App\Models\ProductTargetImport;
 use App\Models\ProductTargetVisitor;
+use App\Models\ProductTargetSale;
 use App\Models\Visitor;
 use App\Models\GeneralTarget;
 use App\Services\ProductTargetSalesImporter;
 use App\Services\ProductTargetSpreadsheetParser;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Validation\Rule;
 
@@ -25,10 +27,10 @@ class ProductTargetController extends Controller
         if ($user->isSystemAdmin()) {
             return DistributionCompany::query()->where('is_active', true);
         }
-        if ($user->isCompanyAdmin()) {
-            return $user->distributionCompanies()->where('distribution_companies.is_active', true);
-        }
-        abort(403, 'دسترسی به مدیریت تارگت محصول مجاز نیست.');
+        abort_unless($user && $user->isCompanyAdmin(), 403, 'این عملیات فقط برای مدیر سیستم یا کارشناس سایت مجاز است.');
+
+        return $user->distributionCompanies()
+            ->where('distribution_companies.is_active', true);
     }
 
     private function allowedCompanyIds(): array
@@ -75,8 +77,8 @@ class ProductTargetController extends Controller
 
     public function downloadAllocationTemplate(ProductTarget $target)
     {
-        abort_unless(in_array((int) $target->distribution_company_id, $this->allowedCompanyIds(), true), 403);
-        abort_unless(! $target->is_active, 409, 'تخصیص این تارگت قبلاً نهایی شده است.');
+        abort_unless($this->companies()->where('distribution_companies.id', (int) $target->distribution_company_id)->exists(), 403, 'این تارگت به شرکت پخش مجاز حساب شما متصل نیست.');
+        abort_unless(! $target->is_active && ! $target->allocations()->exists(), 409, 'تخصیص این تارگت قبلاً ثبت شده است.');
         $visitors = Visitor::query()->where('distribution_company_id', $target->distribution_company_id)
             ->where('is_active', true)->whereNull('deleted_at')
             ->whereHas('user', fn ($q) => $q->where('is_active', true)->where('role', 'visitor'))
@@ -94,9 +96,12 @@ class ProductTargetController extends Controller
 
     public function uploadAllocationFile(Request $request, ProductTarget $target, ProductTargetSpreadsheetParser $parser)
     {
-        abort_unless(in_array((int) $target->distribution_company_id, $this->allowedCompanyIds(), true), 403);
+        abort_unless($this->companies()->where('distribution_companies.id', (int) $target->distribution_company_id)->exists(), 403, 'این تارگت به شرکت پخش مجاز حساب شما متصل نیست.');
         abort_unless(! $target->is_active, 409, 'تخصیص این تارگت قبلاً نهایی شده است.');
-        $request->validate(['file' => ['required', 'file', 'max:10240', 'mimes:xlsx,csv']]);
+        $request->validate(['file' => ['required', 'file', 'max:10240', 'extensions:xlsx,csv']], [
+            'file.extensions' => 'فرمت فایل باید XLSX یا CSV باشد. فایل نمونه تخصیص تولیدشده توسط سامانه را بارگذاری کنید.',
+            'file.max' => 'حجم فایل نباید بیشتر از ۱۰ مگابایت باشد.',
+        ]);
         $file = $request->file('file');
         $rows = $parser->parse($file->getRealPath(), strtolower($file->getClientOriginalExtension()), 'carton');
         $validated = []; $errors = [];
@@ -119,7 +124,7 @@ class ProductTargetController extends Controller
         if ($unknown) throw ValidationException::withMessages(['file' => 'شناسه ویزیتور نامعتبر یا متعلق به شرکت دیگری است: '.implode('، ', $unknown)]);
         DB::transaction(function () use ($target, $validated, $file) {
             $locked = ProductTarget::query()->lockForUpdate()->findOrFail($target->id);
-            abort_unless(! $locked->is_active, 409);
+            abort_unless(! $locked->is_active && ! $locked->allocations()->exists(), 409);
             foreach ($validated as $visitorId => $quantity) {
                 ProductTargetVisitor::create(['product_target_id' => $locked->id, 'visitor_id' => $visitorId, 'target_quantity' => $quantity]);
             }
@@ -173,10 +178,42 @@ class ProductTargetController extends Controller
         ProductTargetSpreadsheetParser $parser,
         ProductTargetSalesImporter $importer
     ) {
-        abort_unless(in_array($target->distribution_company_id, $this->allowedCompanyIds(), true), 403);
+        abort_unless(auth()->user()->isSystemAdmin(), 403, 'فقط مدیر سیستم مجاز به بارگذاری فروش است.');
+
+        // Temporary, privacy-minimal diagnostics for the recurring upload 403.
+        // If this entry is absent from laravel.log, the request was blocked before reaching this action.
+        Log::info('product_target_sales_import.request_received', [
+            'user_id' => auth()->id(),
+            'target_id' => $target->getKey(),
+            'company_id' => $target->distribution_company_id,
+            'request_id' => $request->headers->get('X-Request-ID'),
+        ]);
+
+        $companyAllowed = $this->companies()
+            ->whereKey($target->distribution_company_id)
+            ->exists();
+
+        Log::info('product_target_sales_import.authorization_checked', [
+            'user_id' => auth()->id(),
+            'target_id' => $target->getKey(),
+            'company_id' => $target->distribution_company_id,
+            'allowed' => $companyAllowed,
+        ]);
+
+        abort_unless($companyAllowed, 403, 'PRODUCT_TARGET_IMPORT_ACCESS_DENIED');
+
         $request->validate([
-            'files' => ['required', 'array', 'min:1', 'max:5'],
-            'files.*' => ['required', 'file', 'max:20480', 'mimes:xlsx,csv,txt'],
+            'files' => ['required', 'array', 'min:1', 'max:1'],
+            'files.*' => ['required', 'file', 'max:20480', 'extensions:xlsx,csv'],
+        ], [
+            'files.required' => 'حداقل یک فایل برای بارگذاری انتخاب کنید.',
+            'files.array' => 'ساختار فایل‌های ارسالی معتبر نیست.',
+            'files.min' => 'حداقل یک فایل برای بارگذاری انتخاب کنید.',
+            'files.max' => 'برای هر تارگت فقط یک فایل در هر نوبت مجاز است؛ فایل جدید جایگزین فایل قبلی می‌شود.',
+            'files.*.required' => 'انتخاب فایل الزامی است.',
+            'files.*.file' => 'فایل ارسالی معتبر نیست.',
+            'files.*.max' => 'حجم فایل نباید بیشتر از ۲۰ مگابایت باشد.',
+            'files.*.extensions' => 'فرمت فایل باید XLSX یا CSV باشد. فایل نمونه تولیدشده توسط سامانه را بدون تغییر ساختار بارگذاری کنید.',
         ]);
 
         $importedCount = 0;
@@ -186,7 +223,7 @@ class ProductTargetController extends Controller
             $filename = $file->getClientOriginalName();
             try {
                 $extension = strtolower($file->getClientOriginalExtension());
-                if (! in_array($extension, ['xlsx', 'csv', 'txt'], true)) {
+                if (! in_array($extension, ['xlsx', 'csv'], true)) {
                     throw ValidationException::withMessages([
                         'file' => 'فقط فایل XLSX یا CSV مجاز است.',
                     ]);
@@ -194,7 +231,7 @@ class ProductTargetController extends Controller
 
                 $rows = $parser->parse(
                     $file->getRealPath(),
-                    $extension === 'txt' ? 'csv' : $extension
+                    $extension
                 );
 
                 $importer->append(
@@ -230,10 +267,44 @@ class ProductTargetController extends Controller
         return $response;
     }
 
+    public function toggleStatus(ProductTarget $target)
+    {
+        abort_unless($this->companies()->whereKey($target->distribution_company_id)->exists(), 403);
+
+        DB::transaction(function () use ($target) {
+            $locked = ProductTarget::query()->lockForUpdate()->findOrFail($target->id);
+            abort_unless($locked->allocations()->exists(), 409, 'ابتدا باید فایل تخصیص ویزیتورها ثبت شود.');
+            $locked->update(['is_active' => ! $locked->is_active]);
+        }, 3);
+
+        return back()->with('success', 'وضعیت تارگت تک‌محصولی با موفقیت تغییر کرد.');
+    }
+
+    public function destroy(ProductTarget $target)
+    {
+        abort_unless($this->companies()->whereKey($target->distribution_company_id)->exists(), 403);
+
+        DB::transaction(function () use ($target) {
+            $locked = ProductTarget::query()->withTrashed()->lockForUpdate()->findOrFail($target->id);
+            $importIds = $locked->imports()->pluck('id');
+
+            if ($importIds->isNotEmpty()) {
+                ProductTargetSale::query()->whereIn('product_target_import_id', $importIds)->delete();
+                $locked->imports()->delete();
+            }
+
+            $locked->allocations()->delete();
+            $locked->forceDelete();
+        }, 3);
+
+        return redirect()->route('general-targets.index')
+            ->with('success', 'تارگت تک‌محصولی به‌همراه تمام تخصیص‌ها، فایل‌ها و سوابق فروش برای همیشه حذف شد.');
+    }
+
     public function voidImport(Request $request, ProductTargetImport $import)
     {
-        abort_unless(auth()->user()->isSystemAdmin() || auth()->user()->isCompanyAdmin(), 403);
-        abort_unless(in_array($import->target->distribution_company_id, $this->allowedCompanyIds(), true), 403);
+        abort_unless(auth()->user()->isSystemAdmin(), 403, 'فقط مدیر سیستم مجاز به اصلاح سوابق فروش است.');
+        abort_unless($this->companies()->whereKey($import->target->distribution_company_id)->exists(), 403);
         $data = $request->validate(['reason' => ['required', 'string', 'min:5', 'max:500']]);
 
         DB::transaction(function () use ($import, $data) {

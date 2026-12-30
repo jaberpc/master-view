@@ -13,6 +13,7 @@ use App\Http\Controllers\VisitorPortalController;
 use App\Http\Controllers\DistributionCompanyController;
 use App\Http\Controllers\SmsSettingsController;
 use App\Http\Controllers\VisitorAuthSettingsController;
+use App\Http\Controllers\UserAccessController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [AuthController::class, 'visitorLogin'])->name('visitor.login');
@@ -44,6 +45,10 @@ Route::prefix('admin')->group(function () {
         Route::put('/settings/visitor-auth', [VisitorAuthSettingsController::class, 'update'])->name('visitor-auth-settings.update');
         Route::get('/', fn () => redirect()->route('admin.dashboard'))->name('home');
         Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('admin.dashboard');
+        Route::get('/user-access', [UserAccessController::class, 'index'])->name('user-access.index');
+        Route::post('/user-access', [UserAccessController::class, 'store'])->name('user-access.store');
+        Route::put('/user-access/{user}', [UserAccessController::class, 'update'])->name('user-access.update');
+        Route::post('/user-access/{user}/toggle-status', [UserAccessController::class, 'toggleStatus'])->name('user-access.toggle-status');
         Route::get('/product-targets', [ProductTargetController::class, 'index'])->name('product-targets.index');
         Route::get('/general-targets', [GeneralTargetController::class, 'index'])->name('general-targets.index');
         Route::post('/general-target-sales/import', [GeneralTargetSalesImportController::class, 'store'])->name('general-target-sales.import');
@@ -59,6 +64,8 @@ Route::prefix('admin')->group(function () {
         Route::post('/products', [ProductController::class, 'store'])->name('products.store');
         Route::put('/products/{product}', [ProductController::class, 'update'])->name('products.update');
         Route::post('/products/{product}/toggle-status', [ProductController::class, 'toggleStatus'])->name('products.toggle-status');
+        Route::post('/product-targets/{target}/toggle-status', [ProductTargetController::class, 'toggleStatus'])->name('product-targets.toggle-status');
+        Route::delete('/product-targets/{target}', [ProductTargetController::class, 'destroy'])->name('product-targets.destroy');
         Route::get('/product-targets/{target}/allocation-template', [ProductTargetController::class, 'downloadAllocationTemplate'])->name('product-targets.allocation-template');
         Route::post('/product-targets/{target}/allocation-file', [ProductTargetController::class, 'uploadAllocationFile'])->name('product-targets.allocation-file');
         Route::get('/product-targets/import-sample', [ProductTargetController::class, 'downloadImportSample'])->name('product-targets.import-sample');

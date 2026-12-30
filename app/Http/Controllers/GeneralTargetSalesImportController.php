@@ -26,6 +26,7 @@ class GeneralTargetSalesImportController extends Controller
 
     public function store(Request $request, GeneralTargetSalesSpreadsheetParser $parser)
     {
+        abort_unless(auth()->user()->isSystemAdmin(), 403, 'فقط مدیر سیستم مجاز به بارگذاری فروش است.');
         $request->validate([
             'file' => ['required', 'file', 'max:20480', 'mimes:xlsx,csv'],
             'target_ids' => ['required', 'array', 'min:1'],
@@ -161,6 +162,7 @@ class GeneralTargetSalesImportController extends Controller
 
     public function void(Request $request, GeneralTargetImport $import)
     {
+        abort_unless(auth()->user()->isSystemAdmin(), 403, 'فقط مدیر سیستم مجاز به اصلاح سوابق فروش است.');
         abort_unless(in_array($import->target->distribution_company_id, $this->companyIds(), true), 403);
         $data = $request->validate(['reason' => ['required', 'string', 'min:5', 'max:500']]);
         DB::transaction(function () use ($import, $data) {

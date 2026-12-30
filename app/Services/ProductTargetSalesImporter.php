@@ -13,7 +13,7 @@ use Illuminate\Validation\ValidationException;
 class ProductTargetSalesImporter
 {
     /**
-     * Append one daily sales upload to the cumulative sales for this target.
+     * Replace the previous sales snapshot with the latest valid upload for this target.
      *
      * Rows must already be parsed from the uploaded spreadsheet and contain:
      * product_code, visitor_code and quantity.
@@ -152,6 +152,13 @@ class ProductTargetSalesImporter
                 ]);
             }
 
+            // Keep the previous snapshot intact until the new file has passed every validation.
+            $previousImports = ProductTargetImport::query()
+                ->where('product_target_id', $target->id)
+                ->where('status', 'completed')
+                ->lockForUpdate()
+                ->get();
+
             $import = ProductTargetImport::create([
                 'product_target_id' => $target->id,
                 'uploaded_by' => $uploader?->id,
@@ -168,6 +175,11 @@ class ProductTargetSalesImporter
                     'quantity' => $row['quantity'],
                 ]);
             }
+
+            // Only after the new import and all its sales rows are saved, supersede prior active imports.
+            ProductTargetImport::query()
+                ->whereIn('id', $previousImports->pluck('id'))
+                ->update(['status' => 'superseded', 'replaced_at' => now()]);
 
             return $import->load('sales');
         }, 3);

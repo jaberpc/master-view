@@ -68,13 +68,13 @@ class ProductTargetSalesImporterTest extends TestCase
         return [$target, $firstVisitor, $secondVisitor, User::factory()->create()];
     }
 
-    public function test_daily_uploads_are_added_to_cumulative_visitor_sales(): void
+    public function test_latest_upload_replaces_previous_visitor_sales_snapshot(): void
     {
         [$target, $firstVisitor, $secondVisitor, $user] = $this->fixture();
         $importer = app(ProductTargetSalesImporter::class);
 
         $first = $importer->append($target, $user, 'first.xlsx', hash('sha256', 'first'), [
-            ['product_code' => 'AVE_17000102', 'visitor_code' => '453-نيما اصغري_R', 'quantity' => 5],
+            ['product_code' => 'AVE_17000102', 'visitor_code' => '453-نيما اصغری_R', 'quantity' => 5],
             ['product_code' => 'AVE_17000102', 'visitor_code' => '371', 'quantity' => 2],
         ]);
 
@@ -84,10 +84,10 @@ class ProductTargetSalesImporterTest extends TestCase
             ['product_code' => 'AVE_17000102', 'visitor_code' => '371', 'quantity' => 4],
         ]);
 
-        $this->assertDatabaseHas('product_target_imports', ['id' => $first->id, 'status' => 'completed']);
+        $this->assertDatabaseHas('product_target_imports', ['id' => $first->id, 'status' => 'superseded']);
         $this->assertDatabaseHas('product_target_imports', ['id' => $second->id, 'status' => 'completed']);
-        $this->assertSame(8.0, (float) $firstVisitor->productTargetSales()->sum('quantity'));
-        $this->assertSame(6.0, (float) $secondVisitor->productTargetSales()->sum('quantity'));
+        $this->assertSame(3.0, (float) $firstVisitor->productTargetSales()->sum('quantity'));
+        $this->assertSame(4.0, (float) $secondVisitor->productTargetSales()->sum('quantity'));
         $this->assertDatabaseCount('product_target_sales', 4);
     }
 

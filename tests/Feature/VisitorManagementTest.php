@@ -135,7 +135,7 @@ class VisitorManagementTest extends TestCase
         $visitor = Visitor::create(['distribution_company_id' => $blocked->id, 'visitor_code' => '9', 'first_name' => 'الف', 'last_name' => 'ب']);
 
         $this->actingAs($companyAdmin)->get(route('visitors.index'))->assertOk()->assertDontSee('VIS-E');
-        $this->actingAs($companyAdmin)->post(route('visitors.store'), ['distribution_company_id' => $blocked->id, 'visitor_code' => '10', 'first_name' => 'ج', 'last_name' => 'د'])->assertSessionHasErrors('distribution_company_id');
+        $this->actingAs($companyAdmin)->post(route('visitors.store'), ['distribution_company_id' => $allowed->id, 'visitor_code' => '10', 'first_name' => 'ج', 'last_name' => 'د'])->assertForbidden();
         $this->actingAs($companyAdmin)->post(route('visitors.toggle-status', $visitor))->assertForbidden();
     }
 

@@ -5,6 +5,7 @@ on:
     branches:
       - feature/product-target-tracking
       - feature/visitor-mobile-ui
+      - fix/restore-full-targets-and-hosting-zip
   pull_request:
     branches:
       - feature/product-target-tracking
@@ -23,6 +24,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
 
       - name: Set up PHP 8.3
         uses: shivammathur/setup-php@v2
@@ -46,3 +49,25 @@ jobs:
           DB_CONNECTION: sqlite
           DB_DATABASE: database/database.sqlite
         run: php artisan test
+
+      - name: Install production dependencies
+        run: composer install --no-dev --prefer-dist --no-interaction --no-progress --optimize-autoloader
+
+      - name: Build hosting ZIP
+        run: |
+          mkdir -p "$RUNNER_TEMP/master-view-package"
+          cp -a . "$RUNNER_TEMP/master-view-package/"
+          cd "$RUNNER_TEMP/master-view-package"
+          zip -r "$GITHUB_WORKSPACE/master-view-hosting.zip" . \
+            -x ".git/*" ".github/*" "tests/*" "node_modules/*" \
+               ".env" ".env.*" "storage/logs/*" \
+               "storage/framework/cache/*" "storage/framework/sessions/*" \
+               "storage/framework/views/*" "database/*.sqlite"
+
+      - name: Upload hosting package
+        uses: actions/upload-artifact@v4
+        with:
+          name: master-view-hosting-package
+          path: master-view-hosting.zip
+          if-no-files-found: error
+          retention-days: 14

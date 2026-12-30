@@ -227,6 +227,7 @@ class VisitorController extends Controller
 
     public function import(Request $request)
     {
+        abort_unless(auth()->user()->isSystemAdmin(), 403, 'فقط مدیر سیستم مجاز به بارگذاری اطلاعات ویزیتورها است.');
         $request->validate([
             'file' => ['required', 'file', 'max:10240', 'mimes:xlsx,csv,txt'],
         ]);
@@ -399,6 +400,7 @@ class VisitorController extends Controller
 
     public function store(Request $request)
     {
+        abort_unless(auth()->user()->isSystemAdmin(), 403, 'فقط مدیر سیستم مجاز به ایجاد ویزیتور است.');
         $data = $this->validatedData($request, $this->allowedCompanies());
         $this->ensureActiveProvince($data['province_id'] ?? null);
 
@@ -414,6 +416,7 @@ class VisitorController extends Controller
 
     public function update(Request $request, Visitor $visitor)
     {
+        abort_unless(auth()->user()->isSystemAdmin(), 403, 'فقط مدیر سیستم مجاز به ویرایش ویزیتور است.');
         $this->ensureVisitorAccess($visitor);
         $data = $this->validatedData($request, $this->allowedCompanies(), $visitor);
         $this->ensureActiveProvince($data['province_id'] ?? null, $visitor);
@@ -430,6 +433,7 @@ class VisitorController extends Controller
 
     public function destroy(Visitor $visitor)
     {
+        abort_unless(auth()->user()->isSystemAdmin(), 403, 'فقط مدیر سیستم مجاز به غیرفعال‌سازی ویزیتور است.');
         $this->ensureVisitorAccess($visitor);
 
         DB::transaction(function () use ($visitor) {
@@ -443,6 +447,7 @@ class VisitorController extends Controller
 
     public function toggleStatus(Visitor $visitor)
     {
+        abort_unless(auth()->user()->isSystemAdmin(), 403, 'فقط مدیر سیستم مجاز به تغییر وضعیت ویزیتور است.');
         $this->ensureVisitorAccess($visitor);
 
         DB::transaction(function () use ($visitor) {

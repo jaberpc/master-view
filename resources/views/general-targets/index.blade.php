@@ -44,7 +44,7 @@ input,select{width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:10px;
 @include('partials.top-header')
 <div class="layout"><aside class="sidebar"><div class="brand">مدیریت سامانه</div><nav class="nav">@include('partials.sidebar-links', ['active' => 'general-targets'])</nav></aside>
 <div class="main"><main class="wrap">
-<div class="row" style="margin-bottom:18px"><div><h1 style="font-size:23px;margin:0 0 6px">تارگت</h1><div class="muted">تعریف تارگت عمومی کارتن و پوشش مشتری برای ویزیتورهای شرکت پخش</div></div></div>
+<div class="row" style="margin-bottom:18px"><div><h1 style="font-size:23px;margin:0 0 6px">تارگت</h1><div class="muted">تعریف و مدیریت تارگت‌های عمومی و تک‌محصولی و عملیات فروش</div></div></div>
 @if(session('success'))<div class="success">{{ session('success') }}</div>@endif
 @if($errors->any())<div class="errors">@foreach($errors->all() as $error)<div>{{ $error }}</div>@endforeach</div>@endif
 <section class="card"><h2 style="margin-top:0;font-size:17px">تعریف تارگت جدید</h2>
@@ -113,17 +113,69 @@ input,select{width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:10px;
 <p class="small">تارگت‌های تک‌محصولی نیز در همین فهرست نمایش داده می‌شوند؛ برای دریافت فایل تخصیص، از دکمه مربوط به هر تارگت استفاده کنید.</p>
 @forelse($productTargets as $productTarget)
 <div class="target">
- <div class="row"><div><strong>{{ $productTarget->title }}</strong>
- <div class="small">{{ $productTarget->product?->name }} · برند: {{ $productTarget->product?->brand?->persian_name ?? $productTarget->product?->brand?->name ?? '—' }} · {{ $productTarget->distributionCompany->name }}</div>
- <div class="small">شروع: <time data-jalali-date datetime="{{ $productTarget->start_date?->format('Y-m-d') }}">{{ $productTarget->start_date?->format('Y/m/d') }}</time> · پایان: <time data-jalali-date datetime="{{ $productTarget->end_date?->format('Y-m-d') }}">{{ $productTarget->end_date?->format('Y/m/d') }}</time> · پاداش هر ویزیتور: {{ number_format((float)$productTarget->reward_amount,0) }} تومان</div>
- </div><span class="pill {{ $productTarget->is_active ? 'active' : 'inactive' }}">{{ $productTarget->is_active ? 'فعال' : 'منتظر فایل تخصیص' }}</span></div>
+ <div class="row" style="align-items:flex-start;gap:12px;flex-wrap:wrap">
+  <div style="flex:1;min-width:260px"><strong>{{ $productTarget->title }}</strong>
+   <div class="small">{{ $productTarget->product?->name }} · برند: {{ $productTarget->product?->brand?->persian_name ?? $productTarget->product?->brand?->name ?? '—' }} · {{ $productTarget->distributionCompany->name }}</div>
+   <div class="small">شروع: <time data-jalali-date datetime="{{ $productTarget->start_date?->format('Y-m-d') }}">{{ $productTarget->start_date?->format('Y/m/d') }}</time> · پایان: <time data-jalali-date datetime="{{ $productTarget->end_date?->format('Y-m-d') }}">{{ $productTarget->end_date?->format('Y/m/d') }}</time> · پاداش هر ویزیتور: {{ number_format((float)$productTarget->reward_amount,0) }} تومان</div>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end">
+   <span class="pill {{ $productTarget->allocations->isEmpty() ? '' : ($productTarget->is_active ? 'active' : 'inactive') }}">{{ $productTarget->allocations->isEmpty() ? 'منتظر فایل تخصیص' : ($productTarget->is_active ? 'فعال' : 'غیرفعال') }}</span>
+   @if($productTarget->allocations->isNotEmpty())
+    <form method="post" action="{{ route('product-targets.toggle-status',$productTarget) }}" onsubmit="return confirm('وضعیت این تارگت تک‌محصولی تغییر کند؟')">@csrf<button class="btn btn-sm {{ $productTarget->is_active ? 'btn-danger-soft' : 'btn-success-soft' }}" type="submit">{{ $productTarget->is_active ? 'غیرفعال‌سازی' : 'فعال‌سازی' }}</button></form>
+   @endif
+   <form method="post" action="{{ route('product-targets.destroy',$productTarget) }}" onsubmit="return confirm('هشدار: این تارگت به‌صورت دائمی حذف می‌شود و تمام تخصیص ویزیتورها، فایل‌های بارگذاری‌شده، سوابق و ردیف‌های فروش آن نیز حذف خواهند شد. این عملیات قابل بازگشت نیست. این حذف قابل بازگشت نیست. ادامه می‌دهید؟')">@csrf @method('DELETE')<button class="btn btn-sm btn-danger" type="submit">حذف دائمی تارگت</button></form>
+  </div>
+ </div>
  <div class="small" style="margin-top:8px">تخصیص‌یافته به {{ $productTarget->allocations->count() }} ویزیتور</div>
- @if(!$productTarget->is_active)
- <div class="target-actions"><a class="btn btn-primary" href="{{ route('product-targets.allocation-template',$productTarget) }}">دانلود فایل اکسل تخصیص ویزیتورها</a>
- <a class="btn btn-secondary" href="{{ route('product-targets.index') }}#targets-list">مشاهده بخش بارگذاری و سوابق فروش</a></div>
- @else
- <div class="target-actions"><a class="btn btn-secondary" href="{{ route('product-targets.index') }}#targets-list">مدیریت بارگذاری فروش و سوابق</a></div>
- @endif
+ <details class="product-target-sales" style="margin-top:14px;border:1px solid #dbe3ee;border-radius:10px;padding:12px;background:#f8fafc">
+  <summary style="cursor:pointer;font-weight:700;color:#1d4ed8;padding:4px">مشاهده بارگذاری و سوابق فروش همین تارگت</summary>
+  <div style="margin-top:14px">
+   @if($productTarget->allocations->isEmpty())
+    <p class="small">ابتدا فایل تخصیص ویزیتورها را دریافت و تکمیل کنید؛ سپس آن را همین‌جا بارگذاری کنید تا تارگت فعال شود.</p>
+    <div class="target-actions">
+     <a class="btn btn-primary" href="{{ route('product-targets.allocation-template',$productTarget) }}">دانلود فایل اکسل تخصیص ویزیتورها</a>
+     <form method="post" enctype="multipart/form-data" action="{{ route('product-targets.allocation-file',$productTarget) }}">
+      @csrf
+      <input type="file" name="file" accept=".xlsx,.csv" required style="max-width:320px">
+      <button class="btn btn-primary" type="submit">ثبت فایل تخصیص و فعال‌سازی</button>
+     </form>
+    </div>
+   @elseif(!$productTarget->is_active)
+    <p class="small">این تارگت غیرفعال است. برای فعال‌سازی، از دکمه «فعال‌سازی» در بالای کارت استفاده کنید.</p>
+   @else
+    @php($productTargetOpen = now()->toDateString() >= $productTarget->start_date->toDateString() && now()->toDateString() <= $productTarget->end_date->toDateString())
+    <div class="row"><div class="small">مجموع هدف: {{ number_format((float)$productTarget->target_quantity,3) }} کارتن · فروش ثبت‌شده: {{ number_format((float)$productTarget->cumulative_sales,3) }} کارتن</div><a class="btn btn-secondary" href="{{ route('product-targets.import-sample') }}">دانلود فایل نمونه فروش (CSV)</a></div>
+    @if($productTargetOpen)
+     <form method="post" enctype="multipart/form-data" action="{{ route('product-targets.import',$productTarget) }}" style="margin-top:12px">
+      @csrf
+      <label>بارگذاری فایل فروش (XLSX یا CSV؛ هر بار فقط یک فایل؛ فایل جدید جایگزین قبلی می‌شود)</label>
+      <input type="file" name="files[]" accept=".xlsx,.csv" required style="max-width:440px">
+      <button class="btn btn-primary" style="margin-top:8px" type="submit">بارگذاری و بروزرسانی فروش</button>
+     </form>
+    @else
+     <p class="small" style="margin-top:10px">این تارگت در حال حاضر خارج از بازه زمانی مجاز بارگذاری فروش است.</p>
+    @endif
+    <h3 style="font-size:14px;margin:18px 0 8px">سوابق بارگذاری این تارگت</h3>
+    <div class="history">
+     @forelse($productTarget->import_history as $salesImport)
+      <div style="padding:8px 0;border-bottom:1px solid #e2e8f0">
+       • {{ $salesImport->original_filename }} — <time data-jalali-datetime datetime="{{ $salesImport->imported_at?->format('Y-m-d\\TH:i:s') }}">{{ $salesImport->imported_at?->format('Y/m/d H:i') }}</time> — {{ number_format((float)$salesImport->sales->sum('quantity'),3) }} کارتن — وضعیت: {{ $salesImport->status }}
+       @if($salesImport->status === 'completed' && (auth()->user()->isSystemAdmin() || auth()->user()->isCompanyAdmin()))
+        <form method="post" action="{{ route('product-target-imports.void',$salesImport) }}" onsubmit="return confirm('این بارگذاری از محاسبه فروش خارج شود؟')">
+         @csrf
+         <input class="input-inline" type="text" name="reason" required minlength="5" maxlength="500" placeholder="دلیل ابطال (اجباری)">
+         <button class="btn btn-sm btn-danger-soft" type="submit">ابطال</button>
+        </form>
+       @endif
+       @if($salesImport->void_reason)<div class="small">علت ابطال: {{ $salesImport->void_reason }}</div>@endif
+      </div>
+     @empty
+      <span class="small">هنوز فایلی برای این تارگت بارگذاری نشده است.</span>
+     @endforelse
+    </div>
+   @endif
+  </div>
+ </details>
 </div>
 @empty
 <div class="muted" style="padding:12px 0">هنوز تارگت تک‌محصولی ثبت نشده است.</div>
