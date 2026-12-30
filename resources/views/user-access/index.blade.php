@@ -14,7 +14,7 @@
 <div class="layout">
 <aside class="sidebar"><div class="brand">مدیریت سامانه</div><nav class="nav">@include('partials.sidebar-links', ['active' => 'user-access'])</nav></aside>
 <div class="main"><main class="wrap">
-<div class="head"><div><h1 style="font-size:23px;margin:0 0 6px">کاربران و دسترسی‌ها</h1><div class="muted">ایجاد حساب کارشناس سایت و تعیین محدوده شرکت پخش</div></div><a class="btn btn-secondary" href="{{ route('admin.dashboard') }}">بازگشت به داشبورد</a></div>
+<div class="head"><div><h1 style="font-size:23px;margin:0 0 6px">کاربران و دسترسی‌ها</h1><div class="muted">ایجاد حساب کارشناس سایت و تعیین شرکت‌های پخش مجاز</div></div><a class="btn btn-secondary" href="{{ route('admin.dashboard') }}">بازگشت به داشبورد</a></div>
 @if(session('success'))<div class="success">{{ session('success') }}</div>@endif
 @if($errors->any())<div class="errors">@foreach($errors->all() as $error)<div>{{ $error }}</div>@endforeach</div>@endif
 <section class="card"><h2>ایجاد کارشناس سایت</h2>
@@ -24,10 +24,10 @@
 <div><label>نام نمایشی</label><input name="name" value="{{ old('name') }}" maxlength="255" required></div>
 <div><label>ایمیل ورود</label><input type="email" name="email" value="{{ old('email') }}" maxlength="255" autocomplete="off" required></div>
 <div><label>رمز عبور اولیه (حداقل ۱۲ نویسه)</label><input type="password" name="password" minlength="12" autocomplete="new-password" required></div>
-<div><label>شرکت پخش مجاز</label><select name="distribution_company_id" required><option value="">انتخاب شرکت</option>@foreach($companies as $company)<option value="{{ $company->id }}" @selected(old('distribution_company_id') == $company->id)>{{ $company->name }}</option>@endforeach</select></div>
+<div><label>شرکت‌های پخش مجاز (برای انتخاب چند مورد، Ctrl یا انتخاب چندگانه موبایل)</label><select name="distribution_company_ids[]" multiple size="4" required>@foreach($companies as $company)<option value="{{ $company->id }}" @selected(collect(old('distribution_company_ids', []))->contains($company->id))>{{ $company->name }}</option>@endforeach</select></div>
 <div><button class="btn btn-primary" type="submit">ایجاد حساب کارشناس</button></div>
 </div></form>@endif
-<p class="note">حساب جدید فقط نقش «کارشناس سایت» می‌گیرد و به یک شرکت پخش متصل می‌شود. رمز عبور را از طریق کانال امن در اختیار کارشناس قرار دهید.</p>
+<p class="note">حساب جدید فقط نقش «کارشناس سایت» می‌گیرد و به یک یا چند شرکت پخش متصل می‌شود. رمز عبور را از طریق کانال امن در اختیار کارشناس قرار دهید.</p>
 </section>
 <section class="card"><h2>فهرست کاربران مدیریتی</h2>
 @if($users->isEmpty())<p class="muted">کاربر مدیریتی ثبت نشده است.</p>@else
@@ -43,7 +43,7 @@
 <form class="edit" method="post" action="{{ route('user-access.update', $user) }}">@csrf @method('put')
 <input name="name" value="{{ $user->name }}" maxlength="255" required aria-label="نام">
 <input type="email" name="email" value="{{ $user->email }}" maxlength="255" required aria-label="ایمیل">
-<select name="distribution_company_id" required aria-label="شرکت پخش">@foreach($companies as $company)<option value="{{ $company->id }}" @selected($user->distributionCompanies->contains('id',$company->id))>{{ $company->name }}</option>@endforeach</select>
+<label>شرکت‌های مجاز (انتخاب چندگانه)</label><select name="distribution_company_ids[]" multiple size="4" required aria-label="شرکت‌های پخش">@foreach($companies as $company)<option value="{{ $company->id }}" @selected($user->distributionCompanies->contains('id',$company->id))>{{ $company->name }}</option>@endforeach</select>
 <input type="password" name="password" minlength="12" placeholder="رمز جدید؛ اختیاری" autocomplete="new-password" aria-label="رمز جدید">
 <button class="btn btn-primary" type="submit">ذخیره تغییرات</button>
 </form>
