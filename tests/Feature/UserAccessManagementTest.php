@@ -53,16 +53,17 @@ class UserAccessManagementTest extends TestCase
         $this->actingAs($user)->post(route('user-access.store'), [])->assertForbidden();
     }
 
-    public function test_system_admin_can_create_company_admin_scoped_to_one_company(): void
+    public function test_system_admin_can_create_company_admin_scoped_to_multiple_companies(): void
     {
         $company = $this->company('ACCESS-CREATE');
+        $secondCompany = $this->company('ACCESS-CREATE-2');
 
         $this->actingAs($this->systemAdmin())
             ->post(route('user-access.store'), [
                 'name' => 'کارشناس شمال',
                 'email' => 'north-admin@example.test',
                 'password' => 'Strong-Password-123',
-                'distribution_company_id' => $company->id,
+                'distribution_company_ids' => [$company->id, $secondCompany->id],
             ])
             ->assertRedirect(route('user-access.index'))
             ->assertSessionHas('success');
@@ -70,7 +71,7 @@ class UserAccessManagementTest extends TestCase
         $user = User::where('email', 'north-admin@example.test')->firstOrFail();
         $this->assertSame(User::ROLE_COMPANY_ADMIN, $user->role);
         $this->assertTrue(Hash::check('Strong-Password-123', $user->password));
-        $this->assertEquals([$company->id], $user->distributionCompanies()->pluck('distribution_companies.id')->all());
+        $this->assertEqualsCanonicalizing([$company->id, $secondCompany->id], $user->distributionCompanies()->pluck('distribution_companies.id')->map(fn ($id) => (int) $id)->all());
     }
 
     public function test_system_admin_can_update_company_admin_company_and_password(): void
@@ -91,7 +92,7 @@ class UserAccessManagementTest extends TestCase
                 'name' => 'کارشناس دوم',
                 'email' => 'second-admin@example.test',
                 'password' => 'New-Password-123',
-                'distribution_company_id' => $second->id,
+                'distribution_company_ids' => [$first->id, $second->id],
             ])
             ->assertRedirect(route('user-access.index'))
             ->assertSessionHas('success');
@@ -100,7 +101,7 @@ class UserAccessManagementTest extends TestCase
         $this->assertSame('کارشناس دوم', $user->name);
         $this->assertSame('second-admin@example.test', $user->email);
         $this->assertTrue(Hash::check('New-Password-123', $user->password));
-        $this->assertEquals([$second->id], $user->distributionCompanies()->pluck('distribution_companies.id')->all());
+        $this->assertEqualsCanonicalizing([$first->id, $second->id], $user->distributionCompanies()->pluck('distribution_companies.id')->map(fn ($id) => (int) $id)->all());
     }
 
     public function test_system_admin_can_deactivate_company_admin_but_cannot_change_system_admin(): void
