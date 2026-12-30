@@ -43,7 +43,7 @@ Route::prefix('admin')->group(function () {
         Route::get('/settings/visitor-auth', [VisitorAuthSettingsController::class, 'edit'])->name('visitor-auth-settings.edit');
         Route::put('/settings/visitor-auth', [VisitorAuthSettingsController::class, 'update'])->name('visitor-auth-settings.update');
         Route::get('/', fn () => redirect()->route('admin.dashboard'))->name('home');
-        Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('admin.dashboard');
+        Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('admin.dashboard');\n        Route::get('/user-access', [UserAccessController::class, 'index'])->name('user-access.index');\n        Route::post('/user-access', [UserAccessController::class, 'store'])->name('user-access.store');\n        Route::put('/user-access/{user}', [UserAccessController::class, 'update'])->name('user-access.update');\n        Route::post('/user-access/{user}/toggle-status', [UserAccessController::class, 'toggleStatus'])->name('user-access.toggle-status');
         Route::get('/product-targets', [ProductTargetController::class, 'index'])->name('product-targets.index');
         Route::get('/general-targets', [GeneralTargetController::class, 'index'])->name('general-targets.index');
         Route::post('/general-target-sales/import', [GeneralTargetSalesImportController::class, 'store'])->name('general-target-sales.import');
