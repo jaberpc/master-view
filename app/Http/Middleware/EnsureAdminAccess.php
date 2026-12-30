@@ -1,16 +1,22 @@
 <?php
 
-namespace App\Http\Middleware;
+namespace App\\Http\\Middleware;
 
 use Closure;
-use Illuminate\Http\Request;
-use Symfony\Component\HttpFoundation\Response;
+use Illuminate\\Http\\Request;
+use Symfony\\Component\\HttpFoundation\\Response;
 
 class EnsureAdminAccess
 {
     public function handle(Request $request, Closure $next): Response
     {
-        abort_unless($request->user() && !$request->user()->isVisitor(), 403);
+        $user = $request->user();
+
+        abort_unless(
+            $user && ($user->isSystemAdmin() || $user->isCompanyAdmin()),
+            403
+        );
+
         return $next($request);
     }
 }
