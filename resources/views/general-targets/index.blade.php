@@ -113,17 +113,20 @@ input,select{width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:10px;
 <p class="small">تارگت‌های تک‌محصولی نیز در همین فهرست نمایش داده می‌شوند؛ برای دریافت فایل تخصیص، از دکمه مربوط به هر تارگت استفاده کنید.</p>
 @forelse($productTargets as $productTarget)
 <div class="target">
- <div class="row"><div><strong>{{ $productTarget->title }}</strong>
- <div class="small">{{ $productTarget->product?->name }} · برند: {{ $productTarget->product?->brand?->persian_name ?? $productTarget->product?->brand?->name ?? '—' }} · {{ $productTarget->distributionCompany->name }}</div>
- <div class="small">شروع: <time data-jalali-date datetime="{{ $productTarget->start_date?->format('Y-m-d') }}">{{ $productTarget->start_date?->format('Y/m/d') }}</time> · پایان: <time data-jalali-date datetime="{{ $productTarget->end_date?->format('Y-m-d') }}">{{ $productTarget->end_date?->format('Y/m/d') }}</time> · پاداش هر ویزیتور: {{ number_format((float)$productTarget->reward_amount,0) }} تومان</div>
- </div><span class="pill {{ $productTarget->allocations->isEmpty() ? '' : ($productTarget->is_active ? 'active' : 'inactive') }}">{{ $productTarget->allocations->isEmpty() ? 'منتظر فایل تخصیص' : ($productTarget->is_active ? 'فعال' : 'غیرفعال') }}</span></div>
- <div class="small" style="margin-top:8px">تخصیص‌یافته به {{ $productTarget->allocations->count() }} ویزیتور</div>
- <div class="target-actions">
-  @if($productTarget->allocations->isNotEmpty())
-   <form method="post" action="{{ route('product-targets.toggle-status',$productTarget) }}" onsubmit="return confirm('وضعیت این تارگت تک‌محصولی تغییر کند؟')">@csrf<button class="btn btn-sm {{ $productTarget->is_active ? 'btn-danger-soft' : 'btn-success-soft' }}" type="submit">{{ $productTarget->is_active ? 'غیرفعال‌سازی' : 'فعال‌سازی' }}</button></form>
-  @endif
-  <form method="post" action="{{ route('product-targets.destroy',$productTarget) }}" onsubmit="return confirm('هشدار: این تارگت به‌صورت دائمی حذف می‌شود و تمام تخصیص ویزیتورها، فایل‌های بارگذاری‌شده، سوابق و ردیف‌های فروش آن نیز حذف خواهند شد. این عملیات قابل بازگشت نیست. ادامه می‌دهید؟')">@csrf @method('DELETE')<button class="btn btn-sm btn-danger" type="submit">حذف دائمی تارگت</button></form>
+ <div class="row" style="align-items:flex-start;gap:12px;flex-wrap:wrap">
+  <div style="flex:1;min-width:260px"><strong>{{ $productTarget->title }}</strong>
+   <div class="small">{{ $productTarget->product?->name }} · برند: {{ $productTarget->product?->brand?->persian_name ?? $productTarget->product?->brand?->name ?? '—' }} · {{ $productTarget->distributionCompany->name }}</div>
+   <div class="small">شروع: <time data-jalali-date datetime="{{ $productTarget->start_date?->format('Y-m-d') }}">{{ $productTarget->start_date?->format('Y/m/d') }}</time> · پایان: <time data-jalali-date datetime="{{ $productTarget->end_date?->format('Y-m-d') }}">{{ $productTarget->end_date?->format('Y/m/d') }}</time> · پاداش هر ویزیتور: {{ number_format((float)$productTarget->reward_amount,0) }} تومان</div>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end">
+   <span class="pill {{ $productTarget->allocations->isEmpty() ? '' : ($productTarget->is_active ? 'active' : 'inactive') }}">{{ $productTarget->allocations->isEmpty() ? 'منتظر فایل تخصیص' : ($productTarget->is_active ? 'فعال' : 'غیرفعال') }}</span>
+   @if($productTarget->allocations->isNotEmpty())
+    <form method="post" action="{{ route('product-targets.toggle-status',$productTarget) }}" onsubmit="return confirm('وضعیت این تارگت تک‌محصولی تغییر کند؟')">@csrf<button class="btn btn-sm {{ $productTarget->is_active ? 'btn-danger-soft' : 'btn-success-soft' }}" type="submit">{{ $productTarget->is_active ? 'غیرفعال‌سازی' : 'فعال‌سازی' }}</button></form>
+   @endif
+   <form method="post" action="{{ route('product-targets.destroy',$productTarget) }}" onsubmit="return confirm('هشدار: این تارگت به‌صورت دائمی حذف می‌شود و تمام تخصیص ویزیتورها، فایل‌های بارگذاری‌شده، سوابق و ردیف‌های فروش آن نیز حذف خواهند شد. این عملیات قابل بازگشت نیست. این حذف قابل بازگشت نیست. ادامه می‌دهید؟')">@csrf @method('DELETE')<button class="btn btn-sm btn-danger" type="submit">حذف دائمی تارگت</button></form>
+  </div>
  </div>
+ <div class="small" style="margin-top:8px">تخصیص‌یافته به {{ $productTarget->allocations->count() }} ویزیتور</div>
  <details class="product-target-sales" style="margin-top:14px;border:1px solid #dbe3ee;border-radius:10px;padding:12px;background:#f8fafc">
   <summary style="cursor:pointer;font-weight:700;color:#1d4ed8;padding:4px">مشاهده بارگذاری و سوابق فروش همین تارگت</summary>
   <div style="margin-top:14px">
@@ -145,8 +148,8 @@ input,select{width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:10px;
     @if($productTargetOpen)
      <form method="post" enctype="multipart/form-data" action="{{ route('product-targets.import',$productTarget) }}" style="margin-top:12px">
       @csrf
-      <label>بارگذاری فایل فروش (XLSX یا CSV؛ حداکثر ۵ فایل)</label>
-      <input type="file" name="files[]" accept=".xlsx,.csv" multiple required style="max-width:440px">
+      <label>بارگذاری فایل فروش (XLSX یا CSV؛ هر بار فقط یک فایل؛ فایل جدید جایگزین قبلی می‌شود)</label>
+      <input type="file" name="files[]" accept=".xlsx,.csv" required style="max-width:440px">
       <button class="btn btn-primary" style="margin-top:8px" type="submit">بارگذاری و بروزرسانی فروش</button>
      </form>
     @else
