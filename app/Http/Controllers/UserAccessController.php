@@ -58,7 +58,7 @@ class UserAccessController extends Controller
             $user->distributionCompanies()->sync(array_map('intval', $data['distribution_company_ids']));
         });
 
-        return redirect()->route('user-access.index')->with('success', 'حساب کارشناس سایت ایجاد و به شرکت‌های پخش متصل شدند.');
+        return redirect()->route('user-access.index')->with('success', 'حساب کارشناس سایت ایجاد و به شرکت‌های انتخاب‌شده متصل شد.');
     }
 
     public function update(Request $request, User $user)
@@ -70,10 +70,12 @@ class UserAccessController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
             'password' => ['nullable', 'string', 'min:12', 'max:255'],
-            'distribution_company_id' => ['required', 'integer', Rule::exists('distribution_companies', 'id')->where('is_active', true)],
+            'distribution_company_ids' => ['required', 'array', 'min:1'],
+            'distribution_company_ids.*' => ['required', 'integer', 'distinct', Rule::exists('distribution_companies', 'id')->where('is_active', true)],
         ], [
             'password.min' => 'رمز عبور جدید باید حداقل ۱۲ نویسه داشته باشد.',
-            'distribution_company_id.exists' => 'شرکت پخش انتخاب‌شده معتبر یا فعال نیست.',
+            'distribution_company_ids.min' => 'حداقل یک شرکت پخش انتخاب کنید.',
+            'distribution_company_ids.*.exists' => 'یکی از شرکت‌های پخش انتخاب‌شده معتبر یا فعال نیست.',
         ]);
 
         DB::transaction(function () use ($data, $user) {
@@ -85,10 +87,10 @@ class UserAccessController extends Controller
                 $attributes['password'] = $data['password'];
             }
             $user->update($attributes);
-            $user->distributionCompanies()->sync([(int) $data['distribution_company_id']]);
+            $user->distributionCompanies()->sync(array_map('intval', $data['distribution_company_ids']));
         });
 
-        return redirect()->route('user-access.index')->with('success', 'اطلاعات و دسترسی کارشناس سایت به‌روزرسانی شد.');
+        return redirect()->route('user-access.index')->with('success', 'اطلاعات و دسترسی شرکت‌های کارشناس سایت به‌روزرسانی شد.');
     }
 
     public function toggleStatus(User $user)
