@@ -142,7 +142,19 @@ class VisitorPortalController extends Controller
         $totalAchieved = $targets->sum('achieved_quantity');
         $progress = $totalTarget > 0 ? min(100, (int) round(($totalAchieved / $totalTarget) * 100)) : 0;
 
-        return view('visitor.home', compact('visitor', 'targets', 'generalTargets', 'expiredGeneralTargets', 'reward', 'targetCount', 'progress'));
+        // Show the latest successful sales refresh across both general and product targets.
+        $productLastSalesImportedAt = $targets
+            ->flatMap(fn ($target) => $target->imports)
+            ->max('imported_at');
+        $generalLastSalesImportedAt = $allGeneralTargets
+            ->flatMap(fn ($target) => $target->imports)
+            ->max('imported_at');
+        $lastSalesUpdatedAt = collect([$productLastSalesImportedAt, $generalLastSalesImportedAt])
+            ->filter()
+            ->sortBy(fn ($date) => $date->getTimestamp())
+            ->last();
+
+        return view('visitor.home', compact('visitor', 'targets', 'generalTargets', 'expiredGeneralTargets', 'reward', 'targetCount', 'progress', 'lastSalesUpdatedAt'));
     }
 
     public function profile()
