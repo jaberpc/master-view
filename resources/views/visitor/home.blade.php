@@ -48,7 +48,7 @@
 </a>
 @endforeach
 @endif
-@if($generalTargets->isNotEmpty())
-<div class="upd">@include('visitor.icon',['name'=>'cal','size'=>22])<div><b>آخرین بروزرسانی فروش</b><div class="m">{{ $generalTargets->max('last_sales_imported_at')?->locale('fa')->diffForHumans() ?? 'هنوز بارگذاری نشده' }}</div></div></div>
+@if($generalTargets->isNotEmpty() || $targets->isNotEmpty())
+<div class="upd">@include('visitor.icon',['name'=>'cal','size'=>22])<div><b>آخرین بروزرسانی فروش</b><div class="m">{{ $lastSalesUpdatedAt?->locale('fa')->diffForHumans() ?? 'هنوز بارگذاری نشده' }}</div></div></div>
 @endif
 @endsection
