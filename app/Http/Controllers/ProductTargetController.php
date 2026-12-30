@@ -8,6 +8,7 @@ use App\Models\Product;
 use App\Models\ProductTarget;
 use App\Models\ProductTargetImport;
 use App\Models\ProductTargetVisitor;
+use App\Models\ProductTargetSale;
 use App\Models\Visitor;
 use App\Models\GeneralTarget;
 use App\Services\ProductTargetSalesImporter;
@@ -82,7 +83,7 @@ class ProductTargetController extends Controller
     public function downloadAllocationTemplate(ProductTarget $target)
     {
         abort_unless($this->companies()->where('distribution_companies.id', (int) $target->distribution_company_id)->exists(), 403, 'این تارگت به شرکت پخش مجاز حساب شما متصل نیست.');
-        abort_unless(! $target->is_active, 409, 'تخصیص این تارگت قبلاً نهایی شده است.');
+        abort_unless(! $target->is_active && ! $target->allocations()->exists(), 409, 'تخصیص این تارگت قبلاً ثبت شده است.');
         $visitors = Visitor::query()->where('distribution_company_id', $target->distribution_company_id)
             ->where('is_active', true)->whereNull('deleted_at')
             ->whereHas('user', fn ($q) => $q->where('is_active', true)->where('role', 'visitor'))
@@ -128,7 +129,7 @@ class ProductTargetController extends Controller
         if ($unknown) throw ValidationException::withMessages(['file' => 'شناسه ویزیتور نامعتبر یا متعلق به شرکت دیگری است: '.implode('، ', $unknown)]);
         DB::transaction(function () use ($target, $validated, $file) {
             $locked = ProductTarget::query()->lockForUpdate()->findOrFail($target->id);
-            abort_unless(! $locked->is_active, 409);
+            abort_unless(! $locked->is_active && ! $locked->allocations()->exists(), 409);
             foreach ($validated as $visitorId => $quantity) {
                 ProductTargetVisitor::create(['product_target_id' => $locked->id, 'visitor_id' => $visitorId, 'target_quantity' => $quantity]);
             }
@@ -267,6 +268,40 @@ class ProductTargetController extends Controller
         }
 
         return $response;
+    }
+
+    public function toggleStatus(ProductTarget $target)
+    {
+        abort_unless($this->companies()->whereKey($target->distribution_company_id)->exists(), 403);
+
+        DB::transaction(function () use ($target) {
+            $locked = ProductTarget::query()->lockForUpdate()->findOrFail($target->id);
+            abort_unless($locked->allocations()->exists(), 409, 'ابتدا باید فایل تخصیص ویزیتورها ثبت شود.');
+            $locked->update(['is_active' => ! $locked->is_active]);
+        }, 3);
+
+        return back()->with('success', 'وضعیت تارگت تک‌محصولی با موفقیت تغییر کرد.');
+    }
+
+    public function destroy(ProductTarget $target)
+    {
+        abort_unless($this->companies()->whereKey($target->distribution_company_id)->exists(), 403);
+
+        DB::transaction(function () use ($target) {
+            $locked = ProductTarget::query()->withTrashed()->lockForUpdate()->findOrFail($target->id);
+            $importIds = $locked->imports()->pluck('id');
+
+            if ($importIds->isNotEmpty()) {
+                ProductTargetSale::query()->whereIn('product_target_import_id', $importIds)->delete();
+                $locked->imports()->delete();
+            }
+
+            $locked->allocations()->delete();
+            $locked->forceDelete();
+        }, 3);
+
+        return redirect()->route('general-targets.index')
+            ->with('success', 'تارگت تک‌محصولی به‌همراه تمام تخصیص‌ها، فایل‌ها و سوابق فروش برای همیشه حذف شد.');
     }
 
     public function voidImport(Request $request, ProductTargetImport $import)
