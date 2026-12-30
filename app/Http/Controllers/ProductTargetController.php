@@ -27,13 +27,8 @@ class ProductTargetController extends Controller
         if ($user->isSystemAdmin()) {
             return DistributionCompany::query()->where('is_active', true);
         }
-        if (! $user || $user->isVisitor()) {
-            abort(403, 'حساب ویزیتور اجازه مدیریت تارگت را ندارد.');
-        }
+        abort_unless($user && $user->isCompanyAdmin(), 403, 'این عملیات فقط برای مدیر سیستم یا کارشناس سایت مجاز است.');
 
-        // System administrators can access all active companies.
-        // Every other non-visitor account is restricted to companies explicitly
-        // assigned through distribution_company_user, including legacy admin roles.
         return $user->distributionCompanies()
             ->where('distribution_companies.is_active', true);
     }
@@ -183,6 +178,8 @@ class ProductTargetController extends Controller
         ProductTargetSpreadsheetParser $parser,
         ProductTargetSalesImporter $importer
     ) {
+        abort_unless(auth()->user()->isSystemAdmin(), 403, 'فقط مدیر سیستم مجاز به بارگذاری فروش است.');
+
         // Temporary, privacy-minimal diagnostics for the recurring upload 403.
         // If this entry is absent from laravel.log, the request was blocked before reaching this action.
         Log::info('product_target_sales_import.request_received', [
@@ -306,6 +303,7 @@ class ProductTargetController extends Controller
 
     public function voidImport(Request $request, ProductTargetImport $import)
     {
+        abort_unless(auth()->user()->isSystemAdmin(), 403, 'فقط مدیر سیستم مجاز به اصلاح سوابق فروش است.');
         abort_unless($this->companies()->whereKey($import->target->distribution_company_id)->exists(), 403);
         $data = $request->validate(['reason' => ['required', 'string', 'min:5', 'max:500']]);
 
