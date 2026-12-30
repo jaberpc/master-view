@@ -59,6 +59,8 @@ Route::prefix('admin')->group(function () {
         Route::post('/products', [ProductController::class, 'store'])->name('products.store');
         Route::put('/products/{product}', [ProductController::class, 'update'])->name('products.update');
         Route::post('/products/{product}/toggle-status', [ProductController::class, 'toggleStatus'])->name('products.toggle-status');
+        Route::post('/product-targets/{target}/toggle-status', [ProductTargetController::class, 'toggleStatus'])->name('product-targets.toggle-status');
+        Route::delete('/product-targets/{target}', [ProductTargetController::class, 'destroy'])->name('product-targets.destroy');
         Route::get('/product-targets/{target}/allocation-template', [ProductTargetController::class, 'downloadAllocationTemplate'])->name('product-targets.allocation-template');
         Route::post('/product-targets/{target}/allocation-file', [ProductTargetController::class, 'uploadAllocationFile'])->name('product-targets.allocation-file');
         Route::get('/product-targets/import-sample', [ProductTargetController::class, 'downloadImportSample'])->name('product-targets.import-sample');
