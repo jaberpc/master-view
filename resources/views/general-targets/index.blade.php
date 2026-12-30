@@ -116,12 +116,18 @@ input,select{width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:10px;
  <div class="row"><div><strong>{{ $productTarget->title }}</strong>
  <div class="small">{{ $productTarget->product?->name }} · برند: {{ $productTarget->product?->brand?->persian_name ?? $productTarget->product?->brand?->name ?? '—' }} · {{ $productTarget->distributionCompany->name }}</div>
  <div class="small">شروع: <time data-jalali-date datetime="{{ $productTarget->start_date?->format('Y-m-d') }}">{{ $productTarget->start_date?->format('Y/m/d') }}</time> · پایان: <time data-jalali-date datetime="{{ $productTarget->end_date?->format('Y-m-d') }}">{{ $productTarget->end_date?->format('Y/m/d') }}</time> · پاداش هر ویزیتور: {{ number_format((float)$productTarget->reward_amount,0) }} تومان</div>
- </div><span class="pill {{ $productTarget->is_active ? 'active' : 'inactive' }}">{{ $productTarget->is_active ? 'فعال' : 'منتظر فایل تخصیص' }}</span></div>
+ </div><span class="pill {{ $productTarget->allocations->isEmpty() ? '' : ($productTarget->is_active ? 'active' : 'inactive') }}">{{ $productTarget->allocations->isEmpty() ? 'منتظر فایل تخصیص' : ($productTarget->is_active ? 'فعال' : 'غیرفعال') }}</span></div>
  <div class="small" style="margin-top:8px">تخصیص‌یافته به {{ $productTarget->allocations->count() }} ویزیتور</div>
+ <div class="target-actions">
+  @if($productTarget->allocations->isNotEmpty())
+   <form method="post" action="{{ route('product-targets.toggle-status',$productTarget) }}" onsubmit="return confirm('وضعیت این تارگت تک‌محصولی تغییر کند؟')">@csrf<button class="btn btn-sm {{ $productTarget->is_active ? 'btn-danger-soft' : 'btn-success-soft' }}" type="submit">{{ $productTarget->is_active ? 'غیرفعال‌سازی' : 'فعال‌سازی' }}</button></form>
+  @endif
+  <form method="post" action="{{ route('product-targets.destroy',$productTarget) }}" onsubmit="return confirm('هشدار: این تارگت به‌صورت دائمی حذف می‌شود و تمام تخصیص ویزیتورها، فایل‌های بارگذاری‌شده، سوابق و ردیف‌های فروش آن نیز حذف خواهند شد. این عملیات قابل بازگشت نیست. ادامه می‌دهید؟')">@csrf @method('DELETE')<button class="btn btn-sm btn-danger" type="submit">حذف دائمی تارگت</button></form>
+ </div>
  <details class="product-target-sales" style="margin-top:14px;border:1px solid #dbe3ee;border-radius:10px;padding:12px;background:#f8fafc">
   <summary style="cursor:pointer;font-weight:700;color:#1d4ed8;padding:4px">مشاهده بارگذاری و سوابق فروش همین تارگت</summary>
   <div style="margin-top:14px">
-   @if(!$productTarget->is_active)
+   @if($productTarget->allocations->isEmpty())
     <p class="small">ابتدا فایل تخصیص ویزیتورها را دریافت و تکمیل کنید؛ سپس آن را همین‌جا بارگذاری کنید تا تارگت فعال شود.</p>
     <div class="target-actions">
      <a class="btn btn-primary" href="{{ route('product-targets.allocation-template',$productTarget) }}">دانلود فایل اکسل تخصیص ویزیتورها</a>
@@ -131,6 +137,8 @@ input,select{width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:10px;
       <button class="btn btn-primary" type="submit">ثبت فایل تخصیص و فعال‌سازی</button>
      </form>
     </div>
+   @elseif(!$productTarget->is_active)
+    <p class="small">این تارگت غیرفعال است. برای فعال‌سازی، از دکمه «فعال‌سازی» در بالای کارت استفاده کنید.</p>
    @else
     @php($productTargetOpen = now()->toDateString() >= $productTarget->start_date->toDateString() && now()->toDateString() <= $productTarget->end_date->toDateString())
     <div class="row"><div class="small">مجموع هدف: {{ number_format((float)$productTarget->target_quantity,3) }} کارتن · فروش ثبت‌شده: {{ number_format((float)$productTarget->cumulative_sales,3) }} کارتن</div><a class="btn btn-secondary" href="{{ route('product-targets.import-sample') }}">دانلود فایل نمونه فروش (CSV)</a></div>
